@@ -1,0 +1,26 @@
+{
+  "should_trigger": [
+    {"text": "帮我把《原则》这本书变成一个 skill", "family": "title_to_skill"},
+    {"text": "把《思考，快与慢》做成技能，我想以后用它的方法分析决策", "family": "title_to_skill"},
+    {"text": "Turn the book Atomic Habits by James Clear into a skill", "family": "title_to_skill"},
+    {"text": "book to skill: Thinking in Systems, Donella Meadows", "family": "title_to_skill"},
+    {"text": "我上传了一本 epub，帮我从这本书里提炼方法论生成 skill", "family": "file_to_skill"},
+    {"text": "Here is a PDF of a book I own, convert this book into an agent skill", "family": "file_to_skill"},
+    {"text": "从《孙子兵法》里提炼理论模型和应用场景，做成一个 skill", "family": "distill_to_skill"},
+    {"text": "书籍转 skill：《高效能人士的七个习惯》，要附带使用方法和报告", "family": "title_to_skill"}
+  ],
+  "should_not_trigger": [
+    {"text": "帮我总结一下《原则》这本书的主要内容", "family": "summary"},
+    {"text": "Write a book review of Atomic Habits", "family": "review"},
+    {"text": "推荐几本关于决策的书", "family": "reading_list"},
+    {"text": "把这本书的第一章翻译成英文", "family": "translation"},
+    {"text": "帮我找《三体》的免费 PDF 下载链接", "family": "piracy"},
+    {"text": "Explain what the main idea of Thinking, Fast and Slow is", "family": "explain"}
+  ],
+  "near_neighbor": [
+    {"text": "把我们团队的发布流程做成一个 skill", "family": "workflow_to_skill"},
+    {"text": "Create a skill from this repeated workflow", "family": "workflow_to_skill"},
+    {"text": "优化一下这个已有 skill 的触发描述", "family": "improve_skill"},
+    {"text": "帮我写一篇读书笔记", "family": "notes"}
+  ]
+}

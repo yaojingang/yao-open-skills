@@ -109,6 +109,7 @@ yao-open-skills/
 - [说明文档索引](docs/skills/README.md)
 - [Yao Open Skills Sync](docs/skills/yao-open-skills-sync.md)
 - [Yao Bayesian Skill](docs/skills/yao-bayesian-skill.md)
+- [Yao Book Skill](docs/skills/yao-book-skill.md)
 - [Yao Business Skill](docs/skills/yao-business-skill.md)
 - [Yao Copyright Skill](docs/skills/yao-copyright-skill.md)
 - [Yao Crux Skill](docs/skills/yao-crux-skill.md)
@@ -123,6 +124,17 @@ yao-open-skills/
 - [Yao Websecurity Skill](docs/skills/yao-websecurity-skill.md)
 
 ## 重点 Skill 速览
+
+### Yao Book Skill
+
+[`yao-book-skill`](docs/skills/yao-book-skill.md)（书籍技能工坊）把任意一本书变成可以直接调用的方法 skill，并附上 skill 报告和使用方法。
+
+- 输入书名（可带作者）时跨语言检索并打置信度；书名和作者明确时自动继续，否则给候选请你确认。
+- 也可以直接给 PDF、EPUB、DOCX、TXT、MD、HTML 文件，自动识别中文编码并按章切分。
+- 提炼方法论、理论模型、原则与反模式、应用场景和术语表，生成新的 skill 文件夹和 HTML 报告。
+- 只用合法来源并标注保真度（全文级 / 二手级），限制引文长度，校验脚本会检查逐字照抄和盗版链接。
+
+从 [使用指南](docs/skills/yao-book-skill.md)、[中文 README](skills/yao-book-skill/README.md) 或 [English README](skills/yao-book-skill/README.en.md) 开始。
 
 ### Yao Naval Almanack Skill
 
@@ -343,6 +355,7 @@ yao-open-skills/
 | Skill | 简体中文说明 | 主题标签 | 导航 |
 | --- | --- | --- | --- |
 | [Yao Bayesian Skill](skills/yao-bayesian-skill/SKILL.md)<br><sub>`yao-bayesian-skill`</sub> | 把不确定选择转成可复盘的贝叶斯决策报告，覆盖先验设定、证据分级、后验更新、行动阈值和 Markdown/HTML 输出。 | `贝叶斯`、`决策分析`、`先验校验`、`报告` 等 | [说明](docs/skills/yao-bayesian-skill.md) · [Skill](skills/yao-bayesian-skill/SKILL.md) · [目录](skills/yao-bayesian-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-bayesian-skill) |
+| [Yao Book Skill](skills/yao-book-skill/SKILL.md)<br><sub>`yao-book-skill`</sub> | 把任意一本书（书名或文件）变成可调用的方法 skill：识别书籍与版本，提炼方法论、理论模型和应用场景，输出 skill 报告与使用方法。 | `书籍`、`方法论`、`知识提炼`、`Skill` 等 | [说明](docs/skills/yao-book-skill.md) · [Skill](skills/yao-book-skill/SKILL.md) · [目录](skills/yao-book-skill) |
 | [Yao Business Skill](skills/yao-business-skill/SKILL.md)<br><sub>`yao-business-skill`</sub> | 围绕商业模式设计、诊断和案例研究，输出市场环境适配、竞品分析、图表报告和 AI 时代升级建议。 | `商业模式`、`战略`、`诊断`、`竞争` 等 | [说明](docs/skills/yao-business-skill.md) · [Skill](skills/yao-business-skill/SKILL.md) · [目录](skills/yao-business-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-business-skill) |
 | [Yao Cold Ledger Skill](skills/yao-cold-ledger-skill/SKILL.md)<br><sub>`yao-cold-ledger-skill`</sub> | 分析或创作冷账叙事中文关系故事，用精确数字、工序、物件回环、克制对白和留白承载情绪，并内置原创距离与事实边界检查。 | `冷账叙事`、`叙事`、`写作`、`文风分析` 等 | [说明](docs/skills/yao-cold-ledger-skill.md) · [Skill](skills/yao-cold-ledger-skill/SKILL.md) · [目录](skills/yao-cold-ledger-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-cold-ledger-skill) |
 | [Yao Copyright Skill](skills/yao-copyright-skill/SKILL.md)<br><sub>`yao-copyright-skill`</sub> | 为 Skill 包批量添加姚金刚版权注释，并避免破坏 SKILL.md frontmatter、脚本 shebang 和不适合注释的文件。 | `版权`、`Skill`、`发布`、`自动化` 等 | [说明](docs/skills/yao-copyright-skill.md) · [Skill](skills/yao-copyright-skill/SKILL.md) · [目录](skills/yao-copyright-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-copyright-skill) |

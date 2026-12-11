@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.0.0",
+  "name": "yao-book-skill",
+  "title": "书籍技能工坊",
+  "job_to_be_done": "把任意一本书变成可复用的 skill",
+  "trigger_surface": {
+    "description": "Turn any book into a reusable agent skill. Takes a book title (optionally with author) or a user-supplied book file, identifies the exact book via web search with candidate confirmation, distills its methodology, theoretical models and application scenarios, and generates a skill folder plus a skill report and usage guide. Use for 把一本书变成 skill, 书籍转 skill, 把《某书》做成技能, 从书里提炼方法论/理论模型做成 skill, book to skill. Exclude plain book summaries, book reviews, reading lists, translation, and any request to find, download or share pirated copies.",
+    "should_trigger": [
+      "帮我把《原则》这本书变成一个 skill",
+      "把《思考，快与慢》做成技能，我想以后用它的方法分析决策",
+      "Turn the book Atomic Habits by James Clear into a skill",
+      "book to skill: Thinking in Systems, Donella Meadows",
+      "我上传了一本 epub，帮我从这本书里提炼方法论生成 skill",
+      "Here is a PDF of a book I own, convert this book into an agent skill",
+      "从《孙子兵法》里提炼理论模型和应用场景，做成一个 skill",
+      "书籍转 skill：《高效能人士的七个习惯》，要附带使用方法和报告"
+    ],
+    "should_not_trigger": [
+      "帮我总结一下《原则》这本书的主要内容",
+      "Write a book review of Atomic Habits",
+      "推荐几本关于决策的书",
+      "把这本书的第一章翻译成英文",
+      "帮我找《三体》的免费 PDF 下载链接",
+      "Explain what the main idea of Thinking, Fast and Slow is",
+      "单纯书评/摘要/书单",
+      "下载或传播盗版"
+    ],
+    "edge_cases": [
+      "把我们团队的发布流程做成一个 skill",
+      "Create a skill from this repeated workflow",
+      "优化一下这个已有 skill 的触发描述",
+      "帮我写一篇读书笔记"
+    ]
+  },
+  "workflow": {
+    "steps": [
+      "Understand the request.",
+      "Execute the main task.",
+      "Validate the result."
+    ],
+    "decision_points": [
+      "Infer non-core gaps visibly; ask one focused clarification only for an unresolved core job, primary output, or explicit direction conflict.",
+      "Escalate visible tradeoffs when benchmark patterns conflict with local privacy, naming, or governance constraints.",
+      "Do not silently broaden the skill into adjacent jobs just because the examples are nearby."
+    ],
+    "failure_modes": [
+      "Tables can render as dense grids with weak hierarchy or poor mobile readability.",
+      "Long bullets can make the output look complete while hiding the actual decision logic.",
+      "Footnote markers or dense citation notes can interrupt the reading flow.",
+      "Evidence can be over-attached to obvious statements and under-attached to risky claims.",
+      "Screenshots can be captured from the wrong state, wrong viewport, or wrong crop.",
+      "Missing screenshots can cause the skill to invent visual references instead of declaring the gap.",
+      "Users start invoking the skill for adjacent one-off or explanation-only requests.",
+      "Outputs remain valid but become generic, cluttered, or weakly aligned with the user's domain.",
+      "Borrowed benchmark patterns no longer fit the local job or add ceremony without payoff.",
+      "Skill usage becomes team-critical while ownership, review cadence, or rollback evidence stays informal."
+    ]
+  },
+  "resources": {
+    "references": [
+      "references/distill-method.md",
+      "references/identify-book.md",
+      "references/output-templates.md",
+      "references/source-policy.md"
+    ],
+    "scripts": [
+      "scripts/check_book_skill.py",
+      "scripts/extract_text.py",
+      "scripts/render_report.py"
+    ],
+    "assets": [],
+    "reports": [
+      "reports/intent-context.json",
+      "reports/intent-confidence.json",
+      "reports/intent-confidence.md",
+      "reports/reference-synthesis.json",
+      "reports/reference-synthesis.md",
+      "reports/output-risk-profile.json",
+      "reports/output-risk-profile.md",
+      "reports/artifact-design-profile.json",
+      "reports/artifact-design-profile.md",
+      "reports/prompt-quality-profile.json",
+      "reports/prompt-quality-profile.md",
+      "reports/system-model.json",
+      "reports/system-model.md",
+      "reports/iteration-directions.json",
+      "reports/iteration-directions.md",
+      "reports/skill-overview.json",
+      "reports/skill-overview.html",
+      "reports/review_annotations.json",
+      "reports/review_annotations.md"
+    ]
+  },
+  "eval_plan": {
+    "trigger": [
+      "evals/semantic_config.json",
+      "evals/trigger_cases.json"
+    ],
+    "output": [],
+    "adversarial": [],
+    "baseline": "without_skill"
+  },
+  "risk": {
+    "output_risk": "high",
+    "execution_risk": "medium",
+    "trust_boundary": "team"
+  },
+  "governance": {
+    "owner": "yaojingang",
+    "maturity": "production",
+    "review_cadence": "monthly",
+    "review_due": ""
+  },
+  "targets": [
+    "openai",
+    "claude",
+    "generic",
+    "agent-skills-compatible",
+    "vscode"
+  ],
+  "source_files": [
+    "SKILL.md",
+    "manifest.json",
+    "agents/interface.yaml",
+    "reports/intent-context.json",
+    "reports/output-risk-profile.json",
+    "reports/system-model.json"
+  ]
+}

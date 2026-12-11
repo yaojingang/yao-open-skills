@@ -1,6 +1,6 @@
 {
   "repo_name": "yao-open-skills",
-  "updated_at": "2026-10-14",
+  "updated_at": "2026-12-11",
   "skills": [
     {
       "slug": "yao-bayesian-skill",
@@ -24,6 +24,28 @@
       ],
       "last_synced_at": "2026-04-26",
       "updated_at": "2026-06-13"
+    },
+    {
+      "slug": "yao-book-skill",
+      "title": "Yao Book Skill",
+      "summary": "把任意一本书（书名或文件）变成可调用的方法 skill：识别书籍与版本，提炼方法论、理论模型和应用场景，输出 skill 报告与使用方法。",
+      "source_local_path": "/Users/test/Documents/Skills/yao-book-skill",
+      "collection_path": "skills/yao-book-skill",
+      "lifecycle": "active",
+      "sync_status": "staged",
+      "github_repo": "yao-open-skills",
+      "github_url": "",
+      "guide_path": "docs/skills/yao-book-skill.md",
+      "license": "MIT",
+      "tags": [
+        "book",
+        "methodology",
+        "knowledge-distillation",
+        "skills",
+        "copyright"
+      ],
+      "last_synced_at": null,
+      "updated_at": "2026-12-11"
     },
     {
       "slug": "yao-business-skill",

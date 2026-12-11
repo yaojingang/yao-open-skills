@@ -1,0 +1,27 @@
+{
+  "fallback_positive_concepts": ["book_source", "skill_output"],
+  "positive_concepts": {
+    "book_source": {
+      "weight": 0.34,
+      "phrases": ["book", "books", "this book", "a book", "epub", "这本书", "一本书", "书籍", "书里", "本书", "这本 epub", "原书"]
+    },
+    "skill_output": {
+      "weight": 0.33,
+      "phrases": ["skill", "skills", "agent skill", "技能", "做成技能", "变成技能", "生成 skill", "做成一个 skill", "变成一个 skill"]
+    },
+    "distill": {
+      "weight": 0.33,
+      "phrases": ["methodology", "frameworks", "mental models", "theoretical models", "application scenarios", "提炼", "方法论", "理论模型", "应用场景", "用它的方法", "书中的方法"]
+    }
+  },
+  "negative_concepts": {
+    "summary_only": {"weight": 0.3, "exclusive": true, "phrases": ["总结一下", "主要内容", "摘要", "summarize", "summary of"]},
+    "review": {"weight": 0.3, "exclusive": true, "phrases": ["书评", "book review", "review of"]},
+    "reading_list": {"weight": 0.3, "exclusive": true, "phrases": ["推荐几本", "书单", "recommend books", "reading list"]},
+    "translation": {"weight": 0.3, "exclusive": true, "phrases": ["翻译", "translate"]},
+    "piracy": {"weight": 0.4, "exclusive": true, "phrases": ["免费 pdf", "下载链接", "pdf 下载", "libgen", "z library", "盗版"]},
+    "explain_only": {"weight": 0.3, "exclusive": true, "phrases": ["explain what", "解释一下", "main idea"]},
+    "workflow_skill": {"weight": 0.3, "exclusive": true, "phrases": ["流程", "workflow", "runbook", "已有 skill", "existing skill", "触发描述"]},
+    "notes": {"weight": 0.3, "exclusive": true, "phrases": ["读书笔记", "reading notes"]}
+  }
+}

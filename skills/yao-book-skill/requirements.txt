@@ -1,0 +1,1 @@
+pypdf>=4.0  # optional: only needed for PDF input

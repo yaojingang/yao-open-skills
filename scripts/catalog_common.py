@@ -15,6 +15,7 @@ TAG_LABELS = {
     "audit": "审查",
     "automation": "自动化",
     "bayesian": "贝叶斯",
+    "book": "书籍",
     "business-model": "商业模式",
     "catalog": "目录",
     "career": "职业选择",
@@ -44,10 +45,12 @@ TAG_LABELS = {
     "industry-analysis": "行业分析",
     "investment": "投资",
     "kelly": "凯利公式",
+    "knowledge-distillation": "知识提炼",
     "keywords": "关键词",
     "long-term": "长期积累",
     "negotiation": "谈判",
     "narrative": "叙事",
+    "methodology": "方法论",
     "naval": "纳瓦尔宝典",
     "notes": "笔记",
     "pdf": "PDF",
@@ -117,6 +120,7 @@ CATEGORIES = [
 
 CATEGORY_BY_SLUG = {
     "yao-bayesian-skill": "decision-strategy",
+    "yao-book-skill": "learning-content",
     "yao-business-skill": "business-research",
     "yao-cold-ledger-skill": "learning-content",
     "yao-copyright-skill": "engineering-governance",

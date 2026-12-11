@@ -10,6 +10,7 @@ Current guides:
 
 - [yao-open-skills-sync](yao-open-skills-sync.md)
 - [yao-bayesian-skill](yao-bayesian-skill.md)
+- [yao-book-skill](yao-book-skill.md)
 - [yao-business-skill](yao-business-skill.md)
 - [yao-cold-ledger-skill](yao-cold-ledger-skill.md)
 - [yao-copyright-skill](yao-copyright-skill.md)

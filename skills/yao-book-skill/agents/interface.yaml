@@ -1,0 +1,26 @@
+interface:
+  display_name: "书籍技能工坊"
+  short_description: "把任意一本书变成可调用的方法 skill"
+  default_prompt: "使用 $yao-book-skill，把一本书（书名或文件）变成 skill，并给出方法论、理论模型、应用场景和使用报告。"
+compatibility:
+  canonical_format: "agent-skills"
+  adapter_targets:
+    - "openai"
+    - "claude"
+    - "generic"
+    - "vscode"
+  activation:
+    mode: "manual"
+    paths: []
+  execution:
+    context: "inline"
+    shell: "bash"
+  trust:
+    source_tier: "local"
+    remote_inline_execution: "forbid"
+    remote_metadata_policy: "allow-metadata-only"
+  degradation:
+    openai: "metadata-adapter"
+    claude: "neutral-source-plus-adapter"
+    generic: "neutral-source"
+    vscode: "agent-skills-source-with-vscode-notes"
