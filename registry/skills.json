@@ -32,9 +32,9 @@
       "source_local_path": "/Users/test/Documents/Skills/yao-book-skill",
       "collection_path": "skills/yao-book-skill",
       "lifecycle": "active",
-      "sync_status": "staged",
+      "sync_status": "published",
       "github_repo": "yao-open-skills",
-      "github_url": "",
+      "github_url": "https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-book-skill",
       "guide_path": "docs/skills/yao-book-skill.md",
       "license": "MIT",
       "tags": [
@@ -44,7 +44,7 @@
         "skills",
         "copyright"
       ],
-      "last_synced_at": null,
+      "last_synced_at": "2026-12-11",
       "updated_at": "2026-12-11"
     },
     {
