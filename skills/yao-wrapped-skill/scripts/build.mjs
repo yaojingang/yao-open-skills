@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// AI 年轮 · 报告构建器：把数据 JSON 注入模板，生成单文件 HTML 报告（可离线打开）。需要 Node 18+。
+// AI 年度报告 · 报告构建器：把数据 JSON 注入模板，生成单文件 HTML 报告（可离线打开）。需要 Node 18+。
 // 用法:
-//   node build.mjs --data ./ai-wrapped-data.json --out ./AI年轮-2026.html
+//   node build.mjs --data ./ai-wrapped-data.json --out "./AI 年度报告-2026.html"
 //   node build.mjs --showcase --demo ./ai-wrapped-sample.json [--data ./ai-wrapped-data.json] --out ./showcase.html
-//   node build.mjs --data ./ai-wrapped-data.json --share-url https://你的分享系统地址 --out ./AI年轮-2026.html
+//   node build.mjs --data ./ai-wrapped-data.json --share-url https://你的分享系统地址 --out "./AI 年度报告-2026.html"
 // 真实单年报告默认启用榜单。--share-url 或 AI_WRAPPED_SHARE_URL 可换站，--no-share 关闭。
 // --showcase 会额外渲染排行榜与提交演示（榜单为模拟数据），只用于展示设计，不要当作真实报告分发。
 // 退出码: 0 成功 · 2 参数或输入文件有误

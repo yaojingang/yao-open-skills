@@ -60,13 +60,13 @@ export function posterSvg(sub, format = 'mobile', rank = null, code = null) {
     offset+=width+14;
   }
   const by = sub.nickname ? clip(sub.nickname,13)+(rank?'   ·   #'+number(rank.rank):'') : 'AI WRAPPED';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${xml(sub.nickname||scope)} · ${xml(years)} AI 年轮" font-family="${font}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${xml(sub.nickname||scope)} · ${xml(years)} AI 年度报告" font-family="${font}">
   <defs><radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="${wide?1430:540}" cy="${wide?525:550}" r="890"><stop stop-color="#21150d"/><stop offset=".41" stop-color="#331b0c"/><stop offset=".85" stop-color="#15120e"/><stop offset="1" stop-color="#100e0b"/></radialGradient>
   <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#ffd195"/><stop offset=".43" stop-color="#ff8338"/><stop offset="1" stop-color="#f34e13"/></linearGradient></defs>
   <rect width="100%" height="100%" fill="url(#glow)"/>
   <g transform="translate(${wide?1408:540} ${wide?552:583})">${Array.from({length:34},(_,i)=>`<circle r="${448+i*42}" fill="none" stroke="#ffdaaa" stroke-width="1.6" opacity=".04"/>`).join('')}</g>
-  ${logo}${text(x+84,120,'AI 年轮',44,700)}${text(x+268,119,years,39,450,orange)}
-  ${text(right,116,clip(by,wide?24:13),wide?32:34,500,muted,'end')}
+  ${logo}${text(x+84,119,'我的 '+years+' AI 年度报告',wide?44:years.length>4?32:38,700)}
+  ${text(right,116,clip(by,wide?24:years.length>4?10:11),wide?32:34,500,muted,'end')}
   ${ring}
   ${text(x,wide?248:1053,scope+'    /    '+date(sub.range[0])+' — '+date(sub.range[1]),wide?32:36,500,muted)}
   <text x="${x-6}" y="${vY}" font-weight="700" fill="${fg}"><tspan font-size="${numSize}" letter-spacing="-6">${num}</tspan><tspan dx="16" font-size="70" fill="${orange}">${unit}</tspan><tspan dx="20" font-size="38" fill="${muted}">Tokens</tspan></text>

@@ -430,8 +430,8 @@
     },
     {
       "slug": "yao-wrapped-skill",
-      "title": "Yao Wrapped Skill",
-      "summary": "AI 年轮汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，预览后自愿上榜。",
+      "title": "AI 年度报告",
+      "summary": "汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，预览后自愿上榜。",
       "source_local_path": "~/.codex/skills/yao-wrapped-skill",
       "collection_path": "skills/yao-wrapped-skill",
       "lifecycle": "active",

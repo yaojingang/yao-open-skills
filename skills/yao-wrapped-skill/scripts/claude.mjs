@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AI 年轮 · 日志提取器
+// AI 年度报告 · 日志提取器
 // 读取 ~/.claude/projects 下的全部会话日志（JSONL），聚合为一份报告数据 JSON。
 // 只做本地只读统计：不联网、不修改任何日志。需要 Node 18+。
 // 用法: node extract.mjs [--year 2026] [--out ./ai-wrapped-data.json] [--root ~/.claude/projects]

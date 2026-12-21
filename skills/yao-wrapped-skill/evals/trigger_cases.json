@@ -1,7 +1,7 @@
 {
   "should_trigger": [
     {
-      "text": "生成今年的 AI 年轮报告，默认支持一键提交到排行榜",
+      "text": "帮我生成 2026 AI 年度报告",
       "family": "wrapped"
     },
     {
@@ -25,7 +25,7 @@
       "family": "year_report"
     },
     {
-      "text": "做一份 AI 年轮报告，要能截图分享",
+      "text": "用 AI 年度报告回顾 2026 年的工作台用量，要能截图分享",
       "family": "wrapped"
     },
     {
@@ -53,7 +53,7 @@
       "family": "usage_stats"
     },
     {
-      "text": "给今年的 AI 年轮报告加手机和电脑 PNG 海报下载，连接本地分享榜单",
+      "text": "给今年的 AI 年度报告加手机和电脑 PNG 海报下载，连接本地分享榜单",
       "family": "wrapped"
     }
   ],

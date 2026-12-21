@@ -7,6 +7,7 @@ for(const [fmt,size] of [['mobile','1080 1920'],['desktop','1920 1080']]){
   const result=posterSvg(sample,fmt);
   assert.ok(result.includes('viewBox="0 0 '+size+'"'));
   assert.match(result,/2 个工作台/);
+  assert.match(result,/>我的 2026 AI 年度报告<\/text>/);
   assert.match(result,/A &amp; B/);
   assert.doesNotMatch(result,/PrivateName|PrivateTitle|undefined|NaN|null|<script/);
   const single=posterSvg({...sample,sources:['Codex'],keywords:['文档','<foo>']},fmt);

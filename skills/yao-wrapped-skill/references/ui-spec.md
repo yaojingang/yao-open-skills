@@ -1,8 +1,8 @@
-# 多工作台报告 v0.10.1
+# 多工作台报告 v0.11.0
 
 多工作台模式复用下方完整九章、首页五张指标卡、年度人格、六维雷达、12 枚徽章、关键词和海报。额外工作台对比放在首页下方，覆盖说明放在分享前。切换来源后保持当前章节，全部分析模块按所选数据重新聚合。缺失字段保留卡片和原因。单年报告默认提供排行榜入口，海报可含通用关键词。工作台选择框的箭头距右边 14px，文字右侧留 40px。项目仅展示汇总，图表、提示、会话榜单和海报均不含项目名。
 
-# AI 年轮 · 年终总结报告 UI 规范 v0.2
+# AI 年度报告 · UI 规范 v0.2
 
 适用范围：年终总结 skill 生成的单文件 HTML 报告、分享海报，以及展示版里的排行榜与提交弹窗。
 本规范与 `assets/report.template.html` 一一对应：所有 token 以 CSS 变量落地（改配色字体只改 `:root`），文案与换行规则见第 5 节。
@@ -188,6 +188,6 @@ yao-wrapped-skill/
 └─ references/ui-spec.md · data-schema.md
 ```
 
-真实报告：`node scripts/extract.mjs --year 2026 --out ./ai-wrapped-data.json && node scripts/build.mjs --data ./ai-wrapped-data.json --out ./AI年轮-2026.html`。
+真实报告：`node scripts/extract.mjs --year 2026 --out ./ai-wrapped-data.json && node scripts/build.mjs --data ./ai-wrapped-data.json --out "./AI 年度报告-2026.html"`。
 
 单年报告默认显示第 10 章实时榜单和「一键提交到排行榜」。点击加载或选择榜单维度后才读取排名。同年同榜至少 5 人时显示个人名次。`--no-share` 和跨年报告隐藏线上榜单与提交入口。展示版（`--showcase`）包含示例数据、模拟榜单和提交弹窗演示。完整个人页由 share-server 使用同一模板渲染。公开页隐藏提交、更新和删除入口，保留工作台筛选、数据表、排行榜和双尺寸海报。会话按指令数和 Token 数分组。旧版提交保留摘要页。

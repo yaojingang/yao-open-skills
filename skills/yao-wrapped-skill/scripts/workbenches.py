@@ -17,7 +17,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pricing import account, amount
 sys.path.pop(0)
 
-parser = argparse.ArgumentParser(description='AI 年轮 · 本地工作台统计')
+parser = argparse.ArgumentParser(description='AI 年度报告 · 本地工作台统计')
 parser.add_argument('--home', type=Path, default=Path.home())
 parser.add_argument('--source', default='all', help='工作台 ID，多个用逗号分隔')
 parser.add_argument('--year', type=int)

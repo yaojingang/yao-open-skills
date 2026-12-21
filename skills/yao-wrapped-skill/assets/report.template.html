@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 年轮 2026 · 年度 AI 协作报告</title>
+<title>AI 年度报告</title>
 <style>
 /* ============ Design tokens（详见 docs/UI-SPEC.md） ============ */
 :root{
@@ -274,6 +274,7 @@ a.btn{text-decoration:none}
 .public .topbar a.btn{color:var(--ink);padding:0 12px}
 .public .topbar a.primary{color:#1a0d04}
 .public .hero h1,.public .stat .sv{overflow-wrap:anywhere}
+.public .hero h1{word-break:keep-all;text-wrap:balance}
 .public .hero .share-actions{margin-top:20px}
 .public #lb-me a.btn{color:var(--ink)}
 .public .topbar .seg:empty{display:none}
@@ -309,7 +310,7 @@ a.btn{text-decoration:none}
 <header class="topbar"><div class="wrap">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="#ff7a2f" stroke-width="1.6"><circle cx="12" cy="12" r="10.2" opacity=".45"/><circle cx="12" cy="12" r="6.6" opacity=".75"/><circle cx="12" cy="12" r="2.6" fill="#ff7a2f" stroke="none"/></svg>
-    AI 年轮
+    AI 年度报告
   </div>
   <nav class="nav" aria-label="章节">
     <a href="#rhythm">节奏</a><a href="#clock">作息</a><a href="#tokens">Token</a><a href="#models">模型</a><a href="#projects">项目</a><a href="#tasks">任务</a><a href="#tools">工具</a><a href="#words">关键词</a><a href="#persona">画像</a><a href="#rank">排行榜</a>
@@ -318,7 +319,7 @@ a.btn{text-decoration:none}
   <button class="btn primary" data-act="submit">提交到排行榜</button>
 </div></header>
 <main id="app"></main>
-<footer><div class="wrap"><span id="foot-brand">AI 年轮 · 由年终总结 skill 生成</span><span id="foot-meta"></span></div></footer>
+<footer><div class="wrap"><span id="foot-brand">AI 年度报告 · AI Wrapped</span><span id="foot-meta"></span></div></footer>
 <div id="tip" role="tooltip"><div class="tl"></div><div class="tvv"></div><div class="tx"></div></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
@@ -703,8 +704,8 @@ function hero(R, D) {
   return `<section class="hero"><div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow">AI Wrapped · ${D.year} 年度协作报告 ${R.meta.demo ? '<span class="chip demo"><i></i>示例数据 · 用于展示设计</span>' : `<span class="chip"><i></i>${sourceName}${PUBLIC&&location.protocol==='file:'?' · 离线预览':''}</span>`}</div>
-        <h1>${PUBLIC?esc(PUBLIC.nickname)+(/[\u3400-\u9fff]$/.test(PUBLIC.nickname)?"的 ":" 的 ")+D.year+" AI 年轮":D.period+"，你和 AI 一起推动了"}</h1>
+        <div class="eyebrow">AI Wrapped · ${D.year} ${R.meta.demo ? '<span class="chip demo"><i></i>示例数据 · 用于展示设计</span>' : `<span class="chip"><i></i>${sourceName}${PUBLIC&&location.protocol==='file:'?' · 离线预览':''}</span>`}</div>
+        <h1>${PUBLIC?esc(PUBLIC.nickname)+(/[\u3400-\u9fff]$/.test(PUBLIC.nickname)?"的 ":" 的 ")+D.year+" AI 年度报告":D.period+"，你和 AI 一起推动了"}</h1>
         <div class="hero-num${String(p.v).length>5?' compact':''}"><span data-count="${T.tokens}">${p.v}</span><small>${p.u}</small><em>Tokens</em></div>
         <div class="hero-unit">${T.firstDay} → ${T.lastDay}</div>
         <div class="persona-chip"><em>年度人格</em>${D.persona.title}</div>
@@ -1195,7 +1196,7 @@ function mount(name,filter="") {
   if($('#poster')){if(!PUBLIC)refreshPosters();if($('#poster-kw'))$('#poster-kw').onchange=refreshPosters;}
   if(PUBLIC)publicBoard(); else if (LIVE && $('#lb-list')) liveInit(); else if ($('#lb-list')) leaderboard(R, D, 'tokens');
   if(!PUBLIC){
-  document.title = `AI 年轮 ${D.year} · 年度 AI 协作报告`;
+  document.title = `我的 ${D.year} AI 年度报告`;
   document.body.classList.toggle('no-lb', !CONFIG.showcase && !LIVE);
   $('#foot-meta').textContent = `生成于 ${new Date(raw.meta.generatedAt).toLocaleString('zh-CN')} · ${raw.meta.demo ? '示例数据' : '本机日志'} · ${esc(raw.meta.schema || 'ai-wrapped/v1')}`;
   $('#ds-switch').hidden = Object.values(DATASETS).filter(Boolean).length < 2;
@@ -1286,7 +1287,7 @@ async function saveImage(button){
   const scope=currentScope()==='all'?(state.R.multi?'全部工作台':'Claude Code'):currentScope();
   button.disabled=true;
   try {
-    await downloadPoster(state.art[fmt],`AI年轮-${state.D.year}-${scope}-${name}.png`);
+    await downloadPoster(state.art[fmt],`AI 年度报告-${state.D.year}-${scope}-${name}.png`);
     toast(name+' PNG 已生成');
   } catch { toast('生成 PNG 失败，可长按或右键保存预览图'); }
   finally {button.disabled=false;}
@@ -1346,9 +1347,9 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.act === 'lb-load') PUBLIC?liveBoard(lbMetric):liveRefresh();
   else if (!PUBLIC && b.dataset.act === 'unsubmit') doDelete(b);
   else if (b.dataset.act === 'copy-link') (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.text) : Promise.reject()).then(() => toast('链接已复制'), () => toast(b.dataset.text));
-  else if (b.dataset.act === 'copy') { const { R, D } = state, T = R.totals; const txt = `我的 ${D.year} AI 年轮${R.multi&&R.meta.sources.length===1?" · "+R.meta.sources[0].name:""}：${fT(T.tokens)} tokens · ${T.activeDays} 天活跃 · ${T.projects} 个项目 · 主力模型 ${modelName(D.main.name)} · 年度人格「${D.persona.title}」`; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('已复制文字摘要'), () => toast(txt)); }
+  else if (b.dataset.act === 'copy') { const { R, D } = state, T = R.totals; const txt = `我的 ${D.year} AI 年度报告${R.multi&&R.meta.sources.length===1?" · "+R.meta.sources[0].name:""}：${fT(T.tokens)} tokens · ${T.activeDays} 天活跃 · ${T.projects} 个项目 · 主力模型 ${modelName(D.main.name)} · 年度人格「${D.persona.title}」`; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('已复制文字摘要'), () => toast(txt)); }
 });
-if (CONFIG.showcase) $('#foot-brand').textContent = 'AI 年轮 · 年终总结 skill 展示版';
+if (CONFIG.showcase) $('#foot-brand').textContent = 'AI 年度报告 · 展示版';
 mount(CONFIG.showcase && DATASETS.demo ? 'demo' : DATASETS.real ? 'real' : 'demo');
 })();
 </script>
