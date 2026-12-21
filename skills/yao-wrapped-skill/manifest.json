@@ -1,0 +1,28 @@
+{
+  "name": "yao-wrapped-skill",
+  "version": "0.7.0",
+  "owner": "yaojingang",
+  "updated_at": "2026-12-21",
+  "status": "active",
+  "maturity_tier": "production",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "review_cadence": "quarterly",
+  "skill_archetype": "production",
+  "runtime": {
+    "node": ">=18",
+    "python": ">=3.9 (multi-source)"
+  },
+  "target_platforms": [
+    "claude",
+    "generic",
+    "agent-skills-compatible",
+    "openai"
+  ],
+  "factory_components": [
+    "references",
+    "scripts",
+    "assets",
+    "evals"
+  ]
+}

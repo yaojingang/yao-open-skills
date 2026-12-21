@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 年轮 2026 · 年度 AI 协作报告</title>
+<style>
+/* ============ Design tokens（详见 docs/UI-SPEC.md） ============ */
+:root{
+  color-scheme: dark;
+  --bg:#0c0b09; --surface:#15130f; --surface-2:#1d1a15; --surface-3:#2a261f;
+  --line:rgba(255,236,210,.09); --line-2:rgba(255,236,210,.18);
+  --ink:#f5f0e6; --ink-2:#aaa294; --ink-3:#7d766a;
+  --accent:#ff7a2f; --accent-soft:#ffb27a;
+  /* 顺序色（单色相，越亮越多） */
+  --seq-0:#221e18; --seq-1:#7a3a16; --seq-2:#a84d1a; --seq-3:#d9601f; --seq-4:#f5873f; --seq-5:#ffb27a;
+  /* 分类色（固定顺序，已通过 CVD 校验 @ #15130f） */
+  --c1:#e76624; --c2:#00a888; --c3:#d28e05; --c4:#e24d8b; --c5:#0aac23; --c6:#9887ef; --c7:#eb6263; --c8:#338ced; --c-other:#5d564b;
+  --good:#53c556;
+  --sans:"SF Pro Display","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-card:20px; --r-sm:10px; --gap:16px; --maxw:1200px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{text-wrap:pretty}
+.nb{white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(12,11,9,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand svg{width:22px;height:22px}
+.nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--ink-2);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--surface-2)}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg[hidden]{display:none}
+.no-lb [data-act="submit"],.no-lb .nav a[href="#rank"]{display:none}
+.seg button{font-size:12px;padding:5px 10px;border-radius:8px;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--line-2);background:var(--surface-2)}
+.btn:hover{background:var(--surface-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0d04}
+.btn.primary:hover{background:#ff8d4a}
+.btn.lg{height:46px;padding:0 22px;font-size:15px;border-radius:12px}
+/* ---------- hero ---------- */
+.hero{position:relative;padding:56px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% -10% 30%;background:repeating-radial-gradient(circle at 62% 46%,transparent 0 34px,rgba(255,236,210,.028) 34px 35px);-webkit-mask-image:radial-gradient(circle at 62% 46%,#000 0,transparent 68%);mask-image:radial-gradient(circle at 62% 46%,#000 0,transparent 68%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);text-transform:none}
+.chip.demo{border-color:rgba(255,122,47,.5);color:var(--accent-soft)}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero h1{font-size:clamp(28px,3.6vw,44px);line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:22px 0 4px;color:var(--ink)}
+.hero-num{font-size:clamp(84px,13.5vw,184px);line-height:.95;font-weight:700;letter-spacing:-.045em;display:flex;align-items:baseline;gap:.08em;margin-left:-.04em}
+.hero-num small{font-size:.3em;font-weight:600;letter-spacing:0;color:var(--accent)}
+.hero-unit{font-family:var(--mono);font-size:13px;color:var(--ink-2);letter-spacing:.14em;text-transform:uppercase;margin-top:10px}
+.hero-lede{color:var(--ink-2);font-size:16px;margin-top:22px}
+.hero-lede b{color:var(--ink);font-weight:600}
+.persona-chip{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);font-size:13px}
+.persona-chip em{white-space:nowrap;font-style:normal;font-family:var(--mono);font-size:11px;background:var(--accent);color:#1a0d04;padding:2px 8px;border-radius:999px;font-weight:700}
+.ring-wrap{position:relative}
+.ring-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.ring-cap{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:center;margin-top:-6px;letter-spacing:.06em}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gap);margin-top:40px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi .sl{font-size:12px;color:var(--ink-2)}
+.kpi .sv{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.kpi .sv small{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:4px;letter-spacing:0}
+.kpi .sn{font-size:12px;color:var(--ink-3);margin-top:2px}
+/* ---------- chapters ---------- */
+.chapter{padding-top:84px}
+.chapter-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;margin-bottom:28px;padding-top:22px;border-top:1px solid var(--line-2)}
+.chapter-no{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent-soft);text-transform:uppercase;white-space:nowrap}
+.chapter-head h2{overflow-wrap:anywhere;font-size:clamp(28px,3.4vw,44px);line-height:1.18;font-weight:700;letter-spacing:-.02em}
+.chapter-head p{color:var(--ink-2);font-size:16px;margin-top:10px}
+.chapter-head p b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:22px;min-width:0;display:flex;flex-direction:column}
+.card.flat{background:transparent;border-style:dashed}
+.card.accent{background:linear-gradient(160deg,#2a160a 0%,var(--surface) 62%);border-color:rgba(255,122,47,.28)}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.ch h3{font-size:15px;font-weight:600;letter-spacing:0}
+.ch p{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.tbtn{font-family:var(--mono);font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:7px;padding:3px 8px;white-space:nowrap;flex:none}
+.tbtn:hover,.tbtn[aria-pressed="true"]{color:var(--ink);border-color:var(--line-2)}
+.cb{flex:1;min-width:0}
+.cb svg{display:block;width:100%;height:auto;overflow:visible}
+.scroll-x{overflow-x:auto;scrollbar-width:thin}
+.tv-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-sm)}
+.tv-wrap[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface-2);color:var(--ink-2);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+svg text{font-family:var(--sans);fill:var(--ink-2)}
+svg .ax{font-family:var(--mono);font-size:10.5px;fill:var(--ink-3)}
+svg .lb{font-size:11.5px;fill:var(--ink)}
+svg .hit{fill:transparent;stroke:transparent}
+svg .hit:hover + .mk, svg .mk:hover{filter:brightness(1.25)}
+/* stat */
+.stat .sl{font-size:12.5px;color:var(--ink-2)}
+.stat .sv{font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin-top:6px}
+.stat .sv small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:5px;letter-spacing:0}
+.stat .sn{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+.stat.big .sv{font-size:64px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px}
+.stats-row .stat .sv{font-size:28px}
+.stats-row.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stats-row.rule{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.divide>*+*{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+/* ranked bars */
+.rb{display:flex;flex-direction:column;gap:9px}
+.rb-row{display:grid;grid-template-columns:minmax(72px,var(--rbw,128px)) 1fr auto;gap:12px;align-items:center;font-size:13px;border-radius:6px}
+.rb-row:hover .rb-track i{filter:brightness(1.2)}
+.rb-name{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-track{height:10px;background:transparent;position:relative}
+.rb-track i{display:block;height:100%;border-radius:0 4px 4px 0;min-width:3px}
+.rb-val{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12.5px;min-width:56px;text-align:right}
+/* segmented bars */
+.segbar{display:flex;gap:2px;height:28px}
+.segbar b{display:flex;align-items:center;padding-left:8px;border-radius:4px;font-size:12px;font-weight:600;color:#fff;min-width:3px;overflow:visible;white-space:nowrap}
+.segbar.thin{height:8px}.segbar.thin b{border-radius:0;padding:0}
+.segbar.thin b:first-child{border-radius:4px 0 0 4px}.segbar.thin b:last-child{border-radius:0 4px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.legend.col{flex-direction:column;gap:9px}
+.legend.col span{justify-content:space-between}.legend.col span>span{gap:8px}
+/* meter */
+.meter{height:8px;border-radius:4px;background:rgba(122,58,22,.45);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--seq-4);border-radius:4px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.chips span small{color:var(--ink-3);margin-left:6px}
+/* list */
+.toplist{display:flex;flex-direction:column;padding:0;margin:0}
+.toplist li{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line);list-style:none}
+.toplist li:first-child{border-top:0;padding-top:0}
+.toplist .no{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.toplist .tt{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toplist .ts{font-size:12px;color:var(--ink-2);margin-top:1px}
+.toplist .tv{font-size:18px;font-weight:700;text-align:right;letter-spacing:-.01em}
+.toplist .tv small{display:block;font-size:11px;font-weight:400;color:var(--ink-3);letter-spacing:0}
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface-2);position:relative}
+.badge.off{opacity:.42;background:transparent;border-style:dashed}
+.badge .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,122,47,.9) 0 18%,transparent 19% 34%,rgba(255,122,47,.55) 35% 40%,transparent 41% 58%,rgba(255,122,47,.3) 59% 63%,transparent 64%);margin-bottom:12px}
+.badge.off .ic{filter:grayscale(1)}
+.badge h4{font-size:14px;font-weight:600}
+.badge p{font-size:12px;color:var(--ink-2);margin-top:2px}
+.badge .st{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.badge:not(.off) .st{color:var(--good)}
+/* leaderboard */
+.lb-row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;font-size:14px}
+.lb-row .rk{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.lb-row .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.lb-row .av{width:26px;height:26px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink-2);flex:none}
+.lb-row .vl{font-variant-numeric:tabular-nums;font-weight:600}
+.lb-row.me{background:rgba(255,122,47,.12);box-shadow:inset 0 0 0 1px rgba(255,122,47,.45)}
+.lb-row.me .av{background:var(--accent);color:#1a0d04}
+.lb-gap{text-align:center;color:var(--ink-3);font-family:var(--mono);font-size:12px;padding:2px}
+/* Both previews use the same vector artwork as the PNG download. */
+.print-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.56fr);gap:clamp(24px,4vw,60px);align-items:start}
+.print-grid figure{min-width:0;margin:0}
+.print-grid img{display:block;width:100%;height:auto;box-shadow:0 20px 60px -32px #e7662455;border-radius:18px;outline:1px solid #ff813442}
+.print-grid figcaption,.print-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.print-grid figcaption{margin-top:18px}
+.print-grid figcaption span{color:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
+.print-grid .btn{justify-content:center}
+.print-grid .btn svg{width:18px;height:18px}
+.print-tools{margin-top:28px;padding-top:20px;border-top:1px solid var(--line-2);font-size:14px;color:var(--ink-2)}
+.print-tools label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.print-tools input{accent-color:var(--accent);width:16px;height:16px}
+.print-tools .share-actions{margin:0;gap:10px}
+@media(max-width:800px){.print-grid{grid-template-columns:1fr;gap:40px}.print-grid figure:first-child{width:min(100%,310px);margin:auto}.print-tools{gap:18px}}
+@media(max-width:420px){.print-grid .btn.lg{font-size:14px;padding:0 14px}.print-grid figcaption{gap:6px}.print-grid figcaption span{font-size:11px}}
+.share-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.privacy{margin-top:26px;font-size:12.5px;color:var(--ink-3);display:grid;gap:6px}
+.privacy span::before{content:"— ";color:var(--accent-soft)}
+footer{margin-top:96px;border-top:1px solid var(--line);padding:28px 0 60px;color:var(--ink-3);font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+/* tooltip / dialog / toast */
+#tip{position:fixed;z-index:50;pointer-events:none;background:#26221b;border:1px solid var(--line-2);border-radius:10px;padding:8px 11px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:280px;opacity:0;transition:opacity .08s}
+#tip.on{opacity:1}
+#tip .tl{color:var(--ink-2)}#tip .tvv{font-size:15px;font-weight:700;color:var(--ink)}#tip .tx{color:var(--ink-2);margin-top:2px}
+#tip .tx div{display:flex;gap:8px;align-items:center}
+dialog{border:1px solid var(--line-2);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(860px,92vw);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.dlg{display:grid;grid-template-columns:1fr 1fr}
+.dlg>div{padding:26px}
+.dlg pre{background:#0c0b09;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink-2);max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.dlg h3{font-size:20px;font-weight:700}
+.dlg.one{grid-template-columns:1fr}
+.sb-err{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(235,98,99,.5);background:rgba(235,98,99,.1);font-size:12.5px;color:var(--ink)}
+.sb-err div{color:var(--ink-2);margin-top:2px}
+.lb-gap a{color:var(--accent-soft);text-decoration:underline}
+.btn[disabled]{opacity:.55;cursor:default}
+a.btn{text-decoration:none}
+.dlg label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:10px 0;border-top:1px solid var(--line)}
+.dlg label small{display:block;color:var(--ink-3);font-size:12px}
+.dlg input[type=checkbox]{accent-color:var(--accent);margin-top:3px}
+.dlg input[type=text]{width:100%;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit;margin:8px 0 14px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--ink);color:#15130f;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (max-width:920px){
+  .hero-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+  .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .chapter-head{gap:8px}
+  .dlg{grid-template-columns:1fr}.nav{display:none}.topbar .wrap{justify-content:space-between}
+
+  .topbar .btn{display:none}.topbar .seg{min-width:0;overflow-x:auto;scrollbar-width:none}
+  .persona-chip{flex-wrap:wrap;border-radius:18px}.rb{--rbw:104px!important}
+  #persona .rb-row{grid-template-columns:135px minmax(0,1fr) 26px;gap:9px}
+  #persona .rb-val{min-width:0}
+  .chapter{padding-top:64px}.card{padding:18px}.stat.big .sv{font-size:52px}
+}
+@media print{.topbar,#tip,#toast{display:none}.reveal{opacity:1;transform:none}}
+.empty-note{color:var(--ink-2);font-size:14px;padding:22px 0;line-height:1.7}
+.kpi,.stats-row .stat,.share-copy{min-width:0;overflow-wrap:anywhere}
+#share{padding-top:24px}
+#models .sv{overflow-wrap:anywhere}
+@media(max-width:520px){.stats-row.c3 .sv{font-size:22px}.stats-row.c3{gap:8px}.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.badge{padding:12px}.badge .st{right:8px;top:8px}.badge .ic{width:30px;height:30px}.hero h1{font-size:26px}.kpi .sv{font-size:26px}}
+
+#source-select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line-2);border-radius:9px;max-width:57%;min-width:0;padding:7px 40px 7px 14px;cursor:pointer;line-height:20px;background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c9c2b9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+#source-select:hover{border-color:var(--ink-3)}
+@media(forced-colors:active){#source-select{appearance:auto;background-image:none;padding-right:14px}}
+.coverage-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
+.coverage-list p{color:var(--ink-2);font-size:13px;margin-top:3px}
+.coverage-list b{font-size:14px;font-weight:600}
+.monthly svg{min-width:640px;width:100%;display:block}
+.multi .hero-num{font-size:clamp(68px,12vw,162px)}
+.multi .hero-unit{letter-spacing:.06em}
+#coverage{margin-bottom:80px}
+@media(max-width:920px){.multi .kpi:last-child{grid-column:1 / -1}.multi .hero-num{font-size:clamp(60px,18vw,148px)}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ff7a2f" stroke-width="1.6"><circle cx="12" cy="12" r="10.2" opacity=".45"/><circle cx="12" cy="12" r="6.6" opacity=".75"/><circle cx="12" cy="12" r="2.6" fill="#ff7a2f" stroke="none"/></svg>
+    AI 年轮
+  </div>
+  <nav class="nav" aria-label="章节">
+    <a href="#rhythm">节奏</a><a href="#clock">作息</a><a href="#tokens">Token</a><a href="#models">模型</a><a href="#projects">项目</a><a href="#tasks">任务</a><a href="#tools">工具</a><a href="#words">关键词</a><a href="#persona">画像</a><a href="#rank">排行榜</a>
+  </nav>
+  <div class="seg" role="group" aria-label="数据集" id="ds-switch"></div>
+  <button class="btn primary" data-act="submit">提交到排行榜</button>
+</div></header>
+<main id="app"></main>
+<footer><div class="wrap"><span id="foot-brand">AI 年轮 · 由年终总结 skill 生成</span><span id="foot-meta"></span></div></footer>
+<div id="tip" role="tooltip"><div class="tl"></div><div class="tvv"></div><div class="tx"></div></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+const DATASETS = { demo: /*__DEMO__*/null, real: /*__REAL__*/null };
+const CONFIG = /*__CONFIG__*/{ showcase: false, shareUrl: null };
+// LIVE：真实报告 + 配置了分享系统地址，才会出现提交入口和实时榜单
+const SHARE = String(CONFIG.shareUrl || '').replace(/\/+$/, '');
+const LIVE = !CONFIG.showcase && !!SHARE && !DATASETS.real?.meta?.demo && DATASETS.real?.totals?.firstDay?.slice(0,4)===DATASETS.real?.totals?.lastDay?.slice(0,4);
+const SHARE_HOST = LIVE ? new URL(SHARE).host : '';
+const localShare=LIVE && ['localhost','127.0.0.1','[::1]'].includes(new URL(SHARE).hostname);
+</script>
+<script>
+(() => {
+'use strict';
+/*__POSTER__*/
+/* ================= utils ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const dk = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = (s) => new Date(s + 'T00:00:00');
+const md = (s) => { const d = typeof s === 'string' ? pd(s) : s; return `${d.getMonth() + 1}/${d.getDate()}`; };
+const sum = (a, f = (x) => x) => a.reduce((t, x) => t + (f(x) || 0), 0);
+const fI = (n) => n==null?'—':Math.round(n).toLocaleString('en-US');
+const fP = (n) => { if(n==null)return {v:'—',u:''}; n = Math.abs(n); const z = (x) => x.replace(/\.0+$/, ''); if (n >= 1e8) { const v = n / 1e8; return { v: z(v.toFixed(v >= 1000 ? 0 : v >= 100 ? 1 : 2)), u: '亿' }; } if (n >= 1e4) { const v = n / 1e4; return { v: z(v.toFixed(v >= 100 ? 0 : 1)), u: '万' }; } return { v: fI(n), u: '' }; };
+const fA = (n) => (n >= 1e8 ? parseFloat((n / 1e8).toFixed(2)) + '亿' : n >= 1e4 ? parseFloat((n / 1e4).toFixed(1)) + '万' : fI(n));
+const fU = (n, unit) => { const p = fP(n); return p.u ? `${p.v} ${p.u}${unit}` : `${p.v} ${unit}`; };
+const fT = (n) => { const p = fP(n); return p.v + (p.u ? ' ' + p.u : ''); };
+const fPct = (x, d = 1) => x>0 && x*100 < .5*Math.pow(10,-d) ? '不足 '+Math.pow(10,-d)+'%' : (x * 100).toFixed(d) + '%';
+const tip = (label, value, extra = '') => `data-t="${esc([label, value, extra].map((x) => String(x).replace(/\|/g, '｜')).join('|'))}"`;
+const cut = (s, n) => { const a = [...String(s)]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : s; };
+const cutW = (s, units) => { let w = 0, out = ''; for (const ch of String(s)) { w += /[\u2e80-\uffff]/.test(ch) ? 2 : 1.1; if (w > units) return out + '…'; out += ch; } return out; };
+const SEQ = [0, 1, 2, 3, 4, 5].map((i) => `var(--seq-${i})`);
+const CAT = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--c${i})`);
+const WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+function qscale(values) { const v = values.filter((x) => x > 0).sort((a, b) => a - b); const q = (p) => v[Math.floor((v.length - 1) * p)] || 0; const th = [q(.2), q(.4), q(.6), q(.8)]; return (x) => (x <= 0 ? 0 : 1 + th.filter((t) => x > t).length); }
+function nice(v) { if (v <= 0) return 1; const k = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 6, 8, 10]) if (m * k >= v) return m * k; return 10 * k; }
+function modelName(id) {
+  if(!id)return '模型未标明';
+  const p = id.split('-');
+  if (p[0] === 'claude' && p[1]) { const fam = p[1][0].toUpperCase() + p[1].slice(1); return `Claude ${fam} ${p.slice(2).filter((x) => /^\d+$/.test(x)).join('.')}`.trim(); }
+  if (p[0] === 'gpt') return 'GPT-' + p.slice(1).map((x, i) => (i ? (x[0]||'').toUpperCase() + x.slice(1) : x)).join(' ');
+  return id;
+}
+const Phi = (z) => { const t = 1 / (1 + .2316419 * Math.abs(z)); const d = .3989423 * Math.exp(-z * z / 2); const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+/* ================= derived metrics ================= */
+function derive(R) {
+  const T = R.totals, D = {};
+  D.year = R.meta.year || pd(T.lastDay).getFullYear();
+  D.spanDays = Math.round((pd(T.lastDay) - pd(T.firstDay)) / 864e5) + 1;
+  D.period = D.spanDays > 366 ? '这些年' : D.spanDays >= 300 ? '这一年' : `这 ${D.spanDays} 天`;
+  D.cacheHit = T.cacheReadTokens / Math.max(1, T.cacheReadTokens + T.cacheWriteTokens + T.inputTokens);
+  D.autonomy = R.multi?(T.pairedTurns||0)/Math.max(1,T.pairedPrompts||0):T.assistantTurns / Math.max(1, T.prompts);
+  D.hourP = Array.from({ length: 24 }, (_, h) => sum(R.hourWeek, (w) => w[h]));
+  const totP = Math.max(1, sum(D.hourP));
+  D.night = sum([22, 23, 0, 1, 2, 3, 4], (h) => D.hourP[h]) / totP;
+  D.morning = sum([5, 6, 7, 8], (h) => D.hourP[h]) / totP;
+  D.peakHour = D.hourP.indexOf(Math.max(...D.hourP));
+  D.aiPeakHour = R.hourTurns.indexOf(Math.max(...R.hourTurns));
+  const wdP = [1, 2, 3, 4, 5, 6, 0].map((w) => sum(R.hourWeek[w]));
+  D.peakWd = WD[wdP.indexOf(Math.max(...wdP))];
+  D.weekend = (wdP[5] + wdP[6]) / totP;
+  D.busiest = R.daily.reduce((a, b) => (b.tokens > a.tokens ? b : a), R.daily[0]);
+  D.words = T.outputTokens * .6;
+  D.main = R.models.find(m=>m.name!=="模型未标明")||R.models[0]; D.mainShare = D.main.tokens / Math.max(1, T.tokens);
+  D.toolOk = 1 - (T.toolErrors||0) / Math.max(1, T.toolResults || T.toolCalls || 0);
+  D.avgSession = (R.multi?T.sessionTokens:T.tokens) / Math.max(1, R.multi?T.identifiedSessions||0:T.sessions);
+  const cl = (x) => Math.round(Math.max(8, Math.min(100, x * 100)));
+  // Shannon entropy against the eight task families, normalized to 0–100.
+  const counts=R.taskTypes.map(t=>t.value).filter(v=>v>0), sampleSize=sum(counts);
+  const diversity=sampleSize ? Math.min(100,Math.round(100*sum(counts,v=>-(v/sampleSize)*Math.log(v/sampleSize))/Math.log(8))) : null;
+  D.radar = [
+    { name: '强度', value: cl(Math.log10(Math.max(10, T.tokens)) / Math.log10(3e10)), note: 'tokens 总量' },
+    { name: '持续', value: cl(T.activeDays / Math.max(30, D.spanDays)), note: '活跃日占比' },
+    { name: '广度', value: cl(T.projects / 20), note: '项目数量' },
+    { name: '深度', value: cl(Math.log10(Math.max(10, D.avgSession)) / Math.log10(2e8)), note: '单会话体量' },
+    { name: '多样性', value: diversity, note: '任务类型分布' },
+    { name: '夜战', value: cl(D.night / .35), note: '深夜指令占比' },
+  ];
+  const P = { 强度: ['Token 重工业', '别人用 AI 写函数，你用 AI 开工厂'], 持续: ['全勤马拉松选手', '不追求爆发，胜在每天都在场'], 广度: ['多线程游牧者', '同时推进的项目，比别人一年做的还多'], 深度: ['深潜工程师', '一次会话，就要把一件事做到底'], 多样性: ['全能探索者', '你把 AI 用在多种不同类型的任务中'], 夜战: ['深夜架构师', '灵感和上下文，都在零点之后加载'] };
+  if (R.multi) for(const dim of D.radar)if(R.missing.has(dim.name))dim.value=null;
+  const topDim = D.radar.filter(d=>d.value!=null).sort((a, b) => b.value - a.value)[0];
+  D.persona = { title: P[topDim.name][0], line: P[topDim.name][1], dim: topDim.name };
+  if(R.multi && R.missing.size>2) D.persona={title:'画像待补充',line:'现有记录不足以判断年度人格',dim:topDim.name};
+  // 排行榜（示例算法：对数正态分布假设）
+  D.N = 12480;
+  D.pct = { tokens: Phi((Math.log(T.tokens) - Math.log(8e8)) / 1.7), activeDays: Phi((T.activeDays - 95) / 70), projects: Phi((T.projects - 6) / 5), longestStreak: Phi((T.longestStreak - 6) / 6) };
+  D.rank = Object.fromEntries(Object.entries(D.pct).map(([k, p]) => [k, Math.max(1, Math.round((1 - p) * D.N))]));
+  const mods = R.models.slice(0, 5).map((m) => m.name);
+  D.modelColor = (name) => { const i = mods.indexOf(name); return i < 0 ? 'var(--c-other)' : CAT[i]; };
+  D.modelsTop = mods;
+  return D;
+}
+/* ================= building blocks ================= */
+let TID = 0;
+function tableHTML(t) { return `<table><thead><tr>${t.cols.map((c, i) => `<th class="${i && t.num !== false ? 'n' : ''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i && t.num !== false ? 'n' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function card({ span = 12, title, sub, body, table, cls = '' }) {
+  const id = table ? 'tb' + (++TID) : '';
+  return `<section class="card s${span} ${cls} reveal">${title ? `<header class="ch"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${table ? `<button class="tbtn" data-tb="${id}" aria-pressed="false">数据表</button>` : ''}</header>` : ''}<div class="cb" ${id ? `id="${id}-c"` : ''}>${body}</div>${table ? `<div class="tv-wrap" id="${id}" hidden>${tableHTML(table)}</div>` : ''}</section>`;
+}
+const stat = (label, value, unit = '', note = '', cls = '') => `<div class="stat ${cls}"><div class="sl">${label}</div><div class="sv">${value}${unit ? `<small>${unit}</small>` : ''}</div>${note ? `<div class="sn">${note}</div>` : ''}</div>`;
+const statT = (label, n, note, cls) => { const p = fP(n); return stat(label, p.v, p.u, note, cls); };
+function chapter(no, id, kicker, title, lede, inner) { return `<section class="chapter wrap" id="${id}"><div class="chapter-head reveal"><div class="chapter-no">${no} / ${kicker}</div><div><h2>${title}</h2><p>${lede}</p></div></div><div class="grid">${inner}</div></section>`; }
+function rankBars(items, { fmt = fT, color = 'var(--c1)', w } = {}) {
+  const m = Math.max(...items.map((i) => i.value), 1);
+  return `<div class="rb" ${w ? `style="--rbw:${w}px"` : ''}>${items.map((it) => `<div class="rb-row" ${tip(it.name, fmt(it.value), it.extra || '')}><div class="rb-name">${esc(it.label || it.name)}</div><div class="rb-track"><i style="width:${Math.max(.5, it.value / m * 100)}%;background:${it.color || color}"></i></div><div class="rb-val">${fmt(it.value)}</div></div>`).join('')}</div>`;
+}
+function fold(items, n, other = '其他') { if (items.length <= n) return items; const head = items.slice(0, n - 1); return [...head, { name: other, value: sum(items.slice(n - 1), (x) => x.value), other: true }]; }
+function segBar(items, { thin = false, fmt = fT, legendCol = false } = {}) {
+  const tot = Math.max(1, sum(items, (x) => x.value));
+  const its = items.filter((x) => x.value > 0).map((x, i) => ({ ...x, color: x.color || (x.other ? 'var(--c-other)' : CAT[i]) , share: x.value / tot }));
+  const bar = `<div class="segbar ${thin ? 'thin' : ''}" role="img" aria-label="${esc(its.map((x) => `${x.name} ${fPct(x.share)}`).join('，'))}">${its.map((x) => `<b style="flex:${x.value} 0 0;background:${x.color}" ${tip(x.name, fmt(x.value), '占比 ' + fPct(x.share))}>${!thin && x.share >= .085 ? fPct(x.share, 0) : ''}</b>`).join('')}</div>`;
+  const legend = `<div class="legend ${legendCol ? 'col' : ''}">${its.map((x) => legendCol ? `<span><span><i style="background:${x.color}"></i>${esc(x.name)}</span><b>${fmt(x.value)}${thin ? ' · ' + fPct(x.share, 0) : ''}</b></span>` : `<span><i style="background:${x.color}"></i>${esc(x.name)} <b>${fmt(x.value)}</b></span>`).join('')}</div>`;
+  return bar + legend;
+}
+const seqLegend = (a = '少', b = '多') => `<div class="legend" style="justify-content:flex-end;gap:5px;align-items:center;font-size:11.5px">${a}${SEQ.map((c) => `<i style="background:${c};width:12px;height:12px;border-radius:3px;display:inline-block"></i>`).join('')}${b}</div>`;
+/* ================= charts ================= */
+const usageHint = (R,d) => R.multi ? (d.snapshot ? '含会话汇总 '+fT(d.snapshot) : '按记录日统计') : `${d.prompts} 条指令 · ${d.sessions} 次会话`;
+function ringChart(R, D, { size = 560, labels = true } = {}) {
+  const year = D.year, N = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365, c = size / 2, r0 = size * .235, L = size * .2;
+  const map = new Map(R.daily.map((d) => [d.date, d])), max = Math.max(...R.daily.map((d) => d.tokens), 1), sc = qscale(R.daily.map((d) => d.tokens));
+  let bars = '', dots = '', peak = null; const sw = size / 560 * 1.7;
+  for (let i = 0; i < N; i++) {
+    const dt = new Date(year, 0, 1 + i), d = map.get(dk(dt)), a = -Math.PI / 2 + (i + .5) / N * 2 * Math.PI, cs = Math.cos(a), sn = Math.sin(a);
+    if (d && d.tokens > 0) {
+      const len = 5 + Math.sqrt(d.tokens / max) * L, x1 = c + cs * r0, y1 = c + sn * r0, x2 = c + cs * (r0 + len), y2 = c + sn * (r0 + len);
+      const ln = `x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"`;
+      bars += labels ? `<line ${ln} class="hit" stroke-width="6" style="stroke:transparent" ${tip(d.date, fT(d.tokens) + ' tokens', usageHint(R,d))}/>` : '';
+      bars += `<line ${ln} class="mk" stroke="${SEQ[sc(d.tokens)]}" stroke-width="${sw}" stroke-linecap="round" pointer-events="none"/>`;
+      if (!peak || d.tokens > peak.d.tokens) peak = { d, a, len };
+    } else dots += `<circle cx="${(c + cs * r0).toFixed(1)}" cy="${(c + sn * r0).toFixed(1)}" r="${size / 560 * .9}" fill="var(--ink-3)" opacity=".5"/>`;
+  }
+  let months = '';
+  if (labels) for (let m = 0; m < 12; m++) {
+    const doy = (new Date(year, m, 1) - new Date(year, 0, 1)) / 864e5, a = -Math.PI / 2 + doy / N * 2 * Math.PI, am = -Math.PI / 2 + (doy + 15) / N * 2 * Math.PI;
+    months += `<line x1="${c + Math.cos(a) * (r0 - 12)}" y1="${c + Math.sin(a) * (r0 - 12)}" x2="${c + Math.cos(a) * (r0 - 5)}" y2="${c + Math.sin(a) * (r0 - 5)}" stroke="var(--line-2)"/><text class="ax" x="${c + Math.cos(am) * (r0 - 22)}" y="${c + Math.sin(am) * (r0 - 22) + 3.5}" text-anchor="middle">${m + 1}月</text>`;
+  }
+  let pk = '';
+  if (labels && peak) { const r = r0 + peak.len + 12, x = c + Math.cos(peak.a) * r, y = c + Math.sin(peak.a) * r; pk = `<circle cx="${c + Math.cos(peak.a) * (r0 + peak.len)}" cy="${c + Math.sin(peak.a) * (r0 + peak.len)}" r="4" fill="var(--seq-5)" stroke="var(--bg)" stroke-width="2"/><text class="lb" x="${x}" y="${y + 4}" text-anchor="${Math.cos(peak.a) > .2 ? 'start' : Math.cos(peak.a) < -.2 ? 'end' : 'middle'}">峰值 ${md(peak.d.date)} · ${fT(peak.d.tokens)}</text>`; }
+  const center = labels ? `<text x="${c}" y="${c + 4}" text-anchor="middle" style="font-size:${size * .1}px;font-weight:700;fill:var(--ink);letter-spacing:-.03em">${year}</text><text class="ax" x="${c}" y="${c + 30}" text-anchor="middle" style="font-size:11.5px">${R.totals.activeDays} 个${R.multi?'记录日':'活跃日'}</text>` : '';
+  const pv = labels ? 46 : 0;
+  return `<svg viewBox="${-pv} ${-pv / 2} ${size + pv * 2} ${size + pv}" role="img" aria-label="年轮图：全年每天的 token 消耗"><circle cx="${c}" cy="${c}" r="${r0 + 5 + L}" fill="none" stroke="var(--line)"/><circle cx="${c}" cy="${c}" r="${r0 + 5 + L * .5}" fill="none" stroke="var(--line)" opacity=".6"/>${dots}${bars}${months}${pk}${center}</svg>`;
+}
+function calendar(R, D) {
+  const year = D.year, first = new Date(year, 0, 1), off = (first.getDay() + 6) % 7, N = Math.round((new Date(year + 1, 0, 1) - first) / 864e5);
+  const map = new Map(R.daily.map((d) => [d.date, d])), sc = qscale(R.daily.map((d) => d.tokens)), last = pd(R.totals.lastDay);
+  const p = 15, cell = 12, left = 30, top = 20; let cells = '', mon = '';
+  for (let i = 0; i < N; i++) {
+    const dt = new Date(year, 0, 1 + i), idx = i + off, col = Math.floor(idx / 7), row = idx % 7, d = map.get(dk(dt));
+    if (dt.getDate() === 1) mon += `<text class="ax" x="${left + col * p}" y="11">${dt.getMonth() + 1}月</text>`;
+    cells += `<rect x="${left + col * p}" y="${top + row * p}" width="${cell}" height="${cell}" rx="3" fill="${d ? SEQ[sc(d.tokens)] : SEQ[0]}" ${dt > last ? 'opacity=".4"' : ''} ${d ? tip(`${dk(dt)} ${WD[row]}`, fT(d.tokens) + ' tokens', usageHint(R,d)) : tip(`${dk(dt)} ${WD[row]}`, dt > new Date() ? '尚未到来' : '无记录', '')} class="mk"/>`;
+  }
+  const wl = [0, 2, 4, 6].map((r) => `<text class="ax" x="0" y="${top + r * p + 10}">${WD[r]}</text>`).join('');
+  return `<div class="scroll-x"><svg viewBox="0 0 ${left + 54 * p} ${top + 7 * p}" style="min-width:720px" role="img" aria-label="日历热力图">${mon}${wl}${cells}</svg></div>${seqLegend()}`;
+}
+function buckets(R) {
+  const ds = R.daily, first = pd(ds[0].date), last = pd(ds[ds.length - 1].date), span = Math.round((last - first) / 864e5) + 1, map = new Map(ds.map((d) => [d.date, d])), out = [];
+  const add = (b, d) => { if (!d) return; b.tokens += d.tokens; b.prompts += d.prompts; b.sessions += d.sessions; for (const k in d.models) b.models[k] = (b.models[k] || 0) + d.models[k]; };
+  if (span <= 70) {
+    const step = Math.ceil(span / 8);
+    for (let i = 0; i < span; i++) { const dt = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i); const b = { label: md(dt), tick: i % step === 0 ? md(dt) : '', tokens: 0, prompts: 0, sessions: 0, models: Object.create(null) }; add(b, map.get(dk(dt))); out.push(b); }
+    return { unit: '日', items: out };
+  }
+  const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() - ((first.getDay() + 6) % 7)); let lastM = -1;
+  for (let w = new Date(start); w <= last; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
+    const b = { label: md(w) + ' 当周', tick: '', tokens: 0, prompts: 0, sessions: 0, models: Object.create(null) };
+    for (let i = 0; i < 7; i++) { const dt = new Date(w.getFullYear(), w.getMonth(), w.getDate() + i); if (dt.getDate() <= 7 && dt.getMonth() !== lastM && dt.getFullYear() === first.getFullYear() && !b.tick) { b.tick = (dt.getMonth() + 1) + '月'; lastM = dt.getMonth(); } add(b, map.get(dk(dt))); }
+    out.push(b);
+  }
+  return { unit: '周', items: out };
+}
+function colChart(items, { W = 1100, H = 250, key = 'tokens', fmt = fT, color = 'var(--c1)', stack = null, labelPeak = true, tipExtra } = {}) {
+  const l = 48, r = 10, t = 26, b = 26, pw = W - l - r, ph = H - t - b, n = items.length, slot = pw / n, bw = Math.max(2, Math.min(24, slot - 2));
+  const val = (it) => (stack ? sum(stack, (s) => it.models[s.key] || 0) + (it._other || 0) : it[key]);
+  const max = nice(Math.max(...items.map(val), 1)); let g = '', bars = '', xs = '';
+  for (let i = 0; i <= 4; i++) { const y = t + ph - ph * i / 4; g += `<line x1="${l}" x2="${W - r}" y1="${y}" y2="${y}" stroke="${i ? 'var(--line)' : 'var(--line-2)'}"/><text class="ax" x="${l - 8}" y="${y + 3.5}" text-anchor="end">${i ? fA(max * i / 4) : '0'}</text>`; }
+  const pi = items.reduce((a, it, i) => (val(it) > val(items[a]) ? i : a), 0);
+  items.forEach((it, i) => {
+    const x = l + i * slot + (slot - bw) / 2, v = val(it);
+    if (it.tick) xs += `<text class="ax" x="${l + i * slot + slot / 2}" y="${H - 8}" text-anchor="middle">${it.tick}</text>`;
+    let extra = tipExtra ? tipExtra(it) : '';
+    if (stack) {
+      let y = t + ph; const parts = [...stack.map((s) => ({ ...s, v: it.models[s.key] || 0 })), ...(it._other ? [{ name: '其他', color: 'var(--c-other)', v: it._other }] : [])].filter((p) => p.v > 0);
+      extra = parts.slice().reverse().map((p) => `${p.name} ${fmt(p.v)}`).join(';');
+      parts.forEach((p, j) => { const h = Math.max(1, p.v / max * ph), top = j === parts.length - 1; y -= h; const hh = Math.max(.5, h - (j ? 2 : 0)); bars += top && hh > 4 ? `<path d="M${x},${y + hh}V${y + 4}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y + hh}Z" fill="${p.color}" class="mk" pointer-events="none"/>` : `<rect x="${x}" y="${y}" width="${bw}" height="${hh}" fill="${p.color}" pointer-events="none"/>`; });
+    } else if (v > 0) {
+      const h = Math.max(2, v / max * ph), y = t + ph - h, rr = Math.min(4, bw / 2, h);
+      bars += `<path d="M${x},${t + ph}V${y + rr}q0,-${rr} ${rr},-${rr}h${bw - 2 * rr}q${rr},0 ${rr},${rr}V${t + ph}Z" fill="${color}" class="mk" pointer-events="none"/>`;
+    }
+    bars += `<rect class="hit" x="${l + i * slot}" y="${t}" width="${slot}" height="${ph}" ${tip(it.label, fmt(v), extra)}/>`;
+    if (labelPeak && i === pi && v > 0) bars += `<text class="lb" x="${Math.min(W - r - 30, Math.max(l + 30, x + bw / 2))}" y="${t + ph - v / max * ph - 8}" text-anchor="middle">${fmt(v)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}${bars}${xs}</svg>`;
+}
+const LINES = {};
+function lineChart(id, pts, { W = 720, H = 260, fmt = fT, marks = [] } = {}) {
+  const l = 48, r = 64, t = 22, b = 26, pw = W - l - r, ph = H - t - b, max = nice(Math.max(...pts.map((p) => p.v), 1));
+  const X = (i) => l + (pts.length < 2 ? 0 : i / (pts.length - 1) * pw), Y = (v) => t + ph - v / max * ph;
+  let g = ''; for (let i = 0; i <= 4; i++) { const y = t + ph - ph * i / 4; g += `<line x1="${l}" x2="${l + pw}" y1="${y}" y2="${y}" stroke="${i ? 'var(--line)' : 'var(--line-2)'}"/><text class="ax" x="${l - 8}" y="${y + 3.5}" text-anchor="end">${i ? fA(max * i / 4) : '0'}</text>`; }
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const xs = pts.map((p, i) => (p.tick ? `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${p.tick}</text>` : '')).join('');
+  const mk = marks.map((m) => `<circle cx="${X(m.i)}" cy="${Y(pts[m.i].v)}" r="4.5" fill="var(--seq-5)" stroke="var(--surface)" stroke-width="2"/><text class="lb" x="${X(m.i) - 9}" y="${Y(pts[m.i].v) - 9}" text-anchor="end">${m.label}</text>`).join('');
+  const e = pts.length - 1;
+  LINES[id] = { pts, X, Y, W, l, pw, fmt, t, ph };
+  return `<svg viewBox="0 0 ${W} ${H}" data-line="${id}" role="img">${g}<path d="${path}L${X(e)},${t + ph}L${X(0)},${t + ph}Z" fill="var(--c1)" opacity=".1"/><path d="${path}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${mk}<circle cx="${X(e)}" cy="${Y(pts[e].v)}" r="4.5" fill="var(--c1)" stroke="var(--surface)" stroke-width="2"/><text class="lb" x="${X(e) + 9}" y="${Y(pts[e].v) + 4}">${fmt(pts[e].v)}</text>${xs}<g class="xh" style="display:none" pointer-events="none"><line y1="${t}" y2="${t + ph}" stroke="var(--line-2)"/><circle r="4.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/></g></svg>`;
+}
+function punch(R) {
+  const cw = 27, chh = 30, left = 36, top = 18, flat = R.hourWeek.flat(), sc = qscale(flat); let cells = '', ax = '';
+  [1, 2, 3, 4, 5, 6, 0].forEach((w, row) => { ax += `<text class="ax" x="0" y="${top + row * chh + 18}">${WD[row]}</text>`; for (let h = 0; h < 24; h++) { const v = R.hourWeek[w][h]; cells += `<rect class="mk" x="${left + h * cw}" y="${top + row * chh}" width="${cw - 3}" height="${chh - 3}" rx="4" fill="${SEQ[sc(v)]}" ${tip(`${WD[row]} ${pad(h)}:00–${pad(h + 1)}:00`, v + ' 条指令', '')}/>`; } });
+  for (let h = 0; h < 24; h += 3) ax += `<text class="ax" x="${left + h * cw}" y="10">${pad(h)}</text>`;
+  return `<div class="scroll-x"><svg viewBox="0 0 ${left + 24 * cw} ${top + 7 * chh}" style="min-width:520px" role="img" aria-label="星期与小时热力图">${ax}${cells}</svg></div>${seqLegend()}`;
+}
+function sector(cx, cy, r1, r2, a1, a2) { const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`; return `M${p(r1, a1)}L${p(r2, a1)}A${r2},${r2} 0 0 1 ${p(r2, a2)}L${p(r1, a2)}A${r1},${r1} 0 0 0 ${p(r1, a1)}Z`; }
+function clock(R, D) {
+  const S = 320, c = S / 2, r0 = 58, L = 78, v = R.hourTurns, max = Math.max(...v, 1), top3 = [...v].sort((a, b) => b - a)[2]; let w = '', ax = '';
+  for (let h = 0; h < 24; h++) { const a1 = -Math.PI / 2 + h / 24 * 2 * Math.PI + .018, a2 = -Math.PI / 2 + (h + 1) / 24 * 2 * Math.PI - .018, len = 3 + v[h] / max * L; w += `<path class="mk" d="${sector(c, c, r0, r0 + len, a1, a2)}" fill="${v[h] >= top3 && v[h] > 0 ? 'var(--c1)' : '#57493b'}" ${tip(`${pad(h)}:00–${pad(h + 1)}:00`, fI(v[h]) + ' 轮 AI 行动', `${D.hourP[h]} 条指令`)}/>`; }
+  [0, 6, 12, 18].forEach((h) => { const a = -Math.PI / 2 + h / 24 * 2 * Math.PI; ax += `<text class="ax" x="${c + Math.cos(a) * (r0 + L + 14)}" y="${c + Math.sin(a) * (r0 + L + 14) + 4}" text-anchor="middle">${pad(h)}:00</text>`; });
+  return `<svg viewBox="0 0 ${S} ${S}" style="max-width:340px;margin:0 auto" role="img" aria-label="24 小时活跃时钟"><circle cx="${c}" cy="${c}" r="${r0 + L + 3}" fill="none" stroke="var(--line)"/>${w}${ax}<text x="${c}" y="${c + 2}" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink);letter-spacing:-.02em">${pad(D.aiPeakHour)}:00</text><text class="ax" x="${c}" y="${c + 20}" text-anchor="middle">AI 最忙</text></svg><div class="legend" style="justify-content:center"><span><i style="background:var(--c1)"></i>最活跃的 3 个小时</span><span><i style="background:#57493b"></i>其余时段</span></div>`;
+}
+function radar(dims) {
+  const S = 340, c = S / 2, Rr = 108, n = dims.length, P = (i, v) => { const a = -Math.PI / 2 + i / n * 2 * Math.PI; return [c + Math.cos(a) * Rr * v, c + Math.sin(a) * Rr * v]; };
+  let g = ''; for (const k of [.25, .5, .75, 1]) g += `<polygon points="${dims.map((_, i) => P(i, k).join(',')).join(' ')}" fill="none" stroke="${k === 1 ? 'var(--line-2)' : 'var(--line)'}"/>`;
+  dims.forEach((d, i) => { const [x, y] = P(i, 1), [lx, ly] = P(i, 1.24); g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly - 2}" text-anchor="middle" style="font-size:12.5px;fill:var(--ink);font-weight:600">${d.name}</text><text class="ax" x="${lx}" y="${ly + 12}" text-anchor="middle">${d.value??'—'}</text>`; });
+  const pts = dims.flatMap((d,i)=>d.value==null?[]:[P(i,d.value/100)]);
+  return `<svg viewBox="0 0 ${S} ${S}" style="max-width:360px;margin:0 auto" role="img" aria-label="六维能力雷达">${g}<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="var(--accent)" fill-opacity=".16" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" ${tip(dims.filter(d=>d.value!=null)[i].name + ' · ' + dims.filter(d=>d.value!=null)[i].note, dims.filter(d=>d.value!=null)[i].value + ' / 100', '')}/>`).join('')}</svg>`;
+}
+function scatter(R) {
+  const W = 560, H = 320, l = 50, r = 14, t = 14, b = 36, pw = W - l - r, ph = H - t - b, ss = R.sessionList.filter((s) => s.tokens > 0 && s.prompts > 0);
+  if (!ss.length) return '<p style="color:var(--ink-3)">暂无会话数据</p>';
+  const xm = Math.max(10, ...ss.map((s) => s.prompts)), y0 = Math.min(...ss.map((s) => s.tokens)), ym = Math.max(...ss.map((s) => s.tokens)), ly0 = Math.floor(Math.log10(y0)), ly1 = Math.ceil(Math.log10(ym)), hm = Math.max(.5, ...ss.map((s) => s.hours));
+  const X = (v) => l + 14 + Math.log10(Math.max(1, v * 1.09)) / Math.log10(xm * 1.3) * (pw - 14), Y = (v) => t + ph - (Math.log10(v) - ly0) / Math.max(1, ly1 - ly0) * ph;
+  let g = ''; for (let e = ly0; e <= ly1; e++) g += `<line x1="${l}" x2="${W - r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="var(--line)"/><text class="ax" x="${l - 8}" y="${Y(10 ** e) + 3.5}" text-anchor="end">${fA(10 ** e)}</text>`;
+  for (const v of [1, 2, 5, 10, 20, 50, 100, 200].filter((v) => v <= xm * 1.15)) g += `<text class="ax" x="${X(v / 1.09)}" y="${H - 18}" text-anchor="middle">${v}</text>`;
+  g += `<text class="ax" x="${l + pw / 2}" y="${H - 2}" text-anchor="middle">每次会话的指令数（对数）→</text>`;
+  const jit = (s, i) => s.prompts * (1 + (((i * 2654435761) >>> 0) / 4294967296 - .5) * .16);
+  const dots = ss.slice().sort((a, b2) => b2.hours - a.hours).map((s, i) => `<circle class="mk" cx="${X(jit(s, i)).toFixed(1)}" cy="${Y(s.tokens).toFixed(1)}" r="${(3.5 + Math.sqrt(s.hours / hm) * 9).toFixed(1)}" fill="var(--c1)" fill-opacity=".55" stroke="var(--surface)" stroke-width="1.5" ${tip(s.date, fT(s.tokens) + ' tokens', `${s.prompts} 条指令 → ${fI(s.turns)} 轮行动;活跃 ${s.hours} 小时`)}/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="会话散点图">${g}${dots}</svg>`;
+}
+function wordCloud(words) {
+  const W = 1000, H = 400, ctx = document.createElement('canvas').getContext('2d'), fam = getComputedStyle(document.body).fontFamily;
+  const ws = words.slice(0, 90), max = ws[0]?.value || 1, min = ws[ws.length - 1]?.value || 1, placed = []; let out = '';
+  ws.forEach((w, i) => {
+    const k = (Math.sqrt(w.value) - Math.sqrt(min)) / Math.max(1e-6, Math.sqrt(max) - Math.sqrt(min)), fs = Math.round(14 + k * 62), wt = i < 12 ? 700 : 500;
+    ctx.font = `${wt} ${fs}px ${fam}`; const tw = ctx.measureText(w.name).width + 10, th = fs * 1.02;
+    for (let t = 0; t < 2400; t++) {
+      const a = t * .21, rr = 2.6 * a, x = W / 2 + rr * Math.cos(a) * 1.9 - tw / 2, y = H / 2 + rr * Math.sin(a) * .78 - th / 2;
+      if (x < 4 || y < 4 || x + tw > W - 4 || y + th > H - 4) continue;
+      if (placed.some((p) => x < p.x + p.w && x + tw > p.x && y < p.y + p.h && y + th > p.y)) continue;
+      placed.push({ x, y, w: tw, h: th });
+      out += `<text x="${(x + tw / 2).toFixed(1)}" y="${(y + th * .8).toFixed(1)}" text-anchor="middle" style="font-size:${fs}px;font-weight:${wt};fill:${i === 0 ? 'var(--accent)' : i < 6 ? 'var(--accent-soft)' : 'var(--ink)'};opacity:${i < 6 ? 1 : (.42 + k * .58).toFixed(2)};letter-spacing:-.01em;cursor:default" ${tip('关键词 #' + (i + 1), w.name, `出现 ${fI(w.value)} 次`)}>${esc(w.name)}</text>`;
+      break;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="关键词云">${out}</svg>`;
+}
+function distCurve(D, tokens) {
+  const W = 430, H = 200, l = 12, r = 12, t = 34, b = 28, pw = W - l - r, ph = H - t - b, a = 6, z = 11, mu = Math.log10(8e8), sg = 1.7 / Math.LN10;
+  const X = (lg) => l + (lg - a) / (z - a) * pw, f = (lg) => Math.exp(-((lg - mu) ** 2) / (2 * sg * sg)), Y = (lg) => t + ph - f(lg) * ph;
+  let d = ''; for (let i = 0; i <= 100; i++) { const lg = a + (z - a) * i / 100; d += `${i ? 'L' : 'M'}${X(lg).toFixed(1)},${Y(lg).toFixed(1)}`; }
+  const me = Math.min(z, Math.max(a, Math.log10(tokens))), mx = X(me);
+  let d2 = `M${X(a)},${t + ph}`; for (let i = 0; i <= 100; i++) { const lg = a + (me - a) * i / 100; d2 += `L${X(lg).toFixed(1)},${Y(lg).toFixed(1)}`; } d2 += `L${mx},${t + ph}Z`;
+  const ax = [6, 7, 8, 9, 10, 11].map((e) => `<text class="ax" x="${X(e)}" y="${H - 8}" text-anchor="${e === 6 ? 'start' : e === 11 ? 'end' : 'middle'}">${fA(10 ** e)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全站 token 分布与你的位置"><path d="${d2}" fill="var(--c1)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink-3)" stroke-width="2"/><line x1="${l}" x2="${W - r}" y1="${t + ph}" y2="${t + ph}" stroke="var(--line-2)"/><line x1="${mx}" x2="${mx}" y1="${t - 8}" y2="${t + ph}" stroke="var(--accent)" stroke-width="1.5"/><circle cx="${mx}" cy="${Y(me)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text class="lb" x="${mx + (mx > W * .7 ? -8 : 8)}" y="${t - 12}" text-anchor="${mx > W * .7 ? 'end' : 'start'}" style="font-weight:600">你在这里 · 超过 ${fPct(D.pct.tokens)} 的用户</text>${ax}</svg>`;
+}
+/* ================= sections ================= */
+function hero(R, D) {
+  const T = R.totals, p = fP(T.tokens), src = (R.meta.sources || []).map((s) => s.name).join(' · ');
+  const multi=R.multi, C=R.cover||{}, dataNote=multi&&R.quality['会话汇总']?` · ${fPct(R.quality['会话汇总']/T.tokens)} 按会话创建日归档`:'';
+  const sourceName=multi?(R.meta.sources.length===1?esc(src):R.meta.sources.length+' 个工作台'):'本机实测';
+  return `<section class="hero"><div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">AI Wrapped · ${D.year} 年度协作报告 ${R.meta.demo ? '<span class="chip demo"><i></i>示例数据 · 用于展示设计</span>' : `<span class="chip"><i></i>${sourceName}</span>`}</div>
+        <h1>${D.period}，你和 AI 一起推动了</h1>
+        <div class="hero-num"><span data-count="${T.tokens}">${p.v}</span><small>${p.u}</small></div>
+        <div class="hero-unit">tokens · ${T.firstDay} → ${T.lastDay}</div>
+        <p class="hero-lede">${multi?`<b>${T.activeDays}</b> 天有用量记录，覆盖 <b>${T.sessions?fI(T.sessions):'—'}</b> 次可识别主会话和 <b>${T.projects||"—"}</b> 个项目目录${T.pairedPrompts?`。在有明细的会话中，每条指令平均对应 <b>${Math.round(D.autonomy)}</b> 轮行动`:""}`:`跨越 <b>${T.activeDays}</b> 个活跃日、<b>${fI(T.sessions)}</b> 次会话、<b>${T.projects}</b> 个项目；平均你每说一句话，AI 就替你连续行动 <b>${Math.round(D.autonomy)}</b> 步`}</p>
+        <div class="persona-chip"><em>年度人格</em>${D.persona.title}<span style="color:var(--ink-3)">· ${D.persona.line}</span></div>
+      </div>
+      <div class="ring-wrap">${ringChart(R, D)}<div class="ring-cap">年轮图 · 每一根射线是一天，越长越亮代表当天归档用量越多</div></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="sl">会话</div><div class="sv">${multi&&!T.sessions?"—":fI(T.sessions)}<small>次</small></div><div class="sn">${multi?(T.subagentRuns?`另有 ${fI(T.subagentRuns)} 个子线程`:"仅计有会话标识的记录"):`另有 ${fI(T.subagentRuns)} 次子代理委派`}</div></div>
+      <div class="kpi"><div class="sl">${multi?"指令样本":"你发出的指令"}</div><div class="sv">${multi&&!T.prompts?"—":fI(T.prompts)}<small>条</small></div><div class="sn">${multi?(T.assistantTurns?`记录 ${fU(T.assistantTurns,'轮')} AI 行动`:'缺少回复轮次'):`换来 ${fU(T.assistantTurns, '轮')} AI 行动`}</div></div>
+      <div class="kpi"><div class="sl">项目</div><div class="sv">${T.projects||'—'}<small>个</small></div><div class="sn">${T.filesTouched?`明细触达 ${fI(T.filesTouched)} 个文件`:"未记录文件写入"}</div></div>
+      <div class="kpi"><div class="sl">${multi?"明细活跃时长":"活跃时长"}</div><div class="sv">${fI(T.activeHours)}<small>小时</small></div><div class="sn">${multi?(T.activeHours!=null?"含并行会话的时间":"缺少连续事件时间") : `最长连续 ${T.longestStreak} 天`}</div></div>
+      <div class="kpi"><div class="sl">API 等价成本</div><div class="sv">${T.costUSD==null?"—":"$"+fI(T.costUSD)}</div><div class="sn">${multi?(C.cost?esc(C.cost)+" 明细，非实付":"缺少成本字段"):"按官方牌价折算，非实付"}</div></div>
+    </div>
+    <div class="ring-cap" style="text-align:left;margin-top:18px">数据来源：${esc(src)} · ${fI(R.meta.files)} 个文件 · 时区 ${esc(R.meta.tz)}${dataNote}</div>
+  </div></section>`;
+}
+function build(R,raw=null) {
+  const T = R.totals, D = derive(R), B = buckets(R);
+  let h = hero(R, D);
+  const multi=!!R.multi,C=R.cover||{}, split=multi?T.split:T.tokens;
+  const sample=(label,n,unit,note)=>stat(label,n==null?'—':n,n==null?'':unit,n==null?'缺少对应字段':note);
+  if(multi)h+=sourceChapter(R);
+  /* 01 节奏 */
+  let cum = 0; const dmap = new Map(R.daily.map((d) => [d.date, d])), cp = [], f0 = pd(T.firstDay), stepT = Math.max(1, Math.ceil(D.spanDays / 7)); let lastM = -1;
+  for (let i = 0; i < D.spanDays; i++) { const dt = new Date(f0.getFullYear(), f0.getMonth(), f0.getDate() + i), d = dmap.get(dk(dt)); cum += d ? d.tokens : 0; let tick = ''; if (D.spanDays > 70) { if (dt.getDate() === 1 || i === 0) { if (dt.getMonth() !== lastM) { tick = (dt.getMonth() + 1) + '月'; lastM = dt.getMonth(); } } } else if (i % stepT === 0) tick = md(dt); cp.push({ label: dk(dt), v: cum, tick }); }
+  const ms = [1e8, 5e8, 1e9, 5e9, 1e10, 5e10, 1e11].filter((m) => m < T.tokens * .93).slice(-3).map((m) => { const i = cp.findIndex((p) => p.v >= m); return { i, label: `突破 ${fT(m)} · ${md(cp[i].label)}` }; });
+  h += chapter('01', 'rhythm', '节奏', `${T.activeDays} 天有记录，归档用量最高的是 ${md(D.busiest.date)}`, `在 ${D.spanDays} 天的统计区间里，你有 <b>${fPct(T.activeDays / D.spanDays, 0)}</b> 的日子有记录，最长连续 <b>${T.longestStreak}</b> 天没有断档，单日峰值 <b>${fT(D.busiest.tokens)}</b> tokens`,
+    card({ span: 12, title: '全年日历', sub: '每个方格是一天，颜色越亮当天归档用量越多', body: D.spanDays>366?[...new Set(R.daily.map(d=>d.date.slice(0,4)))].map(y=>'<h4>'+y+' 年</h4>'+calendar(R,{...D,year:+y})).join(''):calendar(R, D), table: { cols: ['日期', 'tokens', '指令', '会话', 'AI 行动轮次'], rows: R.daily.map((d) => [d.date, fI(d.tokens), d.prompts||'—', d.sessions||'—', fI(d.turns||null)]) } }) +
+    card({ span: 8, title: `每${B.unit} token 消耗`, sub: '柱高 = 当期全部 tokens（含缓存读写）', body: colChart(B.items, { W: 760, H: 350, tipExtra: (it) => `${it.prompts||"—"} 条指令 · ${it.sessions||"—"} 会话日` }), table: { cols: [B.unit, 'tokens', '指令', '会话日'], rows: B.items.map((b) => [b.label, fI(b.tokens), b.prompts||'—', b.sessions||'—']) } }) +
+    card({ span: 4, body: `<div class="divide">${stat('最长连续活跃', T.longestStreak, '天', `止于 ${T.streakEnd}`, 'big')}${stat('归档峰值', md(D.busiest.date), '', `${fT(D.busiest.tokens)} tokens · ${D.busiest.prompts||"—"} 条指令`)}${stat('周末仍在线', multi&&!T.timed?'—':fPct(D.weekend, 0), '', '周六日发出的指令占比')}</div>` }) +
+    card({ span: 12, title: '累计曲线与里程碑', sub: '全部 tokens 的累计值', body: lineChart('cum', cp, { W: 1100, H: 250, marks: ms }), table: { cols: ['日期', '累计 tokens'], rows: cp.filter((_, i) => i % Math.ceil(cp.length / 60) === 0 || i === cp.length - 1).map((p) => [p.label, fI(p.v)]) } }));
+  /* 02 作息 */
+  h += chapter('02', 'clock', '作息', multi&&!T.timed?'作息数据待补充':`${pad(D.peakHour)}:00 是你下指令的高峰，${D.peakWd}最拼`, multi?`${T.timed?`按 ${esc(C.time)} 的 <b>${fI(T.timed)}</b> 条带时间指令统计，排除仅保留首条指令的索引。`:'缺少带时间的用户指令。'}${T.assistantTurns?`时钟按 ${fI(T.assistantTurns)} 轮有时间记录的 AI 行动统计。`:''}`:`深夜指令占 ${fPct(D.night,0)}，清晨指令占 ${fPct(D.morning,0)}`,
+    (multi && !(T.timed) ? absent(8,'一周 × 24 小时','没有可定位到小时的用户指令') : card({ span: 8, title: '一周 × 24 小时', sub: '你在什么时候向 AI 发出指令', body: punch(R) + `<div class="stats-row c3 rule">${stat('深夜指令', fPct(D.night, 0), '', '22:00–05:00')}${stat('清晨指令', fPct(D.morning, 0), '', '05:00–09:00')}${stat('最拼的一天', D.peakWd, '', '指令最多的星期')}</div>`, table: { cols: ['星期', ...Array.from({ length: 24 }, (_, i) => pad(i))], rows: [1, 2, 3, 4, 5, 6, 0].map((w, i) => [WD[i], ...R.hourWeek[w]]) } })) +
+    (multi && !(T.assistantTurns) ? absent(4,'24 小时时钟','缺少逐轮回复时间') : card({ span: 4, title: '24 小时时钟', sub: 'AI 行动轮次按小时分布', body: clock(R, D), table: { cols: ['小时', 'AI 行动', '指令'], rows: R.hourTurns.map((v, i) => [pad(i) + ':00', fI(v), D.hourP[i]]) } })));
+  /* 03 Token */
+  const fresh = [{ name: '缓存写入', value: T.cacheWriteTokens }, { name: '模型输出', value: T.outputTokens }, { name: '直接输入', value: T.inputTokens }];
+  h += chapter('03', 'tokens', 'Token', !split?'Token 总量可查，拆分字段缺失':`${fPct(D.cacheHit)} 的上下文来自缓存`, multi?split?`${esc(C.tokens)} 可拆分 <b>${fT(split)}</b> Tokens，占所选总量 <b>${fPct(split/T.tokens)}</b>。四象限的比例以可拆分用量为分母。`:'该来源只保留总量，无法分出直接输入、输出和缓存读写。':`模型输出 ${fT(T.outputTokens)} Tokens，直接输入 ${fT(T.inputTokens)} Tokens`,
+    (multi && !(split) ? absent(4,'模型输出与缓存命中率','缺少输入和缓存计数') : card({ span: 4, cls: 'accent', body: `${statT('模型输出', T.outputTokens, `${T.thinkingTokens?`已记录思考 ${fT(T.thinkingTokens)} Tokens`:"思考用量未单列"}`, 'big')}<div style="margin-top:auto;padding-top:22px"><div class="stat"><div class="sl">缓存命中率</div><div class="sv" style="font-size:30px">${fPct(D.cacheHit)}</div></div><div class="meter" style="margin-top:10px" role="meter" aria-valuenow="${(D.cacheHit * 100).toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${D.cacheHit * 100}%"></i></div><div class="stat"><div class="sn">缓存读取 ÷（读取 + 写入 + 直接输入）</div></div></div>` })) +
+    (multi && !(split) ? absent(8,'Token 四象限','来源未分别记录输入、输出、缓存读取和写入') : card({ span: 8, title: 'Token 四象限', sub: '输入、输出与两类缓存各有多少', body: `<div class="stats-row" style="margin-bottom:26px">${statT('缓存读取', T.cacheReadTokens, '占拆分量 ' + fPct(T.cacheReadTokens / split))}${statT('缓存写入', T.cacheWriteTokens, '占拆分量 ' + fPct(T.cacheWriteTokens / split))}${statT('模型输出', T.outputTokens, '占拆分量 ' + fPct(T.outputTokens / split, 2))}${statT('直接输入', T.inputTokens, '占拆分量 ' + fPct(T.inputTokens / split, 3))}</div><div class="stat" style="margin-bottom:10px"><div class="sl">去掉缓存读取后，“新鲜 tokens”的构成</div></div>${segBar(fresh)}`, table: { cols: ['类型', 'tokens', '占拆分量'], rows: [['缓存读取', T.cacheReadTokens], ['缓存写入', T.cacheWriteTokens], ['模型输出', T.outputTokens], ['直接输入', T.inputTokens]].map(([n, v]) => [n, fI(v), fPct(v / split, 2)]) } })) +
+    card({span:3,body:statT('每条指令平均消耗',multi?(T.pairedPrompts?T.pairedTokens/T.pairedPrompts:null):T.tokens/Math.max(1,T.prompts),multi?'有指令和轮次记录的主会话':'tokens / 指令')}) +
+    card({span:3,body:statT('每次会话平均消耗',(multi?T.identifiedSessions:T.sessions)?D.avgSession:null,multi?'仅计用量可查的主会话':'tokens / 会话')}) +
+    card({span:3,body:sample('上下文压缩',T.compactions==null?null:fI(T.compactions),'次',multi?esc(C.compactions):'自动摘要')}) +
+    card({span:3,body:sample('AI 思考时长',T.thinkingHours,'小时',multi?esc(C.thinking):'累计推理时间')}));
+  /* 04 模型 */
+  const stackSeries = D.modelsTop.map((k) => ({ key: k, name: modelName(k), color: D.modelColor(k) }));
+  const mk = Object.keys(R.modelByMonth).sort();
+  let sItems = mk.length >= 2 ? mk.map((m) => ({ label: m, tick: Number(m.slice(5)) + '月', models: R.modelByMonth[m] })) : B.items.map((b) => ({ ...b }));
+  sItems.forEach((it) => { it._other = sum(Object.entries(it.models).filter(([k]) => !D.modelsTop.includes(k)), (e) => e[1]); });
+  const effs = R.efforts.map((e, i) => ({ ...e, color: SEQ[Math.max(1, 5 - i)] }));
+  h += chapter('04', 'models', '模型', D.main.name==='模型未标明'?'模型标识缺失':`${esc(modelName(D.main.name))} 是你的年度主力`, multi?`按用量排序，可识别 <b>${R.models.filter(m=>m.name!=='模型未标明').length}</b> 个模型标识。索引沿用会话模型，回复与输出仅包含有对应字段的记录，缺失处显示横线。`:`它承担了 <b>${fPct(D.mainShare,0)}</b> 的 tokens，累计 <b>${fU(D.main.msgs,'轮')}</b>回复`,
+    card({ span: 5, cls: 'accent', body: `<div class="stat"><div class="sl">年度主力模型</div><div class="sv" style="font-size:clamp(34px,3.6vw,48px)">${esc(modelName(D.main.name))}</div><div class="sn mono">${esc(D.main.name)}</div></div><div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('token 占比', fPct(D.mainShare, 0))}${statT('回复轮次', D.main.msgs)}${statT('输出', D.main.out)}</div>` }) +
+    card({ span: 7, title: '模型排行', sub: '按全部 tokens 排序', body: rankBars(R.models.slice(0, 8).map((m) => ({ name: modelName(m.name), value: m.tokens, extra: `${m.msgs?fI(m.msgs)+" 轮回复":"轮次缺失"} · 输出 ${fT(m.out)}` })), { w: 150 }), table: { cols: ['模型', 'tokens', '回复轮次', '输出', '缓存读取'], rows: R.models.map((m) => [m.name, fI(m.tokens), fI(m.msgs), fI(m.out), fI(m.cacheR)]) } }) +
+    card({ span: 8, title: `模型更替 · 按${mk.length >= 2 ? '月' : B.unit}`, sub: '每根柱子是一期的 tokens，按模型堆叠', body: colChart(sItems, { W: 760, H: 270, stack: stackSeries, labelPeak: false }) + `<div class="legend">${stackSeries.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}${sItems.some((i) => i._other) ? '<span><i style="background:var(--c-other)"></i>其他</span>' : ''}</div>`, table: { cols: ['期', ...stackSeries.map((s) => s.name), '其他'], rows: sItems.map((it) => [it.label, ...stackSeries.map((s) => fI(it.models[s.key] || 0)), fI(it._other || 0)]) } }) +
+    card({ span: 4, body: `<div class="ch"><div><h3>思考强度</h3><p>${multi?esc(C.effort||"缺少强度记录")+" · 按来源记录计数":"每轮回复使用的 effort 档位"}</p></div></div>${segBar(effs, { thin: true, fmt: fT, legendCol: true })}<div style="margin-top:26px" class="ch"><div><h3>日志来源</h3><p>报告读取了哪些工具的本地日志</p></div></div>${segBar((R.meta.sources || []).map((s, i) => ({ name: s.name, value: s.tokens, color: CAT[i] || "var(--c-other)" })), { thin: true, legendCol: true })}` }));
+  /* 05 项目 */
+  const stats=R.projectStats||{}, labels=['1 天','2–3 天','4–7 天','8–14 天','15–30 天','31 天以上'];
+  const bins=(stats.bins||[]).map((value,i)=>({name:labels[i],value}));
+  const months=[...new Set(R.daily.map(d=>d.date.slice(0,4)))].flatMap(y=>Array.from({length:12},(_,i)=>{
+    const label=y+'-'+pad(i+1);
+    return {label,tick:D.spanDays>366?(i===0?y:''):(i+1)+'月',v:stats.monthly?.[label]||0};
+  }));
+  const observed=sum(bins,b=>b.value),ongoing=sum(bins.slice(1),b=>b.value);
+  h += chapter('05','projects','项目',T.projects?`${T.projects} 个项目${observed?'，其中 '+ongoing+' 个有多日记录':''}`:'项目数量待补充',
+    '仅展示汇总统计。项目按目录末级名称合并，日期按用量归档日计算。',
+    (observed?card({span:5,title:'按记录天数分组',sub:'每个项目只计入一组',body:rankBars(bins,{fmt:fI,w:82}),table:{cols:['记录天数','项目数'],rows:bins.map(b=>[b.name,fI(b.value)])}}):absent(5,'按记录天数分组','缺少项目日期记录'))+
+    (observed?card({span:7,title:'每月项目数',sub:'同一个项目在每个月内只计一次',body:colChart(months,{key:'v',fmt:fI,W:630,H:210}),table:{cols:['月份','项目数'],rows:months.map(m=>[m.label,m.v?fI(m.v):'—'])}}):absent(7,'每月项目数','没有可按月份统计的项目记录'))+
+    card({ span: 4, body: statT('新增行数', T.linesAdded, T.linesAdded==null?'缺少增删行统计':`${multi?esc(C.lines)+' · ':''}删除 ${fU(T.linesRemoved, '行')}`) }) +
+    card({ span: 4, body: sample('触达文件',T.filesTouched==null?null:fI(T.filesTouched),'个',multi?esc(C.files):'由 AI 写入的文件') }) +
+    card({ span: 4, body: stat('写得最多的语言', esc(R.langs[0]?.name || '—'), '', !R.langs.length?'缺少文件类型':`${fI(R.langs[0]?.value || 0)} 次写入 · 共 ${R.langs.length} 种文件类型`) }));
+  /* 06 任务 */
+  h += chapter('06', 'tasks', '任务', multi&&!T.pairedPrompts?'任务与会话明细':`每条指令平均对应 ${Number(D.autonomy.toFixed(D.autonomy<1?1:0))} 轮行动`, multi?`${T.pairedPrompts?`均值来自 ${esc(C.paired)} 共 <b>${fI(T.pairedPrompts)}</b> 条可匹配回复的主会话指令。`:''}${T.prompts?`分类使用 <b>${fI(T.prompts)}</b> 条指令样本，最常见的是 <b>${esc(R.taskTypes[0]?.name||'未分类')}</b>。`:'缺少指令明细，无法推断任务类型。'}`:`共 ${T.prompts} 条指令，最常见的是 ${esc(R.taskTypes[0]?.name||'未分类')}`,
+    (multi && !(T.prompts) ? absent(5,'任务类型','缺少可用于分类的用户指令') : card({ span: 5, title: '任务类型', sub: '按指令内容自动归类', body: rankBars(R.taskTypes.map((t) => ({ ...t, extra: '占比 ' + fPct(t.value / Math.max(1, sum(R.taskTypes, (x) => x.value)), 0) })), { fmt: fI, w: 84 }) + `<div class="stats-row c3 rule">${sample('粘贴长文',T.pastes,'次',multi?esc(C.pastes):'')}${sample('图片与附件',T.images,'个',multi?esc(C.images):'')}${sample('联网搜索',T.webSearches,'次',multi?esc(C.search):'')}</div>`, table: { cols: ['任务类型', '指令数'], rows: R.taskTypes.map((t) => [t.name, fI(t.value)]) } })) +
+    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: '横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: { cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.slice(0, 80).map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
+    (multi && !(R.topSessions.length) ? absent(12,'年度长征 · 体量最大的会话','缺少单次会话用量') : card({ span: 12, title: '年度长征 · 体量最大的会话', sub: '按主会话 tokens 排序，隐去原始标题', body: `<ol class="toplist">${R.topSessions.slice(0, 6).map((s, i) => `<li><span class="no">${pad(i + 1)}</span><div style="min-width:0"><div class="tt">${esc(multi?s.title:s.date)}</div><div class="ts">${multi&&!s.turns?"仅会话总量":`${s.prompts} 条指令 → ${fI(s.turns)} 轮行动 · 活跃 ${s.activeHours} 小时`} · ${esc(modelName(s.model || ''))}</div></div><div class="tv">${fT(s.tokens)}<small>tokens</small></div></li>`).join('')}</ol>` })));
+  /* 07 工具 */
+  const cats = fold(R.toolCats, 6);
+  h += chapter('07', 'tools', '工具', T.toolCalls?`${fU(T.toolCalls,'次')}工具调用${T.toolResults?'，已知结果成功率 '+fPct(D.toolOk):''}`:'工具调用明细待补充', multi?`${T.toolCalls?`调用来自 ${esc(C.tools)}。`:'该来源没有保留工具调用记录。'}${T.toolResults?`仅按 ${esc(C.results)} 有返回状态的 <b>${fI(T.toolResults)}</b> 次调用计算成功率。`:''}`:`最常见的操作是 ${esc(R.toolCats[0]?.name||'其他')}`,
+    (multi && !(R.toolCats.length) ? absent(12,'AI 把时间花在哪类动作上','所选来源未提供对应的调用明细') : card({ span: 12, title: 'AI 把时间花在哪类动作上', sub: '全部工具调用按动作类型归并', body: segBar(cats, { fmt: fI }), table: { cols: ['动作类型', '调用次数'], rows: R.toolCats.map((t) => [t.name, fI(t.value)]) } })) +
+    (multi && !(R.tools.length) ? absent(6,'工具排行','当前范围缺少可识别的工具排行记录') : card({ span: 6, title: '工具排行', sub: '调用次数 · 前 8', body: rankBars(R.tools.slice(0, 8), { fmt: fI, w: 150 }), table: { cols: ['工具', '调用次数'], rows: R.tools.map((t) => [t.name, fI(t.value)]) } })) +
+    (multi && !(R.langs.length) ? absent(6,'写入的文件类型','当前范围缺少可识别的写入的文件类型记录') : card({ span: 6, title: '写入的文件类型', sub: 'Edit / Write 次数 · 前 8', body: rankBars(R.langs.slice(0, 8), { fmt: fI, color: 'var(--c2)', w: 110 }), table: { cols: ['类型', '写入次数'], rows: R.langs.map((t) => [t.name, fI(t.value)]) } })) +
+    (multi && !(R.bashCmds.length) ? absent(6,'终端里最常敲的命令','所选来源未提供对应的调用明细') : card({ span: 6, title: '终端里最常敲的命令', sub: '只统计可识别的命令名，不展示参数', body: `<div class="chips">${R.bashCmds.slice(0, 12).map((c) => `<span>${esc(c.name)}<small>${fI(c.value)}</small></span>`).join('')}</div>` })) +
+    (multi && !(R.skills.length||R.mcpServers.length||R.subagentTypes.length) ? absent(6,'扩展生态','当前范围缺少可识别的扩展生态记录') : card({ span: 6, title: '扩展生态', sub: 'MCP 连接器 · Skills · 子代理', body: `<div class="chips">${R.mcpServers.slice(0, 5).map((c) => `<span>MCP · ${esc(c.name)}<small>${fI(c.value)}</small></span>`).join('')}${R.skills.slice(0, 5).map((c) => `<span>Skill · ${esc(c.name)}<small>${fI(c.value)}</small></span>`).join('')}${R.subagentTypes.slice(0, 4).map((c) => `<span>Agent · ${esc(c.name)}<small>${fI(c.value)}</small></span>`).join('')}</div>` })));
+  /* 08 关键词 */
+  const lang = [{ name: '中文', value: R.prompt.lang.zh }, { name: '中英混合', value: R.prompt.lang.mixed }, { name: '英文', value: R.prompt.lang.en }];
+  h += chapter('08', 'words', '关键词', R.keywords.length?`你的年度关键词是「${esc(R.keywords[0].name)}」`:'年度关键词待补充', multi?T.prompts?`来自 ${esc(C.words)} 的 <b>${fI(T.prompts)}</b> 条指令样本${T.firstOnly?`，含 ${fI(T.firstOnly)} 条 Codex 历史首条指令`:''}。词云仅显示同一来源至少两条指令中出现的通用词。`:'没有可用于本地分词的用户指令。':`指令长度中位数为 ${R.prompt.median} 字`,
+    card({ span: 12, title: '关键词云', sub: '字号越大，样本中的出现次数越多', body: `<div id="cloud"></div>`, table: { cols: ['关键词', '出现次数'], rows: R.keywords.slice(0, 60).map((k) => [k.name, fI(k.value)]) } }) +
+    (multi && !(T.prompts) ? absent(7,'指令长度分布','没有可用的指令长度样本') : card({ span: 7, title: '指令长度分布', sub: '每条指令的字符数', body: colChart(R.prompt.buckets.map((b) => ({ label: b.label + ' 字', tick: b.label, v: b.value })), { W: 640, H: 240, key: 'v', fmt: fI, color: 'var(--c2)' }), table: { cols: ['长度（字）', '指令数'], rows: R.prompt.buckets.map((b) => [b.label, fI(b.value)]) } })) +
+    (multi && !(T.prompts) ? absent(5,'你用什么语言下指令','没有可用的指令语言样本') : card({ span: 5, body: `<div class="ch"><div><h3>你用什么语言下指令</h3></div></div>${segBar(lang, { thin: true, fmt: fI, legendCol: true })}<div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('中位数', R.prompt.median, '字')}${stat('平均', R.prompt.avg, '字')}${stat('P90', fI(R.prompt.p90), '字')}</div>` })));
+  /* 09 画像 */
+  const bdg = [
+    ['十亿俱乐部', '年度 tokens ≥ 10 亿', T.tokens >= 1e9], ['百亿俱乐部', '年度 tokens ≥ 100 亿', T.tokens >= 1e10], ['连击 7 日', '连续活跃 ≥ 7 天', T.longestStreak >= 7], ['全勤月', '连续活跃 ≥ 30 天', T.longestStreak >= 30],
+    ['缓存大师', '缓存命中率 ≥ 95%', D.cacheHit >= .95], ['甩手掌柜', '单条指令 ≥ 40 步行动', D.autonomy >= 40], ['多面手', '项目数 ≥ 10', T.projects >= 10], ['子代理军团', '委派子代理 ≥ 100 次', T.subagentRuns >= 100],
+    ['调研员', '联网搜索 ≥ 200 次', T.webSearches >= 200], ['夜猫子', '深夜指令 ≥ 20%', D.night >= .2], ['早鸟', '清晨指令 ≥ 12%', D.morning >= .12], ['百万行', '新增行数 ≥ 100 万', T.linesAdded >= 1e6],
+  ];
+  if(multi){
+    const have=[true,true,true,true,!!T.split,!!T.pairedPrompts,!!T.projects,!!T.subagentRuns,!!T.webSearches,!!T.timed,!!T.timed,T.linesAdded!=null];
+    bdg.forEach((b,i)=>{if(!have[i])b[2]=null;});
+    bdg[7][1]='已标记子线程 ≥ 100 个';
+    bdg[5][1]='平均每条指令 ≥ 40 轮行动';
+  }
+  h += chapter('09', 'persona', '年度画像', `你的年度人格 · ${D.persona.title}`, `${D.persona.line}。已解锁 <b>${bdg.filter(b=>b[2]).length}</b> / ${bdg.length} 枚徽章。${multi?'画像按所选日志计算，缺少样本的维度与徽章标为缺数据。':''}`,
+    card({ span: 5, title: '六维雷达', sub: '八类任务分布越均衡，多样性得分越高', body: radar(D.radar) + `<div style="margin-top:18px">${rankBars(D.radar.filter(d=>d.value!=null).map((d) => ({ name: d.name, label: `${d.name} · ${d.note}`, value: d.value })), { fmt: (v) => String(v), w: 150, color: 'var(--accent)' })}</div>`, table: { cols: ['维度', '得分', '口径'], num: true, rows: D.radar.map((d) => [d.name, d.value??'缺数据', d.note]) } }) +
+    card({ span: 7, title: '年度徽章', sub: '根据日志自动判定', body: `<div class="badges">${bdg.map(([n, d, ok]) => `<div class="badge ${ok ? '' : 'off'}"><span class="st">${ok==null?'缺数据':ok ? '已解锁' : '未解锁'}</span><div class="ic"></div><h4>${n}</h4><p>${d}</p></div>`).join('')}</div>` }));
+  if(multi)h+=coverageChapter(raw);
+  /* 10 排行榜：仅展示版（--showcase）渲染，榜单为模拟数据 */
+  if (CONFIG.showcase) h += chapter('10', 'rank', '排行榜', `全站第 ${fI(D.rank.tokens)} 名，超过 ${fPct(D.pct.tokens)} 的用户`, `<span class="chip demo"><i></i>榜单为示例数据</span> 提交后，你的聚合指标会进入分享系统参与排名；榜单只比较数字，不包含任何对话内容`,
+    card({ span: 5, cls: 'accent', body: `<div class="stat big"><div class="sl">Token 总榜排名</div><div class="sv">#${fI(D.rank.tokens)}</div><div class="sn">共 ${fI(D.N)} 人参与</div></div><div style="margin-top:22px">${distCurve(D, T.tokens)}</div><div class="stats-row c3 rule" style="margin-top:14px">${stat('活跃天数榜', '#' + fI(D.rank.activeDays))}${stat('项目数榜', '#' + fI(D.rank.projects))}${stat('连击榜', '#' + fI(D.rank.longestStreak))}</div>` }) +
+    `<section class="card s7 reveal"><header class="ch"><div><h3>排行榜</h3><p>切换维度查看你的位置</p></div><div class="seg" role="group" aria-label="榜单维度" id="lb-tabs">${[['tokens', 'Token'], ['activeDays', '活跃天数'], ['projects', '项目数'], ['longestStreak', '连击']].map(([k, n], i) => `<button data-lb="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div></header><div id="lb-list"></div></section>`);
+  if (LIVE) h += chapter('10', 'rank', '排行榜', '把你的数字放进榜单，看看排在哪', `榜单按年份和工作台分开统计。点击加载或确认提交才会访问 ${esc(SHARE_HOST)}`,
+    card({ span: 5, cls: 'accent', body: `<div id="lb-me"></div>` }) +
+    `<section class="card s7 reveal"><header class="ch"><div><h3>排行榜</h3><p>实时数据，数值相同名次并列</p></div><div class="seg" role="group" aria-label="榜单维度" id="lb-tabs">${[['tokens', 'Token'], ['activeDays', '活跃天数'], ['projects', '项目数'], ['longestStreak', '连击']].map(([k, n], i) => `<button data-lb="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div></header><div id="lb-list"></div></section>`);
+  const scopeLabel=R.meta.sources?.length===1?R.meta.sources[0].name:'全部工作台';
+  const figure=(fmt,title,w,h)=>`<figure><img id="preview-${fmt}" width="${w}" height="${h}" alt="${title}预览"><figcaption><button class="btn primary lg" data-format="${fmt}" data-act="png"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载${title}</button><span>${w} × ${h} · PNG</span></figcaption></figure>`;
+  h += `<section class="chapter wrap" id="share"><div class="chapter-head reveal"><div class="chapter-no">END / 海报</div><div><h2>把${D.period}，装进一张海报</h2><p>${esc(scopeLabel)} · 两种尺寸均在本机生成${SHARE&&!LIVE?'。跨年或示例数据仅支持下载':''}</p></div></div>
+  <div class="print-grid reveal" id="poster">
+    ${figure('mobile','手机海报',1080,1920)}
+    <div>${figure('desktop','电脑海报',1920,1080)}
+      <div class="print-tools">${R.keywords.length?'<label><input type="checkbox" id="poster-kw">海报显示关键词</label>':'<span>仅展示汇总数据</span>'}
+      <div class="share-actions"><button class="btn" data-act="copy">复制文字摘要</button>${CONFIG.showcase||LIVE?'<button class="btn" data-act="submit" data-submit-label>提交到排行榜</button>':''}</div></div>
+    </div>
+  </div></section>`;
+  return { html: h, D };
+}
+/* ================= leaderboard（示例） ================= */
+const LB = { tokens: { top: [2.14e11, 1.63e11, 1.21e11, 9.8e10, 8.3e10], fmt: fT, unit: 'tokens' }, activeDays: { top: [355, 354, 352, 351, 349], fmt: (v) => fI(v) + ' 天' }, projects: { top: [64, 58, 51, 47, 45], fmt: (v) => fI(v) + ' 个' }, longestStreak: { top: [355, 298, 240, 212, 180], fmt: (v) => fI(v) + ' 天' } };
+const NAMES = ['night_owl', '深海鱼', 'kernel_panic', '北纬三十度', 'tab_tab_tab', '写不完的需求', 'mono_repo', '阿尔法狗粮', 'ctrl_z'];
+function leaderboard(R, D, key) {
+  const cfg = LB[key], me = R.totals[key], rank = D.rank[key]; let h = '';
+  const row = (rk, name, v, isMe) => `<div class="lb-row ${isMe ? 'me' : ''}"><span class="rk">#${fI(rk)}</span><span class="nm"><span class="av">${esc([...name.replace('@', '')][0].toUpperCase())}</span>${esc(name)}</span><span class="vl">${cfg.fmt(v)}</span></div>`;
+  cfg.top.forEach((v, i) => { if (rank === i + 1) h += row(rank, '你', me, true); else h += row(i + 1, '@' + NAMES[i], v, false); });
+  if (rank > 5) { if (rank > 7) h += `<div class="lb-gap">· · ·</div>`; if (rank > 6) h += row(rank - 1, '@' + NAMES[5], key === 'tokens' ? me * 1.013 : me + (key === 'projects' ? 0 : 1), false); h += row(rank, '你', me, true); h += row(rank + 1, '@' + NAMES[6], key === 'tokens' ? me * .991 : Math.max(0, me - (key === 'projects' ? 0 : 1)), false); h += `<div class="lb-gap">· · ·　共 ${fI(D.N)} 人</div>`; }
+  $('#lb-list').innerHTML = h;
+}
+/* ================= 实时榜单与提交（仅 LIVE） ================= */
+function currentScope(){
+  const ss=state.R.meta.sources||[];
+  return !state.R.multi?'all':ss.length===1?ss[0].id:'all';
+}
+const store = {
+  key: () => `ai-wrapped:${SHARE}:${state.D.year}`+(state.R.multi?':'+currentScope():''),
+  get() { try { return JSON.parse(localStorage.getItem(this.key())); } catch { return null; } },
+  set(v, key=this.key()) { try { v ? localStorage.setItem(key, JSON.stringify(v)) : localStorage.removeItem(key); } catch { toast('浏览器未能保存修改凭证'); } },
+};
+async function apiCall(method, path, body, token) {
+  let res;
+  try { res = await fetch(SHARE + '/api/v1' + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  catch { const e = new Error(`连不上 ${SHARE_HOST}，检查网络后再试`); e.offline = true; throw e; }
+  const json = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) { const e = new Error(json?.error?.message || `服务器返回 ${res.status}`); e.status = res.status; e.details = Array.isArray(json?.error?.details) ? json.error.details : []; throw e; }
+  return json;
+}
+let lbMetric = 'tokens', liveMe = null;
+const submitOpts = () => ({ nick: $('#sb-nick').value, kw: $('#sb-kw').checked });
+function renderMe() {
+  const box = $('#lb-me'); if (!box) return;
+  const mine = store.get(), r = liveMe && liveMe.ranks;
+  document.querySelectorAll('[data-submit-label]').forEach((b) => (b.textContent = mine ? '更新我的提交' : '一键提交到排行榜'));
+  const h2 = $('#rank h2');
+  if (mine && r && r.tokens) {
+    const t = r.tokens;
+    h2.textContent = t.total > 1 ? `Token 榜第 ${fI(t.rank)} 名，超过 ${fPct(t.beat, 0)} 的参与者` : '你是第一位上榜的人';
+    box.innerHTML = `<div class="stat big"><div class="sl">Token 榜排名</div><div class="sv">#${fI(t.rank)}</div><div class="sn">共 ${fI(t.total)} 人参与</div></div><div class="stats-row c3 rule" style="margin-top:22px">${stat('活跃天数榜', '#' + fI(r.activeDays.rank))}${stat('项目数榜', '#' + fI(r.projects.rank))}${stat('连击榜', '#' + fI(r.longestStreak.rank))}</div><div class="share-actions"><a class="btn primary" href="${esc(liveMe.url)}" target="_blank" rel="noopener">打开我的分享页</a><button class="btn" data-act="copy-link" data-text="${esc(liveMe.url)}">复制链接</button><button class="btn" data-act="submit">更新</button><button class="btn" data-act="unsubmit">删除我的提交</button></div>`;
+  } else {
+    h2.textContent = (currentScope()==='all'?'综合':state.R.meta.sources[0].name)+'排行榜';
+    if(mine){
+      box.innerHTML='<div class="stat big"><div class="sl">Token 榜排名</div><div class="sv">已提交</div></div><div class="share-actions"><button class="btn" data-act="submit">更新提交</button><button class="btn" data-act="unsubmit">删除我的提交</button></div>';
+      return;
+    }
+    box.innerHTML = `<div class="stat big"><div class="sl">Token 榜排名</div><div class="sv">未提交</div><div class="sn">提交后显示你的名次</div></div><div class="share-actions"><button class="btn primary" data-act="submit">一键提交到排行榜</button></div>`;
+  }
+}
+async function liveBoard(metric) {
+  lbMetric = metric; const list = $('#lb-list'); if (!list) return;
+  const mine = store.get(), cfg = LB[metric], ctx=state;
+  list.innerHTML = '<div class="lb-gap">加载中</div>';
+  try {
+    const d = await apiCall('GET', `/leaderboard?year=${state.D.year}&scope=${currentScope()}&metric=${metric}&limit=5${mine ? '&around=' + encodeURIComponent(mine.id) : ''}`);
+    if (metric !== lbMetric || state!==ctx) return;
+    const row = (e, isMe) => `<div class="lb-row ${isMe ? 'me' : ''}"><span class="rk">#${fI(e.rank)}</span><span class="nm"><span class="av">${esc(([...String(e.nickname).replace('@', '')][0] || '?').toUpperCase())}</span>${esc(e.nickname)}${isMe ? '（你）' : ''}</span><span class="vl">${cfg.fmt(e.value)}</span></div>`;
+    const me = d.me, inTop = me && d.entries.some((e) => e.id === me.id);
+    let h = d.entries.map((e) => row(e, me && e.id === me.id)).join('');
+    if (!d.entries.length) h = '<div class="lb-gap">还没有人提交，成为第一个</div>';
+    else if (me && !inTop) {
+      const shown = new Set(d.entries.map((e) => e.id));
+      h += '<div class="lb-gap">· · ·</div>';
+      if (me.above && !shown.has(me.above.id)) h += row(me.above, false);
+      h += row(me, true);
+      if (me.below) h += row(me.below, false);
+    }
+    if (d.entries.length) h += `<div class="lb-gap">${d.hasTestData ? '含测试数据 · ' : ''}共 ${fI(d.total)} 人 · <a href="${esc(SHARE)}/?year=${state.D.year}&scope=${currentScope()}&metric=${metric}" target="_blank" rel="noopener">查看完整榜单</a></div>`;
+    list.innerHTML = h;
+  } catch (e) { list.innerHTML = `<div class="lb-gap">${esc(e.message)}</div><div class="share-actions" style="justify-content:center"><button class="btn" data-act="lb-load">重试</button></div>`; }
+}
+async function liveRefresh() {
+  const mine = store.get(), ctx=state; liveMe = null;
+  if(mine){
+    try {
+      const result=await apiCall('GET','/submissions/'+encodeURIComponent(mine.id));
+      if(state!==ctx)return;
+      liveMe=result;
+    } catch(e){ if(state!==ctx)return; if(e.status!==404)toast(e.message); }
+  }
+  renderMe();
+  await liveBoard(lbMetric);
+}
+function liveInit() {
+  lbMetric = 'tokens'; liveMe = null;
+  renderMe();
+  $('#lb-list').innerHTML=`<div class="lb-gap">点击后从 ${esc(SHARE_HOST)} 读取公开榜单</div><div class="share-actions" style="justify-content:center"><button class="btn" data-act="lb-load">加载实时榜单</button></div>`;
+}
+async function doSubmit(btn) {
+  const ctx=state, key=store.key(), opts = submitOpts(), body = payload(opts), errBox = $('#sb-err'), label = btn.textContent;
+  let mine = store.get();
+  btn.disabled = true; btn.textContent = '提交中'; errBox.hidden = true;
+  try {
+    let r;
+    try { r = mine ? await apiCall('PUT', '/submissions/' + encodeURIComponent(mine.id), body, mine.token) : await apiCall('POST', '/submissions', body); }
+    catch (e) { if (!mine || e.status !== 404) throw e; mine = null; r = await apiCall('POST', '/submissions', body); }
+    store.set({ id: r.id, token: r.editToken || mine.token, nick: body.nickname, kw: opts.kw },key);
+    if(ctx!==state)return;
+    if(!r.ranks?.tokens){$('#dlg').close();liveMe=null;renderMe();toast('已更新。该记录目前未公开');return;}
+    liveMe = r;
+    const t = r.ranks.tokens;
+    $('#dlg').innerHTML = `<div class="dlg one"><div><h3>已提交，Token 榜第 ${fI(t.rank)} 名</h3><p style="color:var(--ink-2);font-size:13.5px;margin:8px 0 4px">共 ${fI(t.total)} 人参与。分享页提供两种 PNG 下载。${localShare?'当前链接仅限本机使用。':''}</p><input type="text" readonly value="${esc(r.url)}" aria-label="分享链接" onfocus="this.select()"><div class="share-actions"><a class="btn primary" href="${esc(r.url)}" target="_blank" rel="noopener">打开我的分享页</a><button class="btn" data-act="copy-link" data-text="${esc(r.url)}">复制链接</button><button class="btn" data-act="close">完成</button></div><p style="color:var(--ink-3);font-size:12.5px;margin-top:18px">修改和删除的凭证保存在这个浏览器里。请保留本页的浏览器数据</p></div></div>`;
+    renderMe(); liveBoard(lbMetric);
+  } catch (e) {
+    errBox.hidden = false;
+    errBox.innerHTML = `<b>${esc(e.message)}</b>${(e.details || []).slice(0, 6).map((d) => `<div>${esc(d.field)}：${esc(d.message)}</div>`).join('')}`;
+    btn.disabled = false; btn.textContent = label;
+  }
+}
+async function doDelete(btn) {
+  if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = '再点一次确认删除'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = '删除我的提交'; } }, 4000); return; }
+  const mine = store.get(),ctx=state,key=store.key(); if (!mine) return;
+  btn.disabled = true;
+  try { await apiCall('DELETE', '/submissions/' + encodeURIComponent(mine.id), null, mine.token); }
+  catch (e) { if (e.status !== 404) { btn.disabled = false; toast(e.message); return; } }
+  store.set(null,key); if(state!==ctx)return; liveMe = null; toast('已从排行榜删除');
+  renderMe(); liveBoard(lbMetric);
+}
+/* Merge only the current workbench selection. No prompt text or IDs in this payload. */
+function crossView(raw, filter) {
+  const sources=raw.meta.sources.filter(s=>s.tokens && (!filter||s.id===filter));
+  if (!sources.length) return null;
+  const base=filter?sources[0]:raw;
+  const meta={...raw.meta,sources,files:sum(sources,s=>s.files)};
+  const R={multi:true,meta,quality:base.quality,modelByMonth:{},hourWeek:[],hourTurns:[],prompt:{}};
+  const T=R.totals={tokens:sum(sources,s=>s.tokens),sessions:sum(sources,s=>s.sessions),subagentRuns:sum(sources,s=>s.subagents)};
+  const details=sources.map(s=>s.detail||{});
+  const names=f=>sources.filter(s=>f(s.detail||{},s)).map(s=>s.name).join('、');
+  R.cover={time:names(d=>d.hourWeek?.flat().some(Boolean)),turn:names(d=>d.hourTurns?.some(Boolean)),words:names(d=>d.terms?.lengths),
+    tokens:names(d=>d.metrics?.split),tools:names(d=>d.hist?.tools),results:names(d=>d.metrics?.toolResults),
+    files:names(d=>d.metrics?.filesTouched),lines:names(d=>d.metrics?.linesAdded!=null),cost:names(d=>d.metrics?.costUSD!=null),
+    hours:names(d=>d.metrics?.seconds),thinking:names(d=>d.metrics?.thinkingMs),effort:names(d=>d.hist?.efforts),
+    compactions:names(d=>d.metrics?.compactions),search:names(d=>d.metrics?.webSearches),images:names(d=>d.metrics?.images),
+    pastes:names(d=>d.metrics?.pastes),paired:names(d=>d.metrics?.pairedPrompts)};
+  const combine=(list)=>{const o=Object.create(null);for(const obj of list)for(const [k,v] of Object.entries(obj||{}))o[k]=(o[k]||0)+v;return o;};
+  const ranked=list=>Object.entries(combine(list)).sort((a,b)=>b[1]-a[1]).map(([name,value])=>({name,value}));
+  const M=R.metrics=combine(details.map(d=>d.metrics));
+  const groups=new Map();
+  for(const s of sources)for(const d of s.daily){
+    if(!groups.has(d.date))groups.set(d.date,[]);
+    groups.get(d.date).push(d);
+  }
+  const dayRows=[...groups].sort(([a],[b])=>a.localeCompare(b)).map(([date,ds])=>{
+    const models=combine(ds.map(d=>d.models)), month=date.slice(0,7);
+    R.modelByMonth[month]=combine([R.modelByMonth[month],models]);
+    const row={date,models};
+    for(const key of ['tokens','turns','prompts','sessions','subTokens','snapshot'])row[key]=sum(ds,d=>d[key]);
+    return row;
+  });
+  R.daily=dayRows.filter(d=>d.tokens);
+  T.firstDay=R.daily[0].date; T.lastDay=R.daily.at(-1).date; T.activeDays=R.daily.length;
+  let run=0,prev=0; T.longestStreak=0;
+  for(const d of R.daily){const now=Date.parse(d.date);run=now-prev===86400000?run+1:1;prev=now;if(run>T.longestStreak){T.longestStreak=run;T.streakEnd=d.date;}}
+  for(let i=0;i<7;i++) R.hourWeek.push(Array.from({length:24},(_,h)=>sum(details,d=>d.hourWeek?.[i]?.[h])));
+  R.hourTurns=Array.from({length:24},(_,h)=>sum(details,d=>d.hourTurns?.[h]));
+  R.models=base.models.map(m=>({...m,...combine(details.map(d=>d.modelUsage?.[m.name]))}));
+  R.projectStats=base.projectStats;
+  T.projects=R.projectStats?.count||0;
+  for(const k of ['tools','efforts','toolCats','langs','bashCmds','mcpServers','skills','subagentTypes'])
+    R[k]=ranked(details.map(d=>d.hist?.[k]));
+  if(!R.tools.length)R.tools=ranked(sources.map(s=>Object.fromEntries((s.tools||[]).map(t=>[t.name,t.value]))));
+  R.taskTypes=ranked(details.map(d=>d.terms?.tasks));
+  R.keywords=ranked(details.map(d=>Object.fromEntries(d.terms?.words||[]))).slice(0,140);
+  const hist=Object.entries(combine(details.map(d=>d.terms?.lengths))).map(([len,n])=>[+len,n]).sort((a,b)=>a[0]-b[0]);
+  const count=sum(hist,h=>h[1]);
+  function quantile(q){let idx=Math.floor((count-1)*q);for(const [len,n] of hist){if(idx<n)return len;idx-=n;}return 0;}
+  R.prompt={count,lang:combine([{zh:0,mixed:0,en:0},...details.map(d=>d.terms?.lang)]),
+    median:quantile(.5),p90:quantile(.9),max:quantile(1),avg:Math.round(sum(hist,([len,n])=>len*n)/Math.max(count,1)),
+    buckets:[0,20,50,100,200,500,1000].map((lo,i,a)=>({label:i===6?'1000+':lo+'–'+a[i+1],value:sum(hist,([len,n])=>len>=lo&&len<(a[i+1]||Infinity)?n:0)}))};
+  R.sessionList=details.flatMap(d=>d.sessionList||[]);
+  R.topSessions=sources.flatMap(s=>(s.detail?.topSessions||[]).map(t=>({...t,title:s.name+' · '+t.date,activeHours:t.hours}))).sort((a,b)=>b.tokens-a.tokens).slice(0,12);
+  Object.assign(T,{...M,toolCalls:sum(R.tools,t=>t.value),assistantTurns:sum(R.hourTurns),prompts:count,
+    timed:sum(R.hourWeek.flat()),activeHours:M.seconds?+(M.seconds/3600).toFixed(1):null,thinkingHours:M.thinkingMs?+(M.thinkingMs/3600000).toFixed(1):null,
+    sessionTokens:sum(details,d=>d.sessionTokens),inputTokens:sum(R.models,m=>m.in),outputTokens:sum(R.models,m=>m.out),
+    cacheReadTokens:sum(R.models,m=>m.cacheR),cacheWriteTokens:sum(R.models,m=>m.cacheW),thinkingTokens:sum(R.models,m=>m.thinking)});
+  R.missing=new Set();
+  if(!T.identifiedSessions)R.missing.add('深度');
+  if(!R.taskTypes.length)R.missing.add('多样性');
+  if(!T.timed)R.missing.add('夜战');
+  if(!T.projects)R.missing.add('广度');
+  return R;
+}
+
+const noData=msg=>`<p class="empty-note">${esc(msg||'所选来源没有保留此字段')}</p>`;
+const absent=(span,title,msg)=>card({span,title,body:noData(msg)});
+const matrix=(cols,rows)=>'<div class="scroll-x">'+tableHTML({cols,rows})+'</div>';
+function sourceChapter(R) {
+  const rows=R.meta.sources,T=R.totals,total=T.tokens;
+  const scope=rows.length===1?esc(rows[0].name):'全部工作台';
+  const years=[...new Set(R.daily.map(d=>d.date.slice(0,4)))];
+  const data=years.flatMap(y=>Array.from({length:12},(_,i)=>{
+    const label=y+'-'+pad(i+1),by=rows.map(s=>sum(s.daily.filter(d=>d.date.startsWith(label)),d=>d.tokens));
+    return {label,tick:years.length===1?(i+1)+'月':!i?y:'',tokens:sum(by),by};
+  }));
+  const sub=sum(R.daily,d=>d.subTokens);
+  const workRows=rows.map(s=>{
+    const ds=s.daily.filter(d=>d.tokens);
+    return [s.name,fI(s.tokens),fPct(s.tokens/total),s.sessions?fI(s.sessions):'—',s.subagents?fI(s.subagents):'—',ds[0].date+' 至 '+ds.at(-1).date];
+  });
+  return chapter('＋','sources','工作台',scope+'合计 '+fI(total)+' Tokens',
+    `按工具记录汇总，包含缓存和子线程。${R.quality['会话汇总']?`其中 <b>${fPct(R.quality['会话汇总']/total)}</b> 来自会话汇总，按创建日和索引模型归档。`:''}缺少日志的日期留空。`,
+    card({title:'用量与覆盖区间',body:matrix(['来源','Tokens','占比','主会话','子线程','用量日期'],workRows)})+
+    card({span:7,title:'数据精度',sub:'日汇总只补充缺少明细的日期',body:segBar(Object.entries(R.quality).map(([name,value])=>({name,value})),{thin:true,legendCol:true,fmt:fI})})+
+    card({span:5,title:'主会话和子线程',sub:'子线程用量已计入合计',body:segBar([{name:'主会话及未区分记录',value:total-sub},{name:'已标记的子线程',value:sub}],{thin:true,legendCol:true,fmt:fI})})+
+    card({title:'月度用量',sub:'切换数据表查看各工作台每月的统计',body:'<div class="scroll-x monthly">'+colChart(data,{W:920,H:245,tipExtra:d=>d.tokens?'按记录日期归档':'无记录'})+'</div>',
+      table:{cols:['月份','合计',...rows.map(s=>s.name)],rows:data.map(d=>[d.label,...[d.tokens,...d.by].map(x=>x?fI(x):'—')])}}));
+}
+function coverageChapter(raw) {
+  const activity=raw.meta.sources.filter(s=>!s.tokens);
+  const notes=raw.meta.sources.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.note)}${Object.entries(s.errors).map(([k,n])=>' · '+esc(k)+' × '+n).join('')}</p></div>`).join('');
+  return chapter('＋','coverage','覆盖范围','本机数据覆盖情况','此处始终列出全部已检查来源。仅活动来源的会话与底层工作台可能重叠，单列供参考。',
+    (activity.length?card({title:'只有活动记录，未计入总量',body:matrix(['来源','会话','记录日期'],activity.map(s=>[s.name,s.sessions,s.daily[0].date+' 至 '+s.daily.at(-1).date]))}):'')+
+    card({title:'各工作台的统计方法',body:'<div class="coverage-list">'+notes+'</div>'})+
+    (raw.meta.skipped.length?card({title:'未纳入的来源',body:'<div class="coverage-list">'+raw.meta.skipped.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.reason)}</p></div>`).join('')+'</div>'}):''));
+}
+function sourceSelect(raw,filter){
+  const all=raw.meta.sources.filter(s=>s.tokens);
+  return all.length>1 ? '<select aria-label="筛选工作台" id="source-select"><option value="">全部工作台</option>'+all.map(s=>`<option value="${esc(s.id)}" ${filter===s.id?'selected':''}>${esc(s.name)}</option>`).join('')+'</select>' : '';
+}
+
+/* ================= mount & interactions ================= */
+let cur = 'demo', state = null;
+function mount(name,filter="") {
+  cur=name; TID=0;
+  const raw=DATASETS[name],multi=raw.meta.source==='multi';
+  const R=multi?crossView(raw,filter):raw;
+  const select=multi?sourceSelect(raw,filter):'';
+  const {html,D}=R?build(R,multi?raw:null):{html:'<div class="wrap" style="padding-top:56px"><h1>仅找到活动记录，缺少可核实的 Token 数</h1></div>'+coverageChapter(raw),D:{year:raw.meta.year||'历年'}};
+  state={R,D};
+  $('#app').innerHTML = html;
+  if (multi) {
+    $('.nav').innerHTML = [['sources','工作台'],['rhythm','节奏'],['clock','作息'],['tokens','Token'],['models','模型'],['projects','项目'],['tasks','任务'],['tools','工具'],['words','关键词'],['persona','画像'],['coverage','覆盖'],['rank','榜单'],['share','海报']].filter(([id])=>$('#'+id)).map(([id,title])=>`<a href="#${id}">${title}</a>`).join('');
+    $('#ds-switch').hidden=true;
+    $('#source-select')?.remove();
+    if(select) {
+      $('.nav').insertAdjacentHTML('afterend',select);
+      $('#source-select').onchange=e=>{const anchor=[...document.querySelectorAll('#app>.chapter')].filter(el=>el.getBoundingClientRect().top<=120).at(-1)?.id;mount(name,e.target.value);if(anchor&&$('#'+anchor))$('#'+anchor).scrollIntoView({behavior:'instant'});else scrollTo({top:0,behavior:'instant'});$('#source-select').focus({preventScroll:true});};
+    }
+  }
+  if($('#cloud')) $('#cloud').innerHTML = R.keywords.length?wordCloud(R.keywords):noData('没有达到重复出现门槛的关键词');
+  if($('#poster')){refreshPosters();if($('#poster-kw'))$('#poster-kw').onchange=refreshPosters;}
+  if (LIVE && $('#lb-list')) liveInit(); else if ($('#lb-list')) leaderboard(R, D, 'tokens');
+  document.title = `AI 年轮 ${D.year} · 年度 AI 协作报告`;
+  document.body.classList.toggle('no-lb', !CONFIG.showcase && !LIVE);
+  $('#foot-meta').textContent = `生成于 ${new Date(raw.meta.generatedAt).toLocaleString('zh-CN')} · ${raw.meta.demo ? '示例数据' : '本机日志'} · ${esc(raw.meta.schema || 'ai-wrapped/v1')}`;
+  $('#ds-switch').hidden = Object.values(DATASETS).filter(Boolean).length < 2;
+  $('#ds-switch').innerHTML = Object.entries(DATASETS).filter(([, v]) => v).map(([k, v]) => `<button data-ds="${k}" aria-pressed="${k === name}">${v.meta.demo ? '示例数据 · 全年' : `本机实测 · ${md(v.totals.firstDay)}–${md(v.totals.lastDay)}`}</button>`).join('');
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  setTimeout(() => document.querySelectorAll('.reveal:not(.in)').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }), 400);
+  const cn = $('[data-count]');
+  if (cn && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const to = +cn.dataset.count, t0 = performance.now(), u = fP(to), div = u.u === '亿' ? 1e8 : u.u === '万' ? 1e4 : 1, dec = (u.v.split('.')[1] || '').length; const tick = (t) => { const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3), v = to * e; cn.textContent = k < 1 ? (div === 1 ? fI(v) : (v / div).toFixed(dec)) : u.v; if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+}
+const tipEl = $('#tip');
+function showTip(el, x, y) {
+  const [l, v, ex] = el.dataset.t.split('|');
+  tipEl.children[0].textContent = l; tipEl.children[1].textContent = v;
+  const tx = tipEl.children[2]; tx.textContent = ''; (ex || '').split(';').filter(Boolean).forEach((s) => { const d = document.createElement('div'); d.textContent = s; tx.appendChild(d); });
+  placeTip(x, y);
+}
+function placeTip(x, y) { tipEl.classList.add('on'); const w = tipEl.offsetWidth, hh = tipEl.offsetHeight; tipEl.style.left = Math.min(innerWidth - w - 8, Math.max(8, x + 14)) + 'px'; tipEl.style.top = (y + hh + 24 > innerHeight ? y - hh - 12 : y + 16) + 'px'; }
+document.addEventListener('pointermove', (e) => {
+  const svg = e.target.closest && e.target.closest('svg[data-line]');
+  if (svg) { const L = LINES[svg.dataset.line], bb = svg.getBoundingClientRect(), sx = (e.clientX - bb.left) / bb.width * L.W, i = Math.max(0, Math.min(L.pts.length - 1, Math.round((sx - L.l) / L.pw * (L.pts.length - 1)))), p = L.pts[i], g = svg.querySelector('.xh'); g.style.display = ''; g.firstChild.setAttribute('x1', L.X(i)); g.firstChild.setAttribute('x2', L.X(i)); g.lastChild.setAttribute('cx', L.X(i)); g.lastChild.setAttribute('cy', L.Y(p.v)); tipEl.children[0].textContent = p.label; tipEl.children[1].textContent = L.fmt(p.v); tipEl.children[2].textContent = '累计 tokens'; placeTip(e.clientX, e.clientY); return; }
+  document.querySelectorAll('svg[data-line] .xh').forEach((g) => (g.style.display = 'none'));
+  const el = e.target.closest && e.target.closest('[data-t]');
+  if (el) showTip(el, e.clientX, e.clientY); else tipEl.classList.remove('on');
+});
+document.addEventListener('pointerleave', () => tipEl.classList.remove('on'));
+addEventListener('scroll', () => tipEl.classList.remove('on'), { passive: true });
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function payload(opts) {
+  const {R,D}=state, T=R.totals, multi=R.multi;
+  const partial=(v,has)=>multi&&!has?null:v??null;
+  const o={schema:multi?'ai-wrapped/v2':'ai-wrapped/v1',year:Number(D.year),nickname:opts.nick?.trim()||'匿名用户',range:[T.firstDay,T.lastDay],
+    totals:{tokens:T.tokens,outputTokens:partial(T.outputTokens,T.split),cacheHitRate:partial(+D.cacheHit.toFixed(4),T.split),
+      sessions:partial(T.sessions,T.sessions),prompts:partial(T.prompts,T.prompts),assistantTurns:partial(T.assistantTurns,T.assistantTurns),
+      toolCalls:partial(T.toolCalls,T.toolCalls),projects:T.projects,activeDays:T.activeDays,activeHours:T.activeHours??null,
+      longestStreak:T.longestStreak,linesAdded:T.linesAdded??null},
+    mainModel:D.main.name,modelShare:R.models.slice(0,5).map(m=>({model:m.name,share:+(m.tokens/T.tokens).toFixed(4)})),
+    persona:D.persona.title,radar:Object.fromEntries(D.radar.filter(d=>multi||d.value!=null).map(d=>[d.name,d.value])),
+    peakHour:partial(D.peakHour,T.timed),sources:(R.meta.sources||[]).map(s=>s.name)};
+  if(multi)o.workbenches=R.meta.sources.map(({id,tokens,sessions})=>({id,tokens,sessions:sessions||null}));
+  if(opts.kw)o.keywords=R.keywords.map(k=>k.name).filter(k=>[...k].length<=24).slice(0,20);
+  return o;
+}
+function refreshPosters(){
+  const data=payload({kw:!!$('#poster-kw')?.checked});
+  delete data.nickname;
+  if(state.R.meta.demo)data.nickname='示例数据';
+  state.art={};
+  for(const fmt of ['mobile','desktop']){
+    const svg=state.art[fmt]=posterSvg(data,fmt);
+    $('#preview-'+fmt).src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+}
+async function saveImage(button){
+  const fmt=button.dataset.format, name=fmt==='mobile'?'手机海报':'电脑海报';
+  const scope=currentScope()==='all'?(state.R.multi?'全部工作台':'Claude Code'):currentScope();
+  button.disabled=true;
+  try {
+    await downloadPoster(state.art[fmt],`AI年轮-${state.D.year}-${scope}-${name}.png`);
+    toast(name+' PNG 已生成');
+  } catch { toast('生成 PNG 失败，可长按或右键保存预览图'); }
+  finally {button.disabled=false;}
+}
+function openSubmit() {
+  const dlg = $('#dlg'), mine = LIVE ? store.get() : null;
+  dlg.innerHTML = `<div class="dlg"><div><h3>${mine ? '更新我的提交' : '提交到排行榜'}</h3><p style="color:var(--ink-2);font-size:13px;margin:6px 0 16px">只发送预览中的数据。${localShare?'当前分享页仅限本机。':'提交后分享页可公开查看。'}</p><div class="stat"><div class="sl">昵称</div></div><input type="text" id="sb-nick" value="${esc(mine?.nick || '匿名用户')}" maxlength="20" aria-label="昵称"><label><input type="checkbox" checked disabled><span>聚合指标<small>tokens、天数、会话、模型占比等（必选）</small></span></label><label><input type="checkbox" id="sb-kw"${mine?.kw ? ' checked' : ''}><span>公开关键词 Top 20<small>可能包含业务用语，默认关闭</small></span></label><div id="sb-err" class="sb-err" role="alert" hidden></div><div class="share-actions"><button class="btn primary" data-act="confirm">${mine ? '更新提交' : '确认提交'}</button><button class="btn" data-act="close">取消</button></div></div><div style="border-left:1px solid var(--line)"><div class="stat" style="margin-bottom:10px"><div class="sl mono">${mine ? 'PUT' : 'POST'} ${LIVE ? esc(SHARE_HOST) : ''}/api/v1/submissions · 预览</div></div><pre id="sb-pre"></pre></div></div>`;
+  const upd = () => { $('#sb-pre').textContent = JSON.stringify(payload(submitOpts()), null, 2); };
+  dlg.oninput = upd; upd(); dlg.showModal();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ds) { mount(b.dataset.ds); scrollTo({ top: 0 }); }
+  else if (b.dataset.tb) { const t = $('#' + b.dataset.tb), c = $('#' + b.dataset.tb + '-c'), on = t.hidden; t.hidden = !on; c.hidden = on; b.setAttribute('aria-pressed', on); b.textContent = on ? '图表' : '数据表'; }
+  else if (b.dataset.lb) { document.querySelectorAll('#lb-tabs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (LIVE) liveBoard(b.dataset.lb); else leaderboard(state.R, state.D, b.dataset.lb); }
+  else if (b.dataset.act === 'submit') openSubmit();
+  else if (b.dataset.act === 'close') $('#dlg').close();
+  else if (b.dataset.act === 'confirm') { if (LIVE) doSubmit(b); else { $('#dlg').close(); toast('展示版演示：没有发送任何数据'); } }
+  else if (b.dataset.act === 'png') saveImage(b);
+  else if (b.dataset.act === 'lb-load') liveRefresh();
+  else if (b.dataset.act === 'unsubmit') doDelete(b);
+  else if (b.dataset.act === 'copy-link') (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.text) : Promise.reject()).then(() => toast('链接已复制'), () => toast(b.dataset.text));
+  else if (b.dataset.act === 'copy') { const { R, D } = state, T = R.totals; const txt = `我的 ${D.year} AI 年轮${R.multi&&R.meta.sources.length===1?" · "+R.meta.sources[0].name:""}：${fT(T.tokens)} tokens · ${T.activeDays} 天活跃 · ${T.projects} 个项目 · 主力模型 ${modelName(D.main.name)} · 年度人格「${D.persona.title}」`; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('已复制文字摘要'), () => toast(txt)); }
+});
+if (CONFIG.showcase) $('#foot-brand').textContent = 'AI 年轮 · 年终总结 skill 展示版';
+mount(CONFIG.showcase && DATASETS.demo ? 'demo' : DATASETS.real ? 'real' : 'demo');
+})();
+</script>
+</body>
+</html>

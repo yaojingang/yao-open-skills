@@ -11,6 +11,8 @@ MAX_VISIBLE_TAGS = 4
 TAG_LABELS = {
     "ai": "AI",
     "ai-security": "AI 安全",
+    "ai-usage": "AI 用量",
+    "annual-report": "年度报告",
     "allocation": "资源配置",
     "audit": "审查",
     "automation": "自动化",
@@ -55,6 +57,7 @@ TAG_LABELS = {
     "notes": "笔记",
     "pdf": "PDF",
     "personalization": "个性化",
+    "poster": "海报",
     "principal-contradiction": "主要矛盾",
     "product": "产品",
     "productization": "服务产品化",
@@ -137,6 +140,7 @@ CATEGORY_BY_SLUG = {
     "yao-tutorial-skill": "learning-content",
     "yao-websecurity-skill": "engineering-governance",
     "yao-weread-skill": "learning-content",
+    "yao-wrapped-skill": "learning-content",
 }
 
 

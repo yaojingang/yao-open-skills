@@ -1,0 +1,108 @@
+{
+  "should_trigger": [
+    {
+      "text": "生成今年的 AI 年轮报告，默认支持一键提交到排行榜",
+      "family": "wrapped"
+    },
+    {
+      "text": "帮我生成今年的 AI 年终总结报告",
+      "family": "year_report"
+    },
+    {
+      "text": "读一下我电脑上的 Claude Code 日志，做一份年度使用报告",
+      "family": "year_report"
+    },
+    {
+      "text": "我想要一个 AI Wrapped，看看今年用了多少 tokens",
+      "family": "wrapped"
+    },
+    {
+      "text": "统计我今年用 AI 做了多少项目和任务，主力模型是哪个，出个可视化报告",
+      "family": "usage_stats"
+    },
+    {
+      "text": "Generate my AI year in review from local Claude Code logs",
+      "family": "year_report"
+    },
+    {
+      "text": "做一份 AI 年轮报告，要能截图分享",
+      "family": "wrapped"
+    },
+    {
+      "text": "把我所有对话记录统计一下，出关键词云和 token 消耗趋势",
+      "family": "usage_stats"
+    },
+    {
+      "text": "Build a Wrapped-style HTML report of my Claude Code usage this year",
+      "family": "wrapped"
+    },
+    {
+      "text": "把本地所有 AI 工作台的全年 Token 用量统计一下",
+      "family": "usage_stats"
+    },
+    {
+      "text": "出个 Codex 和 Antigravity 年度报告，看看主力模型",
+      "family": "usage_stats"
+    },
+    {
+      "text": "统计 Claude 和 Gemini CLI 今年的使用趋势",
+      "family": "usage_stats"
+    },
+    {
+      "text": "Generate an offline AI Wrapped for Codex, Cursor and OpenCode",
+      "family": "usage_stats"
+    },
+    {
+      "text": "给今年的 AI 年轮报告加手机和电脑 PNG 海报下载，连接本地分享榜单",
+      "family": "wrapped"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "帮我写一份今年的工作年终总结，我是产品经理",
+      "family": "work_summary"
+    },
+    {
+      "text": "写一篇述职报告，总结我今年负责的三个项目",
+      "family": "work_summary"
+    },
+    {
+      "text": "这次对话用了多少 token，钱花在哪了",
+      "family": "session_usage"
+    },
+    {
+      "text": "我的 Claude 订阅这个月为什么扣了两次费",
+      "family": "billing"
+    },
+    {
+      "text": "统计这个仓库今年每个人的 git 提交次数",
+      "family": "git_stats"
+    },
+    {
+      "text": "Summarize what we did in this conversation",
+      "family": "conversation_summary"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "解释一下这个会话的 token 用量分布",
+      "family": "session_usage"
+    },
+    {
+      "text": "给团队所有成员的 AI 使用情况做一个管理后台",
+      "family": "team_analytics"
+    },
+    {
+      "text": "帮我做一个销售数据的年度可视化看板",
+      "family": "generic_dashboard"
+    },
+    {
+      "text": "把这段聊天记录整理成会议纪要",
+      "family": "conversation_summary"
+    },
+    {
+      "text": "帮我排查 Codex 和 Antigravity 无法登录的问题",
+      "family": "login"
+    }
+  ]
+}

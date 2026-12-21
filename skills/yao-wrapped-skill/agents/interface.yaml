@@ -1,0 +1,24 @@
+interface:
+  display_name: "AI 年轮 · 年终总结"
+  short_description: "生成本机 AI 年报和双版海报，预览后可一键提交到排行榜"
+  default_prompt: "使用 $yao-wrapped-skill，读取这台电脑上的 Codex、Antigravity、Claude Code 等工作台的本地用量记录，生成今年的 AI 年度报告（HTML），并告诉我几条亮点。"
+compatibility:
+  canonical_format: "agent-skills"
+  adapter_targets:
+    - "openai"
+    - "claude"
+    - "generic"
+  activation:
+    mode: "manual"
+    paths: []
+  execution:
+    context: "inline"
+    shell: "bash"
+  trust:
+    source_tier: "local"
+    remote_inline_execution: "forbid"
+    remote_metadata_policy: "allow-metadata-only"
+  degradation:
+    openai: "metadata-adapter"
+    claude: "neutral-source-plus-adapter"
+    generic: "neutral-source"

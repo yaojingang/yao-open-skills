@@ -1,0 +1,104 @@
+# 多工作台数据说明
+
+## 默认模式 ai-wrapped/multi-v3
+
+默认输出保留 meta、totals、daily、models、projectStats，增加 quality 以及每个来源的 daily、models、projectStats、tools、quality、errors。meta.skipped 记录已检查但缺少可用数据的来源。只在当前用户的已知目录匹配文件，平台路径和版本变化可能导致遗漏。
+
+| --source 标识 | 读取位置与规则 |
+| --- | --- |
+| codex | ~/.codex/sessions 与 archived_sessions 的 JSONL，以及 state_*.sqlite 中版本最高的 threads。优先取每轮累计值增量，其次取独立 usage 记录。缺失或不完整的线程使用索引 tokens_used，同一线程只取一套用量。子线程用量计入总数并单独列示。 |
+| antigravity | ~/.gemini/antigravity 系列及 T3 对应的 brain/*/.system_generated/logs。优先 transcript.jsonl，缺失时用 transcript_full.jsonl。同一会话的相同步骤计一次，包含 PLANNER_RESPONSE 和 CHECKPOINT，合并直接输入、缓存和输出。不解析私有二进制格式。 |
+| claude | ~/.claude/projects。按 message.id 对各 Token 字段取增量。包含子代理。桌面端指向同一批日志时只读一份。 |
+| gemini | ~/.gemini/tmp/*/chats 中有时间和用量的 Gemini CLI 消息。优先 total。无用量的 a2a-server 占位记录忽略。 |
+| cursor | Cursor 的 globalStorage/state.vscdb，读取 bubbleId 的输入输出计数，缺时间的消息仅允许同年会话归档。 |
+| zcode / opencode | ~/.zcode/cli/db/db.sqlite 和 ~/.local/share/opencode 下的数据库或旧消息目录。按消息 ID 去重，优先 tokens.total。OpenCode 旧格式分列缓存和推理。ZCode 输入包含缓存。 |
+| deepseek / goose | ~/.deepseek/sessions 或 ~/.local/share/goose/sessions 中带时间的会话总量。 |
+| qoder / cline | Qoder 的 local.db 消息计数，Cline 或 Roo Code 任务的 API 请求用量。 |
+| qclaw / openclaw | 各自 agents/*/sessions/*.jsonl 中按回复 ID 去重的 usage。 |
+| t3 / vscode / craft / codepilot | T3 Code、VS Code Agent Host、Craft Agents、CodePilot 的活动记录。转接调用可能重叠，单独列示。 |
+
+CC Switch 本机 usage_daily_rollups 只补 Claude Code 和 Gemini CLI 缺失用量的日期。Claude 输入与缓存分列，Gemini 的缓存归入输入。Codex 代理镜像不再叠加。工具自身的计数口径可能不同，合计用于用量回顾，不用于核账。
+
+- quality 明细按消息、请求或步骤归日。历史日汇总沿用本机记录日期。会话汇总按创建日及索引模型归档，年内跨日会话会影响月度分布。仅有跨年会话汇总、缺少明细时，指定年份将跳过该笔。
+- totals.activeDays 是有正用量记录的日期数。仅有活动来源时，日历不展示用量，汇总中保留活动日期。主会话只统计可辨识的独立 ID，历史日汇总缺少会话数。项目按目录末级名称合并，同一工作区可能含多个项目。未标明目录的会话计入用量，排除在项目数之外。
+- 仅在内存中做本机分词，词云只保留同一工作台至少两条指令出现过的词，来源内按频次取前 300 个。任务类型沿用关键词规则。成本卡使用 Claude Code 的 cost-state API 等价值，订阅用户并未实付。按已知结构解析元数据，不读取密钥或上传文件。仅本机来源，工作台被清理、转接、迁移或仅云端保留的区间可能不全。
+- 新增工作台时注册独立 reader，明确时间、主键、缓存语义和复用关系。用隔离的 --home 夹具验证活动、缺失、重复记录和跨年。
+
+## 导出隐私
+
+提取和构建都会调用 scripts/privacy.mjs。全局及分来源的 projectStats 仅含去重数量 count、记录天数分组 bins 和每月去重数 monthly。分组依次为 1 天、2–3 天、4–7 天、8–14 天、15–30 天、31 天以上。项目名、会话标题、项目日期映射在写盘前删除。关键词只保留通用词，工具、命令、技能、连接器、代理与文件类型按通用名单归类。旧数据重新构建时同样处理，原文件保持不变。
+
+## 多工作台九章
+
+- 每个来源的 detail 提供各图独立的样本。terms 存任务分类、语言、字数和高频词。hourWeek 只计有时间的用户指令，hourTurns 只计带时间的回复。Codex 已无明细的历史线程只提取首条指令参与分类和分词，DeepSeek 无单条时间的指令同样排除出作息。子线程指令不参与词云。
+- 行动均值与每条指令用量限于同时有指令、轮次和用量的主会话。会话总量排行只显示工作台、日期与统计。活跃时长按会话内相邻明细间隔小于十分钟累加，并行会话可能重叠。子线程单列，日历按归档日期。
+- Token 拆分只纳入分项与总量一致的记录。缓存读取占比的分母包含直接输入与两类缓存。思考量是输出中可识别的部分。模型排行使用全部用量，回复轮次和输出仅取明细。成功率仅使用有返回状态的工具调用。文件数在各来源内部去重，同一文件可能由多个工作台操作。
+- 画像保留强度、持续、广度、深度、夜战。多样性按八类任务的样本占比 p 计算归一化信息熵，得分为 −100 × Σ(p × ln p) / ln 8，跳过零占比并四舍五入。单一类型得 0 分，八类等量得 100 分。维度缺失显示横线，不参与最高维度判断。可用维度不足四个时显示待补充。徽章判定基于所选样本。跨工作台的同名项目可能被合并。
+- 工作台对比和月度表随选择刷新。覆盖说明保留本次运行的完整来源列表。只有活动记录的来源在覆盖范围内查看。
+
+## Claude Code 独立详情模式
+
+
+`extract.mjs` 输出的 `ai-wrapped-data.json`（schema `ai-wrapped/v1`）。日志字段到报告字段的完整对照表见 [ui-spec.md](ui-spec.md) 第 10 节。
+
+## 顶层结构
+
+| 键 | 内容 |
+|---|---|
+| `meta` | `demo`（是否模拟数据）、`sources`、`files`、`year`、`tz`、`generatedAt` |
+| `totals` | 全部聚合数字：tokens 四类、思考 tokens、`costUSD`、会话 / 指令 / AI 行动轮次、工具调用、项目数、活跃天数与小时、行数、连击、起止日期 |
+| `daily[]` | 每个活跃日：tokens 四类、指令、会话、轮次、工具调用、按模型拆分 |
+| `hourWeek` / `hourTurns` / `hourTokens` | 星期 × 小时的指令数；按小时的 AI 行动轮次与 tokens |
+| `models[]` / `modelByMonth` / `efforts` | 模型用量、按月拆分、effort 档位 |
+| `projectStats` | 项目总数、记录天数分组及每月项目数 |
+| `tools` / `toolCats` / `bashCmds` / `mcpServers` / `skills` / `subagentTypes` / `langs` | 工具与扩展使用排行 |
+| `keywords[]` / `prompt` / `taskTypes` | 指令关键词、长度分布、语言占比、任务类型 |
+| `sessionList[]` / `topSessions[]` | 会话级聚合（用于散点图与榜单） |
+
+## 口径
+
+- **tokens** = 直接输入 + 输出 + 缓存读取 + 缓存写入。同一次 API 回复会按内容块重复落盘，脚本按 `message.id` 去重后累计。
+- **指令** = 用户真正发出的消息，不含工具结果、系统提醒和压缩摘要。
+- **项目** = 工作目录下带项目标记（`package.json`、`.git`、`README.md`、`src` 等）的一级子目录；会话按读写文件最多的项目归属，子代理归到父会话的项目。
+- **活跃时长** = 同一会话内相邻事件间隔小于 10 分钟的累加。
+- **成本** = 日志里 `cost-state` 记录的 API 牌价折算值，不是订阅实付金额。
+- **时间** 按运行脚本的机器时区归日、归小时。
+- 页面内派生：缓存命中率、每条指令平均行动轮次、任务多样性、深夜 / 清晨占比、六维雷达、年度人格、徽章。
+
+## 已知局限
+
+- 该详情模式只读 Claude Code 项目日志，不含历史日汇总。
+- 只统计这台机器上还保留着的日志；换过电脑或清理过日志的时段不会出现。
+- 任务类型是关键词规则归类，较粗；短指令（"继续""好的"）会落进「日常问答」。
+- 关键词用 `Intl.Segmenter` 分词加停用词表，口语化指令里会混入少量虚词。
+- 单年报告默认使用 https://2026.laoyao.cn 。指定 `--no-share` 时关闭线上榜单。自建服务可用 `--share-url <地址>` 或 `AI_WRAPPED_SHARE_URL` 配置，命令行优先。
+- 榜单数字是参与者自行提交的，服务器只做范围和一致性校验，无法核验真假。
+- 修改和删除提交的凭证只保存在提交时用的浏览器里；换浏览器或清除网站数据后无法再改，重新提交会多出一条。
+
+## 提交到排行榜的字段
+
+在报告的「排行榜」或「海报」点击「一键提交到排行榜」可预览本次数据。只有用户确认后，报告才会向所选服务的 `/api/v1/submissions` 发送下列字段。服务器拒绝未列出的字段。
+
+| 字段 | 内容 |
+|---|---|
+| `schema` / `year` / `range` | 多工作台 `ai-wrapped/v2`，Claude 独立版 `ai-wrapped/v1`、年份、统计起止日（必须落在该年内） |
+| `nickname` | 用户在弹窗里填的昵称，默认「匿名用户」，最多 20 字 |
+| `totals` | tokens、outputTokens、cacheHitRate、sessions、prompts、assistantTurns、toolCalls、projects（数量）、activeDays、activeHours、longestStreak、linesAdded |
+| `mainModel` / `modelShare` | 主力模型和前 5 个模型的 tokens 占比 |
+| `persona` / `radar` / `peakHour` | 年度人格、六维画像分数（0–100）、指令高峰小时 |
+| `sources` | 有 Token 记录的工作台名称，最多 17 项 |
+| `workbenches` | v2 按 sources 顺序列出每个工作台的 id、tokens、sessions。排除仅有活动记录的来源。未识别的会话数为 null |
+| `keywords`（可选） | 用户勾选「公开关键词」后才发送，最多 20 个 |
+
+打开或切换报告、生成 PNG 均不联网。手动加载、切换榜单维度或确认提交、更新、删除时才访问服务。年内跨工作台提交在综合榜，单个来源在各自的榜单。跨年数据和示例数据不参与实时榜单。活动时长按会话累加，多个会话可重叠。缺失的统计字段和雷达维度可用 null 表示。项目只发送 totals.projects 数量，拒绝项目明细。
+
+## 展示版（仅用于演示设计）
+
+展示版 = 模拟的全年数据 + 模拟排行榜 + 提交弹窗演示，页面上带「示例数据」标签。
+
+```
+node $S/scripts/sample.mjs --out <输出目录>/ai-wrapped-sample.json
+node $S/scripts/build.mjs --showcase --demo <输出目录>/ai-wrapped-sample.json [--data <输出目录>/ai-wrapped-data.json] --out <输出目录>/showcase.html
+```
+
+展示版里的排名、百分位和全年数字都不是真实数据，不要当作用户的真实报告交付或引用。

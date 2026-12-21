@@ -1,0 +1,130 @@
+{
+  "fallback_positive_concepts": [
+    "ai_usage_source",
+    "year_report_output"
+  ],
+  "positive_concepts": {
+    "ai_usage_source": {
+      "weight": 0.34,
+      "phrases": [
+        "claude code",
+        "claude code logs",
+        "ai usage",
+        "ai 使用",
+        "用 ai",
+        "对话记录",
+        "对话日志",
+        "日志",
+        "tokens",
+        "token 消耗",
+        "主力模型",
+        "ai",
+        "codex",
+        "antigravity",
+        "gemini cli",
+        "工作台",
+        "opencode",
+        "cursor"
+      ]
+    },
+    "year_report_output": {
+      "weight": 0.36,
+      "phrases": [
+        "年终总结",
+        "年度报告",
+        "年度使用报告",
+        "year in review",
+        "wrapped",
+        "年轮",
+        "今年",
+        "this year",
+        "全年"
+      ]
+    },
+    "stats_viz": {
+      "weight": 0.3,
+      "phrases": [
+        "统计",
+        "可视化报告",
+        "关键词云",
+        "趋势",
+        "html report",
+        "报告",
+        "截图分享",
+        "多少项目"
+      ]
+    }
+  },
+  "negative_concepts": {
+    "work_summary": {
+      "weight": 0.4,
+      "exclusive": true,
+      "phrases": [
+        "工作年终总结",
+        "述职报告",
+        "述职",
+        "我是产品经理",
+        "绩效"
+      ]
+    },
+    "session_usage": {
+      "weight": 0.35,
+      "exclusive": true,
+      "phrases": [
+        "这次对话",
+        "这个会话",
+        "this conversation",
+        "this session"
+      ]
+    },
+    "billing": {
+      "weight": 0.4,
+      "exclusive": true,
+      "phrases": [
+        "订阅",
+        "扣费",
+        "账单",
+        "退款",
+        "billing",
+        "invoice"
+      ]
+    },
+    "git_stats": {
+      "weight": 0.35,
+      "exclusive": true,
+      "phrases": [
+        "git 提交",
+        "commit 次数",
+        "git commits",
+        "每个人的"
+      ]
+    },
+    "team_analytics": {
+      "weight": 0.35,
+      "exclusive": true,
+      "phrases": [
+        "团队所有成员",
+        "管理后台",
+        "all team members"
+      ]
+    },
+    "generic_dashboard": {
+      "weight": 0.3,
+      "exclusive": true,
+      "phrases": [
+        "销售数据",
+        "看板",
+        "sales"
+      ]
+    },
+    "meeting_notes": {
+      "weight": 0.3,
+      "exclusive": true,
+      "phrases": [
+        "会议纪要",
+        "meeting notes",
+        "整理成"
+      ]
+    }
+  }
+}

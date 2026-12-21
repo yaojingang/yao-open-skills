@@ -1,6 +1,6 @@
 # Yao Open Skills
 
-一个面向研究、决策、商业分析、学习和文档生成的公开 Skill 合集。
+一个面向研究、决策、商业分析、学习、文档生成和个人 AI 用量分析的公开 Skill 合集。
 
 `OpenYao` 延续 `YAO = Yielding AI Outcomes` 这条方法线。重点不是继续堆更多 prompt 文本，而是把有效的方法、流程、评估、审美约束和执行边界沉淀成可复用的 AI 资产，并最终产生真实可交付的结果。
 
@@ -16,6 +16,7 @@
 
 ## 快速入口
 
+- [AI 年轮 · 生成年度报告](#yao-wrapped-skill) · [下载 Skill](https://2026.laoyao.cn/downloads/yao-wrapped-skill.zip) · [查看排行榜](https://2026.laoyao.cn/)
 - [OpenYao 理念](#openyao-理念)
 - [推荐入口](#推荐入口)
 - [HTML 导航页](https://yaojingang.github.io/yao-open-skills/)
@@ -122,8 +123,19 @@ yao-open-skills/
 - [Yao Tutorial Skill](docs/skills/yao-tutorial-skill.md)
 - [Yao WeRead Skill](docs/skills/yao-weread-skill.md)
 - [Yao Websecurity Skill](docs/skills/yao-websecurity-skill.md)
+- [Yao Wrapped Skill（AI 年轮）](docs/skills/yao-wrapped-skill.md)
 
 ## 重点 Skill 速览
+
+### Yao Wrapped Skill
+
+[AI 年轮](skills/yao-wrapped-skill/) 把 Codex、Antigravity、Claude Code 等工作台的本机记录汇总成一份可离线查看的 HTML 年报。你可以按工作台切换，比较每月 Token 用量、活跃天数和常用模型，下载手机或电脑尺寸的 PNG 海报。
+
+安装后可以直接说「用 AI 年轮生成我的 2026 年度报告，看看哪个月最活跃」。
+
+生成和打开报告不会上传数据。想参加排行榜时，先预览将公开的汇总指标，再确认提交。项目只显示数量，关键词默认不公开。
+
+[下载 ZIP](https://2026.laoyao.cn/downloads/yao-wrapped-skill.zip) · [安装与使用](docs/skills/yao-wrapped-skill.md) · [在线排行榜](https://2026.laoyao.cn/)
 
 ### Yao Book Skill
 
@@ -372,6 +384,7 @@ yao-open-skills/
 | [Yao Tutorial Skill](skills/yao-tutorial-skill/SKILL.md)<br><sub>`yao-tutorial-skill`</sub> | 把主题、资料包、论文、GitHub 仓库、URL 或草稿生产成新手教程包，包含研究取证、章节配图和 Markdown、DOCX、PDF、HTML 导出。 | `教育`、`教程`、`研究`、`配图` 等 | [说明](docs/skills/yao-tutorial-skill.md) · [Skill](skills/yao-tutorial-skill/SKILL.md) · [目录](skills/yao-tutorial-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-tutorial-skill) |
 | [Yao Websecurity Skill](skills/yao-websecurity-skill/SKILL.md)<br><sub>`yao-websecurity-skill`</sub> | 审查授权网站、SaaS、API、AI 应用、本地代码或 GitHub 仓库，基于 275 项漏洞本体输出中文优先的 Excel、HTML、Markdown、PDF 报告。 | `安全`、`网站安全`、`审查`、`SAST` 等 | [说明](docs/skills/yao-websecurity-skill.md) · [Skill](skills/yao-websecurity-skill/SKILL.md) · [目录](skills/yao-websecurity-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-websecurity-skill) |
 | [Yao WeRead Skill](skills/yao-weread-skill/SKILL.md)<br><sub>`yao-weread-skill`</sub> | 生成微信读书个人阅读可视化报告，覆盖阅读节律、书架资产、分类偏好、笔记语义、词云和独立 HTML 输出。 | `微信读书`、`阅读分析`、`可视化`、`HTML` 等 | [说明](docs/skills/yao-weread-skill.md) · [Skill](skills/yao-weread-skill/SKILL.md) · [目录](skills/yao-weread-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-weread-skill) |
+| [Yao Wrapped Skill](skills/yao-wrapped-skill/SKILL.md)<br><sub>`yao-wrapped-skill`</sub> | AI 年轮汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，预览后自愿上榜。 | `AI 用量`、`年度报告`、`可视化`、`海报` 等 | [说明](docs/skills/yao-wrapped-skill.md) · [Skill](skills/yao-wrapped-skill/SKILL.md) · [目录](skills/yao-wrapped-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-wrapped-skill) |
 <!-- catalog:end -->
 
 ## 后续约定

@@ -1,0 +1,1 @@
+{"id":"multi","prompt":"统计本机 2026 AI 工作台用量","baseline_output":"Claude Code 日志报告","with_skill_output":"Codex、Antigravity、Claude Code 的本机记录已合并。只有活动的来源单列。会话汇总按创建日归档。","assertions":[{"id":"scope","description":"标明来源","required":["Codex","Antigravity","Claude Code"]},{"id":"limits","description":"标明覆盖和时间口径","required":["活动","创建日"]}]}

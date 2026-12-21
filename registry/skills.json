@@ -1,6 +1,6 @@
 {
   "repo_name": "yao-open-skills",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-21",
   "skills": [
     {
       "slug": "yao-bayesian-skill",
@@ -427,6 +427,28 @@
       ],
       "last_synced_at": "2026-05-17",
       "updated_at": "2026-06-13"
+    },
+    {
+      "slug": "yao-wrapped-skill",
+      "title": "Yao Wrapped Skill",
+      "summary": "AI 年轮汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，预览后自愿上榜。",
+      "source_local_path": "~/.codex/skills/yao-wrapped-skill",
+      "collection_path": "skills/yao-wrapped-skill",
+      "lifecycle": "active",
+      "sync_status": "staged",
+      "github_repo": "yao-open-skills",
+      "github_url": "https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-wrapped-skill",
+      "guide_path": "docs/skills/yao-wrapped-skill.md",
+      "license": "MIT",
+      "tags": [
+        "ai-usage",
+        "annual-report",
+        "visualization",
+        "poster",
+        "html"
+      ],
+      "last_synced_at": null,
+      "updated_at": "2026-12-21"
     }
   ]
 }

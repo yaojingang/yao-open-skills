@@ -26,3 +26,4 @@ Current guides:
 - [yao-tutorial-skill](yao-tutorial-skill.md)
 - [yao-weread-skill](yao-weread-skill.md)
 - [yao-websecurity-skill](yao-websecurity-skill.md)
+- [yao-wrapped-skill（AI 年轮）](yao-wrapped-skill.md)
