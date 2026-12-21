@@ -231,9 +231,7 @@ a.btn{text-decoration:none}
   .hero-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
   .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
   .chapter-head{gap:8px}
-  .nav{display:none}.topbar .wrap{justify-content:space-between}
-
-  .topbar .btn{display:none}.topbar .seg{min-width:0;overflow-x:auto;scrollbar-width:none}
+  .topbar .seg{min-width:0;overflow-x:auto;scrollbar-width:none}
   .persona-chip{flex-wrap:wrap;border-radius:18px}.rb{--rbw:104px!important}
   #persona .rb-row{grid-template-columns:135px minmax(0,1fr) 26px;gap:9px}
   #persona .rb-val{min-width:0}
@@ -278,25 +276,7 @@ a.btn{text-decoration:none}
 .public .hero .share-actions{margin-top:20px}
 .public #lb-me a.btn{color:var(--ink)}
 .public .topbar .seg:empty{display:none}
-@media(max-width:960px){
- .public .nav{display:none}
- .public .brand{margin-right:auto}
- .public .topbar .wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 24px}
- .public .topbar a.btn{display:inline-flex;font-size:12px;height:32px;padding:0 9px}
- .public #source-select{font-size:13px;margin-left:auto}
-}
-@media(max-width:620px){
- .public .topbar .wrap{display:grid;grid-template-columns:1fr auto auto}
- .public #source-select{grid-row:2;grid-column:2/-1;max-width:100%;width:100%}
- .public .topbar .return{grid-row:2;grid-column:1;justify-self:start}
- .public .chapter{scroll-margin-top:94px}
- .public .brand{font-size:14px;gap:5px;white-space:nowrap}
-}
-@media(max-width:359px){
- .public .topbar .wrap{padding:8px 14px}
- .public .topbar a.btn{padding:0 7px}
- .public .brand{font-size:13px}
-}
+/*__TOPBAR_CSS__*/
 @media(max-width:400px){
   #lb-tabs{width:100%;justify-content:space-between;flex-wrap:wrap}
   #lb-tabs button{padding:7px 6px}
@@ -1188,7 +1168,9 @@ function mount(name,filter="") {
     $('#ds-switch').hidden=true;
     $('#source-select')?.remove();
     if(select) {
-      $('.nav').insertAdjacentHTML('afterend',select);
+      const menu=$('.menu-toggle');
+      if(menu)menu.insertAdjacentHTML('beforebegin',select);
+      else $('.nav').insertAdjacentHTML('afterend',select);
       $('#source-select').onchange=e=>{const anchor=[...document.querySelectorAll('#app>.chapter')].filter(el=>el.getBoundingClientRect().top<=120).at(-1)?.id;mount(name,e.target.value);if(anchor&&$('#'+anchor))$('#'+anchor).scrollIntoView({behavior:'instant'});else scrollTo({top:0,behavior:'instant'});$('#source-select').focus({preventScroll:true});};
     }
   }

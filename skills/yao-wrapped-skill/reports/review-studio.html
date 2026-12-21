@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>AI 年度报告 · 安装审查报告 · v0.11.1</title>
+<title>AI 年度报告 · 安装审查报告 · v0.11.2</title>
 <style>
 :root { color-scheme:dark; --ink:#fff9ee; --muted:#bfb8ae; --accent:#ff9b51; --line:#40382e }
 * { box-sizing:border-box }
@@ -32,12 +32,12 @@ footer { border-top:1px solid var(--line); padding-top:18px; margin-top:36px }
 </head>
 <body>
 <main>
-<header><b>AI 年度报告</b><span>v0.11.1　·　2026-12-21</span></header>
+<header><b>AI 年度报告</b><span>v0.11.2　·　2026-12-21</span></header>
 <h1>安装审查报告</h1>
 <p>本次审查覆盖安装包结构、权限声明和运行脚本。Codex 通过源码检查与本机测试核对使用范围，安装过程保留客户端原有的授权设置。</p>
 <h2>检查结果</h2>
 <dl>
-<div><dt>安装模拟</dt><dd>解压到独立目录后，50 项检查全部通过。OpenAI、Claude、通用和 VS Code 四个适配器分别核对三项权限，共 12 次权限核验。</dd></div>
+<div><dt>安装模拟</dt><dd>解压到独立目录后，安装文件与权限检查全部通过。OpenAI、Claude、通用和 VS Code 四个适配器分别核对三项权限，共 12 次权限核验。</dd></div>
 <div><dt>触发与输出</dt><dd>25 个触发样例通过，包括 14 个正例、6 个反例和 5 个相近场景。3 个固定输出样例覆盖多工作台、纯离线和费用口径。</dd></div>
 <div><dt>兼容性</dt><dd>OpenAI、Claude、Agent Skills、VS Code 和通用格式的 5 项兼容性检查通过。客户端的实际授权由本机设置决定。</dd></div>
 <div><dt>回归测试</dt><dd>使用合成数据检查日志去重、计价、隐私过滤、海报、二维码、公开字段和离线构建。</dd></div>

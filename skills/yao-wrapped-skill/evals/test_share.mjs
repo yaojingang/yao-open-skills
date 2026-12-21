@@ -22,7 +22,12 @@ function check(expected, {args = [], envUrl, demo = false, lastDay = '2026-02-01
   assert.equal(result.status, bad ? 2 : 0, result.stderr);
   if (bad) return;
   assert.equal(JSON.parse(result.stdout).shareUrl, expected);
-  const config = readFileSync(out, 'utf8').match(/^const CONFIG = (.+);$/m);
+  const html = readFileSync(out, 'utf8');
+  for (const file of ['topbar.css', 'topbar.mjs']) {
+    const asset = readFileSync(new URL('../assets/' + file, import.meta.url), 'utf8');
+    assert.ok(html.includes(asset), '离线文件应内嵌 ' + file);
+  }
+  const config = html.match(/^const CONFIG = (.+);$/m);
   assert.equal(JSON.parse(config[1]).shareUrl, expected);
 }
 try {

@@ -2,7 +2,7 @@
   "ok": true,
   "skill_dir": ".",
   "summary": {
-    "scanned_files": 17,
+    "scanned_files": 18,
     "script_count": 7,
     "internal_module_count": 1,
     "secret_findings": 0,
@@ -20,8 +20,8 @@
     "help_smoke_failed_count": 0,
     "interactive_script_count": 0,
     "package_hash_scope": "source-contract-without-generated-reports",
-    "package_hash_file_count": 17,
-    "package_sha256": "dc9c73ab413914338fa35743519f91f5b5ca13560af552bf7fffe1cee061dcf2"
+    "package_hash_file_count": 18,
+    "package_sha256": "a4414f8cddc2341074cf98f885f5507f05387912e88c205080b7d47a0df7a91a"
   },
   "failures": [],
   "warnings": [
@@ -299,7 +299,7 @@
   },
   "review_notes": "Python 脚本使用 yao-meta-skill 扫描。用源码复核补充 Node 子进程、文件输出、浏览器本地存储和可选联网。下列文件摘要覆盖运行脚本、模板和权限文件。原始扫描计数与源码补充范围分别记录。",
   "reviewed_files": {
-    "scripts/build.mjs": "d12c1d88e624c98406a49b4e6afddbec1a53a91675682a5c1b296b51f3b6ff52",
+    "scripts/build.mjs": "20d5b2d46de4e26b9b23d6e52a8262ebb9e1f85ade6ad9b2e2b049284ef73630",
     "scripts/claude.mjs": "8e882662af56b35951d14e572845dfc8f7469be446c19069c0c679f1f9dc8931",
     "scripts/extract.mjs": "76dad844180b66de69be22e1309d0fc6c66c730cbdd83ade277575b7b8c6c2bf",
     "scripts/pricing.py": "b45e10e06ff666258138dc3f6e9dec4855757f0e93557c593173c7b099f15acb",
@@ -313,7 +313,9 @@
     "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
     "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
     "assets/report-data.mjs": "ea0ae7e27bf7a0d56c836a2986d5276fc5e4d6aeff562b2d925059db49ce21b3",
-    "assets/report.template.html": "493f7defd48545f44d9c7dcd62c390b21b0b005c32a9496ea4829760cd82f6d6",
+    "assets/report.template.html": "4d0ff3d0f052f860381c2b8e6d29adbe84ed1bbefc810b6d03f6fb97b1236dde",
+    "assets/topbar.css": "06e8e50627b7ef437ad10726cb8794c71b9eb3855dfb32fe42d83b558520f112",
+    "assets/topbar.mjs": "3137ec499db2f1a2de13625af5cacc3677423246376c5ce56274dcec9b3f7a73",
     "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",
     "security/network_policy.json": "c5ff8cfe5929bda2c7544a6ac8e29b5c3f7f6cc2a96c39d51a6b8d4a7a32e465",
     "security/permission_policy.json": "460a00c2a02cc8344fa8e1a9c677499b232318fe1e855ebceb26810fd54a9b8b"

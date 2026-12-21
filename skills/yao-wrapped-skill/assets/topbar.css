@@ -1,0 +1,66 @@
+@media (max-width:960px) {
+  .topbar .wrap.compact-bar{
+    position:relative;display:flex;flex-wrap:nowrap;justify-content:flex-start;
+    align-items:center;gap:9px;height:52px;min-height:0;padding:0 18px;
+  }
+  .compact-bar .brand{margin-right:auto;gap:7px;font-size:15px;flex:none}
+  .compact-bar .brand svg{width:21px;height:21px}
+  .compact-bar #source-select{
+    flex:0 1 auto;max-width:55%;font-size:13px;height:36px;
+    padding:6px 32px 6px 12px;background-position:right 11px center;text-overflow:ellipsis;
+  }
+  .menu-toggle,#top-panel a{-webkit-tap-highlight-color:transparent}
+  .menu-toggle{
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    padding:0;margin:0 -10px 0 0;background:none;border:0;color:var(--ink);border-radius:10px;
+  }
+  .menu-toggle[aria-expanded="true"]{color:var(--accent-soft)}
+  .menu-toggle[aria-expanded="false"] path:last-child,.menu-toggle[aria-expanded="true"] path:first-child,
+  #top-panel[hidden]{display:none}
+  #top-panel{
+    position:absolute;top:calc(100% + 7px);right:12px;width:min(384px,100% - 24px);
+    max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));
+    padding:12px;display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center;
+    background:var(--surface);border:1px solid var(--line-2);border-radius:16px;
+    box-shadow:0 14px 42px #0009;overflow:auto;overscroll-behavior:contain;
+  }
+  #top-panel .nav{display:flex;flex-wrap:wrap;flex:1 0 100%;gap:4px;overflow:visible;margin:0}
+  #top-panel .nav a{
+    flex:1 0 29%;display:flex;align-items:center;justify-content:center;color:var(--ink);
+    padding:0 4px;white-space:nowrap;text-decoration:none;font-size:14px;min-height:44px;
+    border-radius:9px;background:var(--surface-2);
+  }
+  #top-panel .nav a:nth-child(-n+4):nth-last-child(n+10){flex-basis:22%}
+  #top-panel .nav a:focus-visible,#top-panel .nav a:active,#top-panel .nav a[aria-current]{color:var(--accent-soft);background:var(--surface-3)}
+  #top-panel .seg{width:100%;overflow:auto}
+  #top-panel .seg button{flex:1;min-height:40px}
+  #top-panel .skill-links{display:contents}
+  #top-panel .btn{
+    display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;
+    margin:0;padding:0 9px;height:44px;gap:5px;font-size:13px;
+  }
+  #top-panel .go-back>span{display:inline}
+  #top-panel .go-back .back-verb,#top-panel .go-back svg{display:none}
+  #top-panel .skill-download svg,#top-panel .skill-github svg{display:block}
+  #top-panel .btn.primary{color:#1a0d04;background:var(--accent);border-color:var(--accent)}
+}
+@media(max-width:359px){
+  .topbar .wrap.compact-bar{gap:6px;padding-inline:14px}
+  .compact-bar .brand{gap:5px;font-size:14px}
+  #top-panel .btn{padding:0 7px;font-size:12px}
+  #top-panel .skill-github svg{display:none}
+}
+@media(max-width:960px){
+  .no-lb #top-panel [data-act="submit"],.no-lb #top-panel .nav a[href="#rank"]{display:none}
+  .topbar .compact-bar .filters{margin:0;order:0;flex:0 1 auto;min-width:0;gap:6px}
+  .compact-bar .picker{min-width:0}
+  .compact-bar .picker:first-child:not(:last-child){flex:none}
+  .compact-bar .picker summary span{overflow:hidden;text-overflow:ellipsis}
+  .compact-bar .picker summary svg{flex:none}
+  .topbar .compact-bar .picker summary{gap:7px;font-size:13px;padding:0 9px;height:36px;white-space:nowrap}
+  .compact-bar .picker nav{max-width:calc(100vw - 32px);max-height:calc(100dvh - 76px)}
+  .compact-bar .picker nav a{min-height:44px;display:flex;align-items:center}
+}
+@media(max-width:449px){
+  .compact-bar:has(.picker+.picker) .brand span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
