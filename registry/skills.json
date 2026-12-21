@@ -435,7 +435,7 @@
       "source_local_path": "~/.codex/skills/yao-wrapped-skill",
       "collection_path": "skills/yao-wrapped-skill",
       "lifecycle": "active",
-      "sync_status": "staged",
+      "sync_status": "published",
       "github_repo": "yao-open-skills",
       "github_url": "https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-wrapped-skill",
       "guide_path": "docs/skills/yao-wrapped-skill.md",
@@ -447,7 +447,7 @@
         "poster",
         "html"
       ],
-      "last_synced_at": null,
+      "last_synced_at": "2026-12-21",
       "updated_at": "2026-12-21"
     }
   ]
