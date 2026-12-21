@@ -3,14 +3,14 @@
   "skill_dir": ".",
   "summary": {
     "scanned_files": 21,
-    "script_count": 8,
+    "script_count": 9,
     "internal_module_count": 2,
     "secret_findings": 0,
     "dependency_files": [],
-    "network_script_count": 2,
-    "network_policy_covered_count": 2,
+    "network_script_count": 3,
+    "network_policy_covered_count": 3,
     "network_policy_missing_count": 0,
-    "file_write_script_count": 5,
+    "file_write_script_count": 6,
     "permission_required_count": 3,
     "permission_approved_count": 3,
     "permission_missing_count": 0,
@@ -21,7 +21,7 @@
     "interactive_script_count": 0,
     "package_hash_scope": "source-contract-without-generated-reports",
     "package_hash_file_count": 21,
-    "package_sha256": "00eb2bf5cba4f33a85a38566f36e06593dffb7fa934d7746ee31cb16c97bf9be"
+    "package_sha256": "516a8a03a5ab4045f65149d6133e7be2618567b87bf40f4fbef48c479ce11236"
   },
   "failures": [],
   "warnings": [
@@ -84,6 +84,23 @@
       "uses_subprocess": true,
       "network_urls": [],
       "network_hosts": []
+    },
+    {
+      "path": "scripts/submit.mjs",
+      "review_source": "source-review",
+      "network_hosts": [
+        "2026.laoyao.cn"
+      ],
+      "interface": "cli",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "本机 Node.js 命令行脚本",
+      "network_urls": [],
+      "uses_network": true,
+      "uses_input": false,
+      "uses_file_write": true,
+      "uses_subprocess": false
     },
     {
       "path": "scripts/claude.mjs",
@@ -174,9 +191,10 @@
     "present": true,
     "path": "security/network_policy.json",
     "schema_version": "1.0",
-    "network_script_count": 2,
+    "network_script_count": 3,
     "covered_scripts": [
       "scripts/official_prices.py",
+      "scripts/submit.mjs",
       "assets/report.template.html"
     ],
     "missing_scripts": [],
@@ -246,10 +264,11 @@
         "status": "approved",
         "scripts": [
           "scripts/official_prices.py",
+          "scripts/submit.mjs",
           "assets/report.template.html"
         ],
         "reviewer": "Codex（自动化源码审查）",
-        "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+        "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。用户明确要求自动提交并提供署名后，命令行仅向官方榜单提交或更新同一套公开字段。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
         "reason": "补充模型价格，支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
         "expires_at": "2027-03-21",
         "evidence": [
@@ -257,16 +276,18 @@
           "scripts/official_prices.py",
           "evals/test_prices.py",
           "assets/report.template.html",
+          "scripts/submit.mjs",
+          "evals/test_submit.mjs",
           "scripts/build.mjs",
           "scripts/serve.mjs",
           "evals/test_share.mjs",
           "evals/test_public.mjs"
         ],
         "target_enforcement": {
-          "generic": "核对服务地址，浏览器内预览并确认提交，预览服务器使用独立报告目录。",
-          "openai": "遵循网络策略，提交、更新和删除由用户在浏览器确认。",
-          "claude": "遵循客户端网络授权和浏览器确认流程。",
-          "vscode": "遵循工作区信任和网络设置，由用户在浏览器确认。"
+          "generic": "核对服务地址，网页手动确认或按用户明确自动提交指令及署名发布，预览服务器使用独立报告目录。",
+          "openai": "遵循网络策略，网页手动确认或按用户明确自动提交指令及署名发布。",
+          "claude": "遵循客户端网络授权和网页手动确认或按用户明确自动提交指令及署名发布。",
+          "vscode": "遵循工作区信任和网络设置，网页手动确认或按用户明确自动提交指令及署名发布。"
         },
         "validation": []
       },
@@ -275,13 +296,14 @@
         "status": "approved",
         "scripts": [
           "scripts/workbenches.py",
+          "scripts/submit.mjs",
           "scripts/claude.mjs",
           "scripts/build.mjs",
           "scripts/sample.mjs",
           "assets/report.template.html"
         ],
         "reviewer": "Codex（自动化源码审查）",
-        "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。浏览器本地保存本人提交的修改凭证和分享选项。",
+        "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。自动提交时在本机私有目录保存修改凭证和公开范围。浏览器本地保存本人提交的修改凭证和分享选项。",
         "reason": "生成可离线查看的年度报告和海报，并让用户在原浏览器中管理本人已提交的记录。保留源日志和原数据库。",
         "expires_at": "2027-03-21",
         "evidence": [
@@ -290,6 +312,8 @@
           "scripts/build.mjs",
           "scripts/sample.mjs",
           "assets/report.template.html",
+          "scripts/submit.mjs",
+          "evals/test_submit.mjs",
           "evals/test_privacy.mjs"
         ],
         "target_enforcement": {
@@ -335,7 +359,7 @@
   },
   "review_notes": "Python 脚本使用 yao-meta-skill 扫描。用源码复核补充 Node 子进程、文件输出、浏览器本地存储和可选联网。下列文件摘要覆盖运行脚本、模板和权限文件。原始扫描计数与源码补充范围分别记录。",
   "reviewed_files": {
-    "scripts/build.mjs": "20d5b2d46de4e26b9b23d6e52a8262ebb9e1f85ade6ad9b2e2b049284ef73630",
+    "scripts/build.mjs": "48d234207fa308dc880f3cca75f288f37c525cee44edc8cde3ad0572ae944233",
     "scripts/claude.mjs": "8e882662af56b35951d14e572845dfc8f7469be446c19069c0c679f1f9dc8931",
     "scripts/extract.mjs": "76dad844180b66de69be22e1309d0fc6c66c730cbdd83ade277575b7b8c6c2bf",
     "scripts/official_prices.py": "2f0c945e098f6bb984dbb5541bf1b5b92f0bfd9f3deef1ae5d4a26907d816909",
@@ -345,17 +369,19 @@
     "scripts/prompt.mjs": "5e0ca40dc03fa7b0e9df36d085982dada3e60e5da1bfb123d972abaee383afa3",
     "scripts/sample.mjs": "1e7c234e4d220254d831cfdbee913958003ccd528fcacb37850f5668837add97",
     "scripts/serve.mjs": "267113e0c1024cf809b885f3919c9c957902a2c7b37514c46d3c870facbab0dd",
+    "scripts/submit.mjs": "845c865464fc818949d77ebc349f629dbe51311ad45a84293ff5b15819860480",
     "scripts/terms.mjs": "0b66d02f3fed185b97ebf23b504a0be9376a767744895865bef8fc28787d1799",
     "scripts/workbenches.py": "3a900d3fbf8fb047a3d3994e578245a14329bf2ad34dd089e48d0ca9563c47a7",
     "assets/poster-link.mjs": "41b308dde5a7cb39561efc63bf0ac38a4571b02beee054018de7f7bf316f84e9",
     "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
     "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
     "assets/report-data.mjs": "9866644cbf78c7507251ddd51bb1aad4ac46f1f62270cd51f4a40f30414670f4",
-    "assets/report.template.html": "ed07e3a29316d56610668f92d6a8a6669f0af3aa8205e939e37235ec7f8b198a",
+    "assets/report.template.html": "59d53a28d67ab63debc38bfe6094e78193185edbd9faaec47ffca54e247b3362",
+    "assets/share-data.mjs": "6f7f7c8567454316378bf27803c8cfbee40ea73f7f10755920364842ca48618e",
     "assets/topbar.css": "06e8e50627b7ef437ad10726cb8794c71b9eb3855dfb32fe42d83b558520f112",
     "assets/topbar.mjs": "3137ec499db2f1a2de13625af5cacc3677423246376c5ce56274dcec9b3f7a73",
     "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",
-    "security/network_policy.json": "482bd6ca24a74df1b7abee0c63ab6ea131cfcff946851c5dc79a4704df5a7197",
-    "security/permission_policy.json": "683cc1ace22a9072fe5926f56b92673538948e3277478d6e05978ca9da7c3c37"
+    "security/network_policy.json": "d25d87f9386def72c91ea245b40f80c8948fb8f008a574b535088399480137d0",
+    "security/permission_policy.json": "10cf5b9756d7374f362c1013a86aaeb9329b7cc8394827753297534877bdf971"
   }
 }

@@ -53,7 +53,7 @@ const tpl = fs.readFileSync(path.join(here, '..', 'assets', 'report.template.htm
 for (const mark of ['/*__DEMO__*/null', '/*__REAL__*/null', '/*__CONFIG__*/{ showcase: false, shareUrl: null }']) if (!tpl.includes(mark)) fail(`模板缺少占位符 ${mark}`);
 const inlineModule = name => fs.readFileSync(path.join(here,'..','assets',name),'utf8')
   .replace(/^import .* from .*;$/gm,'').replace(/^export default qrcode;$/gm,'').replace(/^export /gm,'');
-const renderer = [inlineModule('topbar.mjs'),inlineModule('vocabulary.mjs'),inlineModule('report-data.mjs'),inlineModule('poster.mjs'), ...(shareUrl ? [inlineModule('qrcode.mjs'),inlineModule('poster-link.mjs')] : [])].join('\n');
+const renderer = [inlineModule('topbar.mjs'),inlineModule('vocabulary.mjs'),inlineModule('report-data.mjs'),inlineModule('share-data.mjs'),inlineModule('poster.mjs'), ...(shareUrl ? [inlineModule('qrcode.mjs'),inlineModule('poster-link.mjs')] : [])].join('\n');
 if(!tpl.includes('/*__POSTER__*/')) fail('模板缺少海报占位符');
 const out = path.resolve(opt('out'));
 const html = tpl

@@ -135,7 +135,7 @@ yao-open-skills/
 
 安装后可以直接说「帮我生成 2026 AI 年度报告，看看哪个月最活跃」。
 
-生成和打开报告不会上传数据。想参加排行榜时，先预览将公开的汇总指标，再确认提交。个人分享页与本地年报共用模板，支持工作台筛选、数据表和带二维码的双尺寸海报。项目仅显示数量分布。多工作台报告的汇总数据含可核算的 API 成本。首次提交默认公开活跃日历、作息、最多 300 个白名单通用词及各工作台词频，可在确认前调整公开范围。
+生成和打开报告不会上传数据。可以预览后手动上榜，也可以告诉助手「自动提交到排行榜，署名小姚」，直接获取个人分享链接。个人分享页与本地年报共用模板，支持工作台筛选、数据表和带二维码的双尺寸海报。项目仅显示数量分布。多工作台报告的汇总数据含可核算的 API 成本。首次提交默认公开活跃日历、作息、最多 300 个白名单通用词及各工作台词频，可在确认前调整公开范围。
 
 [下载 ZIP](https://2026.laoyao.cn/downloads/yao-wrapped-skill.zip) · [安装与使用](docs/skills/yao-wrapped-skill.md) · [在线排行榜](https://2026.laoyao.cn/)
 
@@ -386,7 +386,7 @@ yao-open-skills/
 | [Yao Tutorial Skill](skills/yao-tutorial-skill/SKILL.md)<br><sub>`yao-tutorial-skill`</sub> | 把主题、资料包、论文、GitHub 仓库、URL 或草稿生产成新手教程包，包含研究取证、章节配图和 Markdown、DOCX、PDF、HTML 导出。 | `教育`、`教程`、`研究`、`配图` 等 | [说明](docs/skills/yao-tutorial-skill.md) · [Skill](skills/yao-tutorial-skill/SKILL.md) · [目录](skills/yao-tutorial-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-tutorial-skill) |
 | [Yao Websecurity Skill](skills/yao-websecurity-skill/SKILL.md)<br><sub>`yao-websecurity-skill`</sub> | 审查授权网站、SaaS、API、AI 应用、本地代码或 GitHub 仓库，基于 275 项漏洞本体输出中文优先的 Excel、HTML、Markdown、PDF 报告。 | `安全`、`网站安全`、`审查`、`SAST` 等 | [说明](docs/skills/yao-websecurity-skill.md) · [Skill](skills/yao-websecurity-skill/SKILL.md) · [目录](skills/yao-websecurity-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-websecurity-skill) |
 | [Yao WeRead Skill](skills/yao-weread-skill/SKILL.md)<br><sub>`yao-weread-skill`</sub> | 生成微信读书个人阅读可视化报告，覆盖阅读节律、书架资产、分类偏好、笔记语义、词云和独立 HTML 输出。 | `微信读书`、`阅读分析`、`可视化`、`HTML` 等 | [说明](docs/skills/yao-weread-skill.md) · [Skill](skills/yao-weread-skill/SKILL.md) · [目录](skills/yao-weread-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-weread-skill) |
-| [AI 年度报告](skills/yao-wrapped-skill/SKILL.md)<br><sub>`yao-wrapped-skill`</sub> | 汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，预览后自愿上榜。 | `AI 用量`、`年度报告`、`可视化`、`海报` 等 | [说明](docs/skills/yao-wrapped-skill.md) · [Skill](skills/yao-wrapped-skill/SKILL.md) · [目录](skills/yao-wrapped-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-wrapped-skill) |
+| [AI 年度报告](skills/yao-wrapped-skill/SKILL.md)<br><sub>`yao-wrapped-skill`</sub> | 汇总 Codex、Antigravity、Claude Code 等工作台的本机记录，生成可离线查看的 HTML 年报和手机、电脑海报。可按工作台比较 Token 用量，可手动上榜或指定署名并授权自动提交。 | `AI 用量`、`年度报告`、`可视化`、`海报` 等 | [说明](docs/skills/yao-wrapped-skill.md) · [Skill](skills/yao-wrapped-skill/SKILL.md) · [目录](skills/yao-wrapped-skill) · [GitHub](https://github.com/yaojingang/yao-open-skills/tree/main/skills/yao-wrapped-skill) |
 <!-- catalog:end -->
 
 ## 后续约定

@@ -1,6 +1,6 @@
 interface:
   display_name: "AI 年度报告"
-  short_description: "根据本机用量生成 AI 年度报告和双版海报，预览后可一键提交到排行榜"
+  short_description: "根据本机用量生成 AI 年度报告和双版海报，支持手动上榜或指定署名并授权自动提交"
   default_prompt: "使用 $yao-wrapped-skill，读取这台电脑上的 Codex、Antigravity、Claude Code 等工作台的本地用量记录，生成今年的 AI 年度报告（HTML），并告诉我几条亮点。"
 compatibility:
   canonical_format: "agent-skills"

@@ -8,10 +8,10 @@
     "file_write": {
       "decision": "approved",
       "reviewer": "Codex（自动化源码审查）",
-      "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。浏览器本地保存本人提交的修改凭证和分享选项。",
+      "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。自动提交时在本机私有目录保存修改凭证和公开范围。浏览器本地保存本人提交的修改凭证和分享选项。",
       "reason": "生成可离线查看的年度报告和海报，并让用户在原浏览器中管理本人已提交的记录。保留源日志和原数据库。",
       "expires_at": "2027-03-21",
-      "evidence": ["scripts/workbenches.py", "scripts/claude.mjs", "scripts/build.mjs", "scripts/sample.mjs", "assets/report.template.html", "evals/test_privacy.mjs"],
+      "evidence": ["scripts/workbenches.py", "scripts/claude.mjs", "scripts/build.mjs", "scripts/sample.mjs", "assets/report.template.html", "scripts/submit.mjs", "evals/test_submit.mjs", "evals/test_privacy.mjs"],
       "target_enforcement": {
         "generic": "核对输出路径和现有文件，沿用本机文件权限及浏览器下载设置。",
         "openai": "核对 --out，遵循当前工作区写入策略。",
@@ -36,15 +36,15 @@
     "network": {
       "decision": "approved",
       "reviewer": "Codex（自动化源码审查）",
-      "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+      "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。用户明确要求自动提交并提供署名后，命令行仅向官方榜单提交或更新同一套公开字段。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
       "reason": "补充模型价格，支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
       "expires_at": "2027-03-21",
-      "evidence": ["security/network_policy.json", "scripts/official_prices.py", "evals/test_prices.py", "assets/report.template.html", "scripts/build.mjs", "scripts/serve.mjs", "evals/test_share.mjs", "evals/test_public.mjs"],
+      "evidence": ["security/network_policy.json", "scripts/official_prices.py", "evals/test_prices.py", "assets/report.template.html", "scripts/submit.mjs", "evals/test_submit.mjs", "scripts/build.mjs", "scripts/serve.mjs", "evals/test_share.mjs", "evals/test_public.mjs"],
       "target_enforcement": {
-        "generic": "核对服务地址，浏览器内预览并确认提交，预览服务器使用独立报告目录。",
-        "openai": "遵循网络策略，提交、更新和删除由用户在浏览器确认。",
-        "claude": "遵循客户端网络授权和浏览器确认流程。",
-        "vscode": "遵循工作区信任和网络设置，由用户在浏览器确认。"
+        "generic": "核对服务地址，网页手动确认或按用户明确自动提交指令及署名发布，预览服务器使用独立报告目录。",
+        "openai": "遵循网络策略，网页手动确认或按用户明确自动提交指令及署名发布。",
+        "claude": "遵循客户端网络授权和网页手动确认或按用户明确自动提交指令及署名发布。",
+        "vscode": "遵循工作区信任和网络设置，网页手动确认或按用户明确自动提交指令及署名发布。"
       }
     }
   }

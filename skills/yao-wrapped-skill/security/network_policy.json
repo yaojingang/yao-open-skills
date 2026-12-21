@@ -51,6 +51,23 @@
       "custom_url_policy": "仅内置地址，拒绝重定向",
       "timeout": "6s per socket operation",
       "auth_mode": "无凭据，无请求体"
+    },
+    "scripts/submit.mjs": {
+      "purpose": "用户明确要求自动提交并提供署名后发布年度汇总",
+      "allowed_hosts": [
+        "2026.laoyao.cn"
+      ],
+      "allowed_path_prefixes": [
+        "/api/v1/submissions"
+      ],
+      "methods": [
+        "POST",
+        "PUT"
+      ],
+      "requires_https": true,
+      "custom_url_policy": "仅官方地址，拒绝重定向",
+      "timeout": "20s",
+      "auth_mode": "首次凭证仅存本机，更新使用 Bearer"
     }
   },
   "local_preview": {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>AI 年度报告 · 安装审查报告 · v0.12.1</title>
+<title>AI 年度报告 · 安装审查报告 · v0.13.0</title>
 <style>
 :root { color-scheme:dark; --ink:#fff9ee; --muted:#bfb8ae; --accent:#ff9b51; --line:#40382e }
 * { box-sizing:border-box }
@@ -32,7 +32,7 @@ footer { border-top:1px solid var(--line); padding-top:18px; margin-top:36px }
 </head>
 <body>
 <main>
-<header><b>AI 年度报告</b><span>v0.12.1　·　2026-12-21</span></header>
+<header><b>AI 年度报告</b><span>v0.13.0　·　2026-12-21</span></header>
 <h1>安装审查报告</h1>
 <p>本次审查覆盖安装包结构、权限声明和运行脚本。Codex 通过源码检查与本机测试核对使用范围，安装过程保留客户端原有的授权设置。</p>
 <h2>检查结果</h2>
@@ -46,7 +46,7 @@ footer { border-top:1px solid var(--line); padding-top:18px; margin-top:36px }
 <dl>
 <div><dt>文件写入</dt><dd>在指定目录生成 JSON 和 HTML，可创建目录、覆盖同名文件。浏览器负责下载 PNG，在本机保存修改凭证和分享选项。</dd></div>
 <div><dt>本机子进程</dt><dd>Node 调用 Python 读取工作台数据。Python 调用随包的 Node 脚本分词、过滤隐私字段。请使用可信的本机运行环境。</dd></div>
-<div><dt>可选联网</dt><dd>缺价时仅下载厂商公开价格表，可用 --offline-prices 跳过。榜单默认服务为 2026.laoyao.cn。加载榜单和查询本人记录会发起请求。提交、更新和删除需用户确认。使用自建服务前请核对地址。可选预览工具仅监听本机，请把待预览文件放在独立目录。</dd></div>
+<div><dt>可选联网</dt><dd>缺价时仅下载厂商公开价格表，可用 --offline-prices 跳过。榜单默认服务为 2026.laoyao.cn。加载榜单和查询本人记录会发起请求。用户明确要求自动提交并提供署名后，命令行直接提交或更新汇总，修改凭证仅保存在本机。网页仍需手动确认。使用自建服务前请核对地址。可选预览工具仅监听本机，请把待预览文件放在独立目录。</dd></div>
 </dl>
 <h2>审查边界</h2>
 <p>本报告记录自动检查结果。固定输出样例用于验证规则，尚未进行人工盲评。适配器传递权限说明，实际执行依赖客户端和浏览器。本地统计使用运行时标准库，二维码模块随包提供，未附依赖锁文件。</p>
