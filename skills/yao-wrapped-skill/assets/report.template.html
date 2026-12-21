@@ -191,13 +191,28 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 #tip.on{opacity:1}
 #tip .tl{color:var(--ink-2)}#tip .tvv{font-size:15px;font-weight:700;color:var(--ink)}#tip .tx{color:var(--ink-2);margin-top:2px}
 #tip .tx div{display:flex;gap:8px;align-items:center}
-dialog{border:1px solid var(--line-2);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(860px,92vw);margin:auto}
+dialog{border:1px solid var(--line-2);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(480px,92vw);max-height:90dvh;overscroll-behavior:contain;margin:auto}
 dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
-.dlg{display:grid;grid-template-columns:1fr 1fr}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr)}
 .dlg>div{padding:26px}
 .dlg pre{background:#0c0b09;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink-2);max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 .dlg h3{font-size:20px;font-weight:700}
-.dlg.one{grid-template-columns:1fr}
+#dlg:has(.dlg.one){width:min(600px,92vw)}
+.dlg .sb-context{font:12px/1.6 var(--mono);color:var(--ink-2);margin:6px 0 22px;overflow-wrap:anywhere}
+.dlg .sb-name{padding:0;border:0;color:var(--ink-2)}
+.dlg .sb-options{border-block:1px solid var(--line)}
+.dlg summary{display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;color:var(--ink-2);font-size:13px;line-height:1.65;padding:14px 2px}
+.dlg summary::-webkit-details-marker{display:none}
+.dlg summary::after{content:'';flex:none;height:6px;width:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 6px 0 1px}
+.dlg details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.dlg summary:hover,.dlg details[open]>summary{color:var(--accent-soft)}
+.dlg .sb-options p{color:var(--ink-2);font-size:12px;line-height:1.7;padding:0 0 14px}
+.dlg .sb-raw{border-top:1px solid var(--line)}
+.dlg .sb-raw pre{max-height:220px;margin-bottom:14px;overflow-wrap:anywhere}
+.dlg .sb-actions{margin-top:22px;display:flex;gap:10px}
+.dlg .sb-actions button{justify-content:center;height:42px}
+.dlg .sb-actions .primary{flex:1}
+@media(max-width:520px){.dlg>div{padding:20px}.dlg input#sb-nick{font-size:16px}}
 .sb-err{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(235,98,99,.5);background:rgba(235,98,99,.1);font-size:12.5px;color:var(--ink)}
 .sb-err div{color:var(--ink-2);margin-top:2px}
 .lb-gap a{color:var(--accent-soft);text-decoration:underline}
@@ -216,7 +231,7 @@ a.btn{text-decoration:none}
   .hero-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
   .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
   .chapter-head{gap:8px}
-  .dlg{grid-template-columns:1fr}.nav{display:none}.topbar .wrap{justify-content:space-between}
+  .nav{display:none}.topbar .wrap{justify-content:space-between}
 
   .topbar .btn{display:none}.topbar .seg{min-width:0;overflow-x:auto;scrollbar-width:none}
   .persona-chip{flex-wrap:wrap;border-radius:18px}.rb{--rbw:104px!important}
@@ -780,7 +795,7 @@ function renderMe() {
     qr.onchange=refreshPosters;
     refreshPosters();
   }
-  document.querySelectorAll('[data-submit-label]').forEach((b) => (b.textContent = mine ? '更新我的提交' : '一键提交到排行榜'));
+  document.querySelectorAll('[data-submit-label],.topbar [data-act=submit]').forEach((b) => (b.textContent = mine ? '更新我的提交' : '一键提交到排行榜'));
   const h2 = $('#rank h2');
   if (mine && r && r.tokens) {
     const t = r.tokens;
@@ -863,22 +878,30 @@ function liveInit() {
 async function doSubmit(btn) {
   const ctx=state, key=store.key(), opts = submitOpts(), body = payload(opts), errBox = $('#sb-err'), label = btn.textContent;
   let mine = store.get();
-  btn.disabled = true; btn.textContent = '提交中'; errBox.hidden = true;
+  const dlg=btn.closest('dialog');
+  const controls=dlg.querySelectorAll('input,button');
+  controls.forEach(el=>{el.disabled=true;});
+  dlg.oncancel=e=>e.preventDefault();
+  btn.textContent = '提交中'; errBox.hidden = true;
   try {
     let r;
     try { r = mine ? await apiCall('PUT', '/submissions/' + encodeURIComponent(mine.id), body, mine.token) : await apiCall('POST', '/submissions', body); }
     catch (e) { if (!mine || e.status !== 404) throw e; mine = null; r = await apiCall('POST', '/submissions', body); }
-    store.set({ id: r.id, token: r.editToken || mine.token, nick: body.nickname, kw: opts.kw },key);
+    store.set({ id: r.id, token: r.editToken || mine.token, nick: body.nickname, sharePrefs:{calendar:opts.calendar,clock:opts.clock,kw:opts.kw} },key);
     if(ctx!==state)return;
     if(!r.ranks?.tokens){$('#dlg').close();liveMe=null;renderMe();toast('已更新。该记录目前未公开');return;}
     liveMe = r;
     const t = r.ranks.tokens;
+    dlg.oninput=null;dlg.setAttribute('aria-label','提交成功');
     $('#dlg').innerHTML = `<div class="dlg one"><div><h3>${t.total>=RANK_MIN?`已提交，Token 榜第 ${fI(t.rank)} 名`:'已提交，个人分享页已生成'}</h3><p style="color:var(--ink-2);font-size:13.5px;margin:8px 0 4px">共 ${fI(t.total)} 人参与。分享页提供两种 PNG 下载。${localShare?'当前链接仅限本机使用。':''}</p><input type="text" readonly value="${esc(r.url)}" aria-label="分享链接" onfocus="this.select()"><div class="share-actions"><a class="btn primary" href="${esc(r.url)}" target="_blank" rel="noopener">打开我的分享页</a><button class="btn" data-act="copy-link" data-text="${esc(r.url)}">复制链接</button><button class="btn" data-act="close">完成</button></div><p style="color:var(--ink-3);font-size:12.5px;margin-top:18px">修改和删除的凭证保存在这个浏览器里。请保留本页的浏览器数据</p></div></div>`;
     renderMe(); liveBoard(lbMetric);
   } catch (e) {
     errBox.hidden = false;
     errBox.innerHTML = `<b>${esc(e.message)}</b>${(e.details || []).slice(0, 6).map((d) => `<div>${esc(d.field)}：${esc(d.message)}</div>`).join('')}`;
-    btn.disabled = false; btn.textContent = label;
+    controls.forEach(el=>{el.disabled=false;});
+    btn.textContent = label;
+  } finally {
+    dlg.oncancel=null;
   }
 }
 async function doDelete(btn) {
@@ -1115,16 +1138,44 @@ async function saveImage(button){
 /* local:start */
 function openSubmit() {
   if(PUBLIC)return;
-  const detailed=state.R.multi;
-  const dlg = $('#dlg'), mine = LIVE ? store.get() : null;
-  dlg.innerHTML = `<div class="dlg"><div><h3>${mine ? '更新我的提交' : '提交到排行榜'}</h3><p style="color:var(--ink-2);font-size:13px;margin:6px 0 16px">只发送预览中的数据。${localShare?'当前分享页仅限本机。':'提交后分享页可公开查看。'}</p><div class="stat"><div class="sl">昵称</div></div><input type="text" id="sb-nick" value="${esc(mine?.nick || '匿名用户')}" maxlength="20" aria-label="昵称"><label><input type="checkbox" checked disabled><span>聚合指标<small>${detailed?'各工作台的日期区间、月度用量、模型、项目分布、任务、工具、会话分组及前六次会话用量等':'年度总量、模型占比、画像与指令高峰'}</small></span></label>${detailed?`<label><input type="checkbox" id="sb-calendar"><span>公开活跃日历<small>逐日用量、指令数、会话数和行动轮次</small></span></label><label><input type="checkbox" id="sb-clock"><span>公开作息分布<small>星期与小时分布、夜战得分和作息徽章</small></span></label>`:''}<label><input type="checkbox" id="sb-kw"><span>公开前 10 个关键词<small>可选项每次默认关闭。更新后仅保留本次勾选的内容</small></span></label><div id="sb-err" class="sb-err" role="alert" hidden></div><div class="share-actions"><button class="btn primary" data-act="confirm">${mine ? '更新提交' : '确认提交'}</button><button class="btn" data-act="close">取消</button></div></div><div style="border-left:1px solid var(--line)"><div class="stat" style="margin-bottom:10px"><div class="sl mono">${mine ? 'PUT' : 'POST'} ${LIVE ? esc(SHARE_HOST) : ''}/api/v1/submissions · 预览</div></div><pre id="sb-pre"></pre></div></div>`;
-  const upd = () => {
-    const button=dlg.querySelector('[data-act=confirm]'),err=$('#sb-err');
-    button.disabled=true;err.hidden=true;$('#sb-pre').textContent='';
-    try{$('#sb-pre').textContent=JSON.stringify(payload(submitOpts()),null,2);button.disabled=false;}
-    catch(e){err.hidden=false;err.textContent=e.message;}
+  const {R,D}=state, dlg=$('#dlg'), mine=LIVE?store.get():null;
+  const prefs=mine?.sharePrefs;
+  const scope=R.multi?(R.meta.sources.length===1?R.meta.sources[0].name:'全部工作台'):'Claude Code';
+  const context=LIVE?(localShare?'仅本机 · ':'')+SHARE_HOST:'演示预览，不会提交';
+  const option=(key,id,label,note)=>`<label><input type="checkbox" id="sb-${id}"${prefs?.[key]===false?'':' checked'}><span>${label}<small>${note}</small></span></label>`;
+  dlg.innerHTML=`<div class="dlg"><div>
+    <h3 id="sb-title">${mine?'更新我的提交':'提交到排行榜'}</h3>
+    <p class="sb-context">${D.year} · ${esc(scope)} · ${esc(context)}</p>
+    <label class="sb-name" for="sb-nick">昵称</label>
+    <input type="text" id="sb-nick" maxlength="20" autocomplete="nickname" autofocus placeholder="不填则显示为匿名用户" value="${esc(mine?.nick||'')}" aria-describedby="sb-summary">
+    <details class="sb-options" id="sb-options">
+      <summary><span id="sb-summary"></span></summary>
+      <p>${R.multi?'年度统计含工作台用量、模型、项目数量分布、任务、工具和会话分组等。':'年度统计含模型占比、画像和指令高峰。'}项目名、会话标题和对话原文不会上传。</p>
+      ${R.multi?option('calendar','calendar','活跃日历','逐日用量、指令、会话和行动轮次')+option('clock','clock','作息分布','星期和小时分布、夜战得分和作息徽章'):''}
+      ${option('kw','kw','通用关键词','最多公开 10 个，与海报设置相互独立')}
+      <details class="sb-raw"><summary>预览提交数据</summary><pre id="sb-pre" tabindex="0"></pre></details>
+    </details>
+    <div id="sb-err" class="sb-err" role="alert" hidden></div>
+    <div class="sb-actions"><button type="button" class="btn" data-act="close">取消</button><button type="button" class="btn primary" data-act="confirm">${mine?'更新提交':'确认提交'}</button></div>
+  </div></div>`;
+  dlg.setAttribute('aria-label',$('#sb-title').textContent);
+  const button=dlg.querySelector('[data-act=confirm]'),err=$('#sb-err'),pre=$('#sb-pre');
+  const update=()=>{
+    const opts=submitOpts();
+    const items=['年度统计',opts.calendar&&'活跃日历',opts.clock&&'作息',opts.kw&&'关键词'].filter(Boolean);
+    $('#sb-summary').textContent='公开'+items.join('、');
+    button.disabled=true;err.hidden=true;pre.textContent='';
+    try{
+      pre.textContent=JSON.stringify(payload(opts),null,2);
+      button.disabled=false;
+    }catch(e){err.hidden=false;err.textContent=e.message;}
   };
-  dlg.oninput = upd; upd(); dlg.showModal();
+  dlg.oninput=update;
+  dlg.onclose=()=>{if(dlg.open)return;dlg.oninput=null;dlg.removeAttribute('aria-label');};
+  update();
+  dlg.showModal();
+  dlg.scrollTop=0;
+  $('#sb-nick').select();
 }
 /* local:end */
 document.addEventListener('click', (e) => {
