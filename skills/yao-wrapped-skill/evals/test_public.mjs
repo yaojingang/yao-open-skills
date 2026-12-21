@@ -33,3 +33,24 @@ for(const calendar of [false,true])for(const clock of [false,true])for(const kw 
   }
 }
 console.log('PASS · 分享白名单、八组公开选项、字段缺失、会话分组与非法数据拒绝');
+
+const {common}=await import('../assets/vocabulary.mjs');
+const terms=[...common].slice(0,166);
+const sample={...raw,keywords:terms.map((name,i)=>({name,value:terms.length-i})),
+  totals:{...totals,costUSD:6,proxyUSD:2.5,estimateUSD:3.5},cover:{cost:'Codex'},groupedLengths:true,deviceProjects:true};
+const visible=projectReport([sample],2026,{calendar:true,clock:true,kw:true},terms);
+const shared={year:2026,range:[date,date],totals:{tokens:20,sessions:1,projects:1},radar:{},peakHour:1,keywords:terms,report:visible,
+  workbenches:[{id:'codex',tokens:20,sessions:1}],sources:['Codex'],mainModel:'模型未标明',modelShare:[{model:'模型未标明',share:1}]};
+checkReport(visible,shared);
+const rebuilt=restoreReport(shared,'codex').R;
+assert.deepEqual(rebuilt.keywords,sample.keywords);
+assert.equal(rebuilt.totals.costUSD,6);
+assert.equal(rebuilt.deviceProjects,true);
+assert.equal(rebuilt.groupedLengths,true);
+assert.throws(()=>checkReport(visible,{...shared,keywords:[...terms.slice(1),'private-name']}));
+assert.throws(()=>checkReport(visible,{...shared,keywords:[...terms.slice(1),terms[2]]}));
+const [v]=visible.views;
+assert.throws(()=>checkReport({...visible,views:[{...v,totals:{...v.totals,costUSD:7}}]},shared));
+const hidden=projectReport([sample],2026,{kw:false},terms);
+assert.ok(!('wordCounts' in hidden.views[0]));
+console.log('PASS · 大词表恢复、关闭分享、通用词约束与金额一致性');

@@ -1,5 +1,6 @@
 // Structured, in-memory input only. Return frequency tables, lengths and task labels.
 import fs from 'node:fs';
+import {common} from '../assets/vocabulary.mjs';
 import {cleanPrompt, collectKeywords, TASK_TYPES} from './prompt.mjs';
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const tasks={}, lengths={}, lang={zh:0,mixed:0,en:0}, counts=Object.create(null), valid=[];
@@ -23,8 +24,8 @@ for(const [index,raw] of input.entries()){
   lengths[text.length]=(lengths[text.length]||0)+1;
   const words=Object.create(null);
   collectKeywords(text,words);
-  for(const [w,n] of Object.entries(words))if(!skip.has(w.toLowerCase())&&/^[\p{L}][\p{L}\d]{1,15}$/u.test(w)){
-    const a=counts[w]??=[0,0];a[0]+=n;a[1]++;
+  for(const [w,n] of Object.entries(words))if(common.has(w.toLowerCase())&&!skip.has(w.toLowerCase())&&/^[\p{L}][\p{L}\d]{1,15}$/u.test(w)){
+    const a=counts[w.toLowerCase()]??=[0,0];a[0]+=n;a[1]++;
   }
 }
 const words=Object.entries(counts).filter(([,a])=>a[1]>=2).sort((a,b)=>b[1][0]-a[1][0]).slice(0,300).map(([w,a])=>[w,a[0]]);

@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .btn.primary:hover{background:#ff8d4a}
 .btn.lg{height:46px;padding:0 22px;font-size:15px;border-radius:12px}
 /* ---------- hero ---------- */
-.hero{position:relative;padding:56px 0 40px;overflow:hidden}
+.hero{position:relative;padding:56px 0 0;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-20% -10% -10% 30%;background:repeating-radial-gradient(circle at 62% 46%,transparent 0 34px,rgba(255,236,210,.028) 34px 35px);-webkit-mask-image:radial-gradient(circle at 62% 46%,#000 0,transparent 68%);mask-image:radial-gradient(circle at 62% 46%,#000 0,transparent 68%);pointer-events:none}
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .kpi .sn{font-size:12px;color:var(--ink-3);margin-top:2px}
 /* ---------- chapters ---------- */
 .chapter{padding-top:84px}
-.chapter-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;margin-bottom:28px;padding-top:22px;border-top:1px solid var(--line-2)}
+.chapter-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;margin-bottom:28px}
 .chapter-no{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent-soft);text-transform:uppercase;white-space:nowrap}
 .chapter-head h2{overflow-wrap:anywhere;font-size:clamp(28px,3.4vw,44px);line-height:1.18;font-weight:700;letter-spacing:-.02em}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
@@ -175,7 +175,7 @@ svg .hit:hover + .mk, svg .mk:hover{filter:brightness(1.25)}
 .print-grid figcaption span{color:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
 .print-grid .btn{justify-content:center}
 .print-grid .btn svg{width:18px;height:18px}
-.print-tools{margin-top:28px;padding-top:20px;border-top:1px solid var(--line-2);font-size:14px;color:var(--ink-2)}
+.print-tools{margin-top:28px;font-size:14px;color:var(--ink-2)}
 .print-tools label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .print-tools input{accent-color:var(--accent);width:16px;height:16px}
 .print-tools .share-actions{margin:0;gap:10px}
@@ -184,7 +184,7 @@ svg .hit:hover + .mk, svg .mk:hover{filter:brightness(1.25)}
 .share-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .privacy{margin-top:26px;font-size:12.5px;color:var(--ink-3);display:grid;gap:6px}
 .privacy span::before{content:"— ";color:var(--accent-soft)}
-footer{margin-top:96px;border-top:1px solid var(--line);padding:28px 0 60px;color:var(--ink-3);font-size:12.5px}
+footer{margin-top:96px;padding-bottom:60px;color:var(--ink-3);font-size:12.5px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 /* tooltip / dialog / toast */
 #tip{position:fixed;z-index:50;pointer-events:none;background:#26221b;border:1px solid var(--line-2);border-radius:10px;padding:8px 11px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:280px;opacity:0;transition:opacity .08s}
@@ -262,7 +262,7 @@ a.btn{text-decoration:none}
 #app .hero-num{font-size:clamp(68px,10vw,131px)}
 #app .hero-num.compact{font-size:clamp(50px,7.6vw,95px)}
 @media(max-width:920px){#app .hero-num{font-size:clamp(58px,18vw,135px)}#app .hero-num.compact{font-size:clamp(42px,13vw,100px)}}
-.methods{border-top:1px solid var(--line-2);margin-top:20px;padding-top:14px;font-size:14px;color:var(--ink-2)}
+.methods{margin-top:20px;font-size:14px;color:var(--ink-2)}
 .methods summary{cursor:pointer;width:max-content}
 .methods[open] summary{color:var(--accent-soft)}
 .methods p{margin-top:8px}
@@ -296,6 +296,13 @@ a.btn{text-decoration:none}
  .public .topbar a.btn{padding:0 7px}
  .public .brand{font-size:13px}
 }
+@media(max-width:400px){
+  #lb-tabs{width:100%;justify-content:space-between;flex-wrap:wrap}
+  #lb-tabs button{padding:7px 6px}
+  .kpi .sv{font-size:clamp(21px,6.3vw,25px)}
+}
+.kpi .sv.cost{font-size:clamp(20px,2.05vw,28px);font-variant-numeric:tabular-nums}
+@media(max-width:920px){.multi .kpi .sv.cost{font-size:26px}}
 </style>
 </head>
 <body>
@@ -379,7 +386,7 @@ function derive(R) {
   D.busiest = R.daily.reduce((a, b) => (b.tokens > a.tokens ? b : a), R.daily[0]);
   D.words = T.outputTokens * .6;
   D.main = R.models.find(m=>m.name!=="模型未标明")||R.models[0]; D.mainShare = D.main.tokens / Math.max(1, T.tokens);
-  D.toolOk = 1 - (T.toolErrors||0) / Math.max(1, T.toolResults || T.toolCalls || 0);
+  D.toolOk = T.toolResults ? Math.max(0,1-(T.toolErrors||0)/T.toolResults) : null;
   D.avgSession = (R.multi?T.sessionTokens:T.tokens) / Math.max(1, R.multi?T.identifiedSessions||0:T.sessions);
   const cl = (x) => Math.round(Math.max(8, Math.min(100, x * 100)));
   // Shannon entropy against the eight task families, normalized to 0–100.
@@ -570,22 +577,86 @@ function scatter(R) {
   const dots = ss.slice().sort((a, b2) => b2.hours - a.hours).map((s, i) => `<circle class="mk" cx="${X(jit(s, i)).toFixed(1)}" cy="${Y(s.tokens).toFixed(1)}" r="${(3.5 + Math.sqrt(s.hours / hm) * 9).toFixed(1)}" fill="var(--c1)" fill-opacity=".55" stroke="var(--surface)" stroke-width="1.5" ${PUBLIC?tip(`${fI(s.hours)} 次会话`,`${s.prompts}–${2*s.prompts-1} 条指令`,`${fI(s.tokens)}–${fI(2*s.tokens-1)} tokens`):tip(s.date, fT(s.tokens) + ' tokens', `${s.prompts} 条指令 → ${fI(s.turns)} 轮行动;活跃 ${s.hours} 小时`)}/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="会话散点图">${g}${dots}</svg>`;
 }
-function wordCloud(words) {
-  const W = 1000, H = 400, ctx = document.createElement('canvas').getContext('2d'), fam = getComputedStyle(document.body).fontFamily;
-  const ws = words.slice(0, 90), max = ws[0]?.value || 1, min = ws[ws.length - 1]?.value || 1, placed = []; let out = '';
-  ws.forEach((w, i) => {
-    const k = (Math.sqrt(w.value) - Math.sqrt(min)) / Math.max(1e-6, Math.sqrt(max) - Math.sqrt(min)), fs = Math.round(14 + k * 62), wt = i < 12 ? 700 : 500;
-    ctx.font = `${wt} ${fs}px ${fam}`; const tw = ctx.measureText(w.name).width + 10, th = fs * 1.02;
-    for (let t = 0; t < 2400; t++) {
-      const a = t * .21, rr = 2.6 * a, x = W / 2 + rr * Math.cos(a) * 1.9 - tw / 2, y = H / 2 + rr * Math.sin(a) * .78 - th / 2;
-      if (x < 4 || y < 4 || x + tw > W - 4 || y + th > H - 4) continue;
-      if (placed.some((p) => x < p.x + p.w && x + tw > p.x && y < p.y + p.h && y + th > p.y)) continue;
-      placed.push({ x, y, w: tw, h: th });
-      out += `<text x="${(x + tw / 2).toFixed(1)}" y="${(y + th * .8).toFixed(1)}" text-anchor="middle" style="font-size:${fs}px;font-weight:${wt};fill:${i === 0 ? 'var(--accent)' : i < 6 ? 'var(--accent-soft)' : 'var(--ink)'};opacity:${i < 6 ? 1 : (.42 + k * .58).toFixed(2)};letter-spacing:-.01em;cursor:default" ${tip('关键词 #' + (i + 1), w.name, `出现 ${fI(w.value)} 次`)}>${esc(w.name)}</text>`;
-      break;
-    }
+// A word is measured once at the actual card width. The remaining rectangles
+// let short words fill gaps between the large ones without changing frequency.
+function wordCloud(words,width){
+  const W=Math.max(180,Math.floor(width)),ctx=document.createElement('canvas').getContext('2d');
+  const family=getComputedStyle(document.body).fontFamily;
+  const top=Math.max(1,words[0].value);
+  const nodes=words.map(({name,value},i)=>{
+    const weight=i<12?700:500;
+    ctx.font=`${weight} 100px ${family}`;
+    const metrics=ctx.measureText(name);
+    const ratio=Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight)/100;
+    return {name,value,weight,ratio,q:Math.sqrt(value/top)};
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="关键词云">${out}</svg>`;
+  const gap=W<560?4:7, floor=W<560?12:14;
+  const H=Math.ceil(Math.max(88,Math.min(480,W*.42)*Math.min(1,Math.sqrt(nodes.length/65)),nodes.length*(W<560?1450:2100)/W));
+  const sizes=scale=>nodes.map(w=>{
+    const fs=Math.min((W-2*gap)/w.ratio,Math.max(floor,Math.round(scale*(.225+.775*w.q))));
+    return {...w,fs,w:Math.ceil(fs*w.ratio)+gap,h:Math.ceil(fs*1.44)+2};
+  });
+  const pack=(labels,height)=>{
+    let free=[{x:0,y:0,w:W,h:height}];
+    const result=[];
+    for(const word of labels){
+      const {w,h}=word;
+      let best,score=Infinity;
+      for(const r of free){
+        if(w>r.w||h>r.h)continue;
+        const x=Math.min(Math.max((W-w)/2,r.x),r.x+r.w-w);
+        const y=Math.min(Math.max((height-h)/2,r.y),r.y+r.h-h);
+        const d=((x+w/2)/W-.5)**2+((y+h/2)/height-.5)**2;
+        if(d<score){best={x,y,w,h};score=d;}
+      }
+      if(!best)return null;
+      const {x,y}=best;
+      result.push({...word,x:x+w/2,y:y+h/2});
+      const next=[];
+      for(const r of free){
+        const u=r.x+r.w,v=r.y+r.h;
+        if(x>=u||y>=v||x+w<=r.x||y+h<=r.y){next.push(r);continue;}
+        if(x>r.x)next.push({...r,w:x-r.x});
+        if(y>r.y)next.push({...r,h:y-r.y});
+        if(x+w<u)next.push({...r,x:x+w,w:u-x-w});
+        if(y+h<v)next.push({...r,y:y+h,h:v-y-h});
+      }
+      free=next.filter((r,i)=>r.w>=10&&r.h>=floor&&!next.some((p,j)=>j!==i&&r.x>=p.x&&r.y>=p.y&&r.x+r.w<=p.x+p.w&&r.y+r.h<=p.y+p.h&&(j<i||p.w>r.w||p.h>r.h)));
+    }
+    return result;
+  };
+  let height=H,placed=null,lo=floor,hi=Math.min(118,W*.19);
+  for(let pass=0;pass<8;pass++){
+    const mid=(lo+hi)/2, attempt=pack(sizes(mid),height);
+    if(attempt){lo=mid;placed=attempt;}else hi=mid;
+  }
+  while(!placed){
+    placed=pack(sizes(Math.min(hi+12,W*.14)),height);
+    if(!placed)height=Math.ceil(height*1.15);
+  }
+  const pad=gap/2, low=Math.min(...placed.map(n=>n.y-n.h/2))-pad,high=Math.max(...placed.map(n=>n.y+n.h/2))+pad;
+  const content=placed.map(({name,value,x,y,weight,fs,q},i)=>
+    `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${fs}px;font-weight:${weight};fill:${i<3?'var(--accent)':i<12||i%11===0?'var(--accent-soft)':'var(--ink)'};opacity:${Math.min(1,.62+q*.55)};letter-spacing:-.01em;cursor:default" ${tip('关键词 #'+(i+1),name,'出现 '+fI(value)+' 次')}>${esc(name)}</text>`).join('');
+  return `<svg viewBox="0 ${low} ${W} ${high-low}" role="img" aria-label="关键词云，共 ${nodes.length} 个词">${content}</svg>`;
+}
+let cloudObserver;
+function drawCloud(words){
+  cloudObserver?.disconnect();
+  const box=$('#cloud');
+  if(!box)return;
+  if(!words.length){box.innerHTML=noData('没有达到重复出现门槛的关键词');return;}
+  let width=0;
+  const layout=()=>{
+    if(!box.isConnected||!box.clientWidth||box.clientWidth===width)return;
+    width=box.clientWidth;
+    box.innerHTML=wordCloud(words,width);
+  };
+  layout();
+  if(typeof ResizeObserver!=='undefined'){
+    cloudObserver=new ResizeObserver(layout);
+    cloudObserver.observe(box);
+  }
+  if(document.fonts?.status==='loading')document.fonts.ready.then(()=>{if(box.isConnected){width=0;layout();}});
 }
 function distCurve(D, tokens) {
   const W = 430, H = 200, l = 12, r = 12, t = 34, b = 28, pw = W - l - r, ph = H - t - b, a = 6, z = 11, mu = Math.log10(8e8), sg = 1.7 / Math.LN10;
@@ -597,9 +668,37 @@ function distCurve(D, tokens) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全站 token 分布与你的位置"><path d="${d2}" fill="var(--c1)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink-3)" stroke-width="2"/><line x1="${l}" x2="${W - r}" y1="${t + ph}" y2="${t + ph}" stroke="var(--line-2)"/><line x1="${mx}" x2="${mx}" y1="${t - 8}" y2="${t + ph}" stroke="var(--accent)" stroke-width="1.5"/><circle cx="${mx}" cy="${Y(me)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text class="lb" x="${mx + (mx > W * .7 ? -8 : 8)}" y="${t - 12}" text-anchor="${mx > W * .7 ? 'end' : 'start'}" style="font-weight:600">你在这里 · 超过 ${fPct(D.pct.tokens)} 的用户</text>${ax}</svg>`;
 }
 /* ================= sections ================= */
+const dollars=n=>n==null?'—':n===0?'$0':n<.01?'&lt;$0.01':'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const asHours=n=>n==null?'—':n===0?'&lt;0.1':String(n);
+function accounting(R){
+  const rows=R.meta.sources.map(s=>[s.name,s.detail?.metrics||s.metrics||{}]);
+  if(!rows.some(([,m])=>m.costUSD!=null))return '';
+  const amounts=m=>[m.nativeUSD??(m.historyUSD==null&&m.proxyUSD==null&&m.estimateUSD==null?m.costUSD:null),m.historyUSD,m.proxyUSD,m.estimateUSD,m.costUSD];
+  const table=rows.map(([n,m])=>[n,...amounts(m).map(v=>dollars(v))]);
+  const totals=amounts(R.totals);
+  table.push(['合计',...totals.map(v=>dollars(v))]);
+  const notes=[];
+  if(totals[2]!=null)notes.push('Codex 采用 CC Switch 代理记录，代理用量不重复计入 Tokens');
+  if(totals[3]!=null)notes.push('缺价时仅用本机同名模型的分项单价估算');
+  notes.push('未计价项显示为横线，合计不代表实付');
+  return card({title:'API 成本明细 · USD',sub:notes.join('。'),body:matrix(['工作台','会话记录','历史日汇总','代理记录','按单价估算','小计'],table)});
+}
+function coverageMetrics(R){
+  const T=R.totals;
+  const ratio=(n,total,unit)=>n!=null&&total?fI(n)+' / '+fI(total)+' '+unit+' · '+fPct(n/total):'—';
+  const rows=[
+    ['Token 拆分',ratio(T.split,T.tokens,'Tokens'),'输入、输出与缓存合计可核对'],
+    ['指令作息',PUBLIC&&!PUBLIC.report.clock?'未公开':ratio(T.timed,T.prompts,'条'),'含明确发送时刻'],
+    ['平均行动轮次',ratio(T.pairedPrompts,T.prompts,'条'),'可匹配回复和用量的主会话'],
+    ['工具成功率',ratio(T.toolResults,T.toolCalls,'次'),'有返回状态的调用'],
+    ['API 成本',R.cover.cost||'—','仅计有金额或可按分项估价的记录']
+  ];
+  return card({title:'统计样本',body:matrix(['指标','已覆盖','统计范围'],rows)});
+}
 function hero(R, D) {
   const T = R.totals, p = fP(T.tokens), src = (R.meta.sources || []).map((s) => s.name).join(' · ');
   const multi=R.multi, C=R.cover||{}, dataNote=multi&&R.quality['会话汇总']?` · ${fPct(R.quality['会话汇总']/T.tokens)} 按会话创建日归档`:'';
+  const priced=multi?R.meta.sources.filter(s=>(s.detail?.metrics||s.metrics)?.costUSD!=null).length:0;
   const sourceName=multi?(R.meta.sources.length===1?esc(src):R.meta.sources.length+' 个工作台'):'本机实测';
   return `<section class="hero"><div class="wrap">
     <div class="hero-grid">
@@ -615,10 +714,10 @@ function hero(R, D) {
     </div>
     <div class="kpis">
       <div class="kpi"><div class="sl">会话</div><div class="sv">${multi&&!T.sessions?"—":fI(T.sessions)}<small>次</small></div><div class="sn">${multi?(T.subagentRuns?`另有 ${fI(T.subagentRuns)} 个子线程`:"仅计有会话标识的记录"):`另有 ${fI(T.subagentRuns)} 次子代理委派`}</div></div>
-      <div class="kpi"><div class="sl">${multi?"指令样本":"你发出的指令"}</div><div class="sv">${multi&&!T.prompts?"—":fI(T.prompts)}<small>条</small></div><div class="sn">${multi?(T.assistantTurns?`记录 ${fU(T.assistantTurns,'轮')} AI 行动`:'缺少回复轮次'):`换来 ${fU(T.assistantTurns, '轮')} AI 行动`}</div></div>
+      <div class="kpi"><div class="sl">${multi?"指令样本":"你发出的指令"}</div><div class="sv">${multi&&!T.prompts?"—":fI(T.prompts)}<small>条</small></div><div class="sn">${multi?(T.assistantTurns?`记录 ${fI(T.assistantTurns)} 轮 AI 行动`:'缺少回复轮次'):`换来 ${fU(T.assistantTurns, '轮')} AI 行动`}</div></div>
       <div class="kpi"><div class="sl">项目</div><div class="sv">${T.projects||'—'}<small>个</small></div><div class="sn">${T.filesTouched?`明细触达 ${fI(T.filesTouched)} 个文件`:"未记录文件写入"}</div></div>
-      <div class="kpi"><div class="sl">${multi?"明细活跃时长":"活跃时长"}</div><div class="sv">${fI(T.activeHours)}<small>小时</small></div><div class="sn">${multi?(T.activeHours!=null?"含并行会话的时间":"缺少连续事件时间") : `最长连续 ${T.longestStreak} 天`}</div></div>
-      <div class="kpi"><div class="sl">API 等价成本</div><div class="sv">${T.costUSD==null?"—":"$"+fI(T.costUSD)}</div><div class="sn">${multi?(C.cost?esc(C.cost)+" 明细，非实付":"缺少成本字段"):"按官方牌价折算，非实付"}</div></div>
+      <div class="kpi"><div class="sl">${multi?"明细活跃时长":"活跃时长"}</div><div class="sv">${asHours(T.activeHours)}<small>小时</small></div><div class="sn">${multi?(T.activeHours!=null?"含并行会话的时间":"缺少连续事件时间") : `最长连续 ${T.longestStreak} 天`}</div></div>
+      <div class="kpi"><div class="sl">可核算 API 成本</div><div class="sv cost">${dollars(T.costUSD)}</div><div class="sn">${T.costUSD==null?'缺少可核算金额':(multi?priced+' / '+R.meta.sources.length+' 工作台 · ':'')+(T.estimateUSD?'含估算，非实付':'记录值，非实付')}</div></div>
     </div>
     <div class="ring-cap" style="text-align:left;margin-top:18px">数据来源：${esc(src)}${PUBLIC?"":` · ${fI(R.meta.files)} 个文件 · 时区 ${esc(R.meta.tz)}`}${dataNote}</div>
     <details class="methods"><summary>统计口径</summary>
@@ -647,26 +746,26 @@ function build(R,raw=null) {
   let cum = 0; const dmap = new Map(R.daily.map((d) => [d.date, d])), cp = [], f0 = pd(T.firstDay), stepT = Math.max(1, Math.ceil(D.spanDays / 7)); let lastM = -1;
   for (let i = 0; i < D.spanDays; i++) { const dt = new Date(f0.getFullYear(), f0.getMonth(), f0.getDate() + i), d = dmap.get(dk(dt)); cum += d ? d.tokens : 0; let tick = ''; if (D.spanDays > 70) { if (dt.getDate() === 1 || i === 0) { if (dt.getMonth() !== lastM) { tick = (dt.getMonth() + 1) + '月'; lastM = dt.getMonth(); } } } else if (i % stepT === 0) tick = md(dt); cp.push({ label: dk(dt), v: cum, tick }); }
   const ms = [1e8, 5e8, 1e9, 5e9, 1e10, 5e10, 1e11].filter((m) => m < T.tokens * .93).slice(-3).map((m) => { const i = cp.findIndex((p) => p.v >= m); return { i, label: `突破 ${fT(m)} · ${md(cp[i].label)}` }; });
-  h += chapter('01', 'rhythm', '节奏', `${T.activeDays} 天有记录，归档用量最高的是 ${md(D.busiest.date)}`,
-    card({ span: 12, title: '全年日历', sub: '每个方格是一天，颜色越亮当天归档用量越多', body: D.spanDays>366?(PUBLIC?[String(R.meta.year)]:[...new Set(R.daily.map(d=>d.date.slice(0,4)))]).map(y=>'<h4>'+y+' 年</h4>'+calendar(R,{...D,year:+y})).join(''):calendar(R, D), table: { cols: ['日期', 'tokens', '指令', '会话', 'AI 行动轮次'], rows: R.daily.map((d) => [d.date, fI(d.tokens), d.prompts||'—', d.sessions||'—', fI(d.turns||null)]) } }) +
+  h += chapter('01', 'rhythm', '节奏', `${T.activeDays} 个用量日，归档峰值在 ${md(D.busiest.date)}`,
+    card({ span: 12, title: '全年日历', sub:multi?`${fI(T.activeDays)} 个用量日${sum(R.daily,d=>d.prompts)?' · '+fI(sum(R.daily,d=>d.prompts))+' 条同日指令':''}，亮度代表用量`:'每个方格是一天，颜色越亮当天归档用量越多', body: D.spanDays>366?(PUBLIC?[String(R.meta.year)]:[...new Set(R.daily.map(d=>d.date.slice(0,4)))]).map(y=>'<h4>'+y+' 年</h4>'+calendar(R,{...D,year:+y})).join(''):calendar(R, D), table: { cols: ['日期', 'tokens', '指令', '会话', 'AI 行动轮次'], rows: R.daily.map((d) => [d.date, fI(d.tokens), d.prompts||'—', d.sessions||'—', fI(d.turns||null)]) } }) +
     card({ span: 8, title: `每${B.unit} token 消耗`, sub: '柱高 = 当期全部 tokens（含缓存读写）', body: colChart(B.items, { W: 760, H: 350, tipExtra: (it) => `${it.prompts||"—"} 条指令 · ${it.sessions||"—"} 会话日` }), table: { cols: [B.unit, 'tokens', '指令', '会话日'], rows: B.items.map((b) => [b.label, fI(b.tokens), b.prompts||'—', b.sessions||'—']) } }) +
     card({ span: 4, body: `<div class="divide">${stat('最长连续活跃', T.longestStreak, '天', `止于 ${T.streakEnd}`, 'big')}${stat('归档峰值', md(D.busiest.date), '', `${fT(D.busiest.tokens)} tokens · ${D.busiest.prompts||"—"} 条指令`)}${stat('周末仍在线', multi&&!T.timed?'—':fPct(D.weekend, 0), '', '周六日发出的指令占比')}</div>` }) +
-    card({ span: 12, title: '累计曲线与里程碑', sub: '全部 tokens 的累计值', body: lineChart('cum', cp, { W: 1100, H: 250, marks: ms }), table: { cols: ['日期', '累计 tokens'], rows: cp.filter((_, i) => i % Math.ceil(cp.length / 60) === 0 || i === cp.length - 1).map((p) => [p.label, fI(p.v)]) } }));
+    card({ span: 12, title: '累计曲线与里程碑', sub: '全部 tokens 的累计值', body: lineChart('cum', cp, { W: 1100, H: 250, marks: ms }), table: { cols: ['日期', '累计 tokens'], rows: cp.map((p) => [p.label, fI(p.v)]) } }));
   }
   /* 02 作息 */
   if(PUBLIC&&!PUBLIC.report.clock)h+=chapter('02','clock','作息','作息分布未公开',
-    card({body:`<div class="stats-row c3">${sample('明细活跃时长',T.activeHours,'小时','含并行会话')}${stat('活跃日占统计区间',fPct(T.activeDays/D.spanDays))}${sample('AI 行动',T.assistantTurns||null,'轮','按记录汇总')}</div>`}));
+    card({body:`<div class="stats-row c3">${sample('明细活跃时长',T.activeHours!=null?asHours(T.activeHours):null,'小时','含并行会话')}${stat('活跃日占统计区间',fPct(T.activeDays/D.spanDays))}${sample('AI 行动',T.assistantTurns||null,'轮','按记录汇总')}</div>`}));
   else
   h += chapter('02', 'clock', '作息', multi&&!T.timed?'作息数据待补充':`${pad(D.peakHour)}:00 是你下指令的高峰，${D.peakWd}最拼`,
-    (multi && !(T.timed) ? absent(8,'一周 × 24 小时','没有可定位到小时的用户指令') : card({ span: 8, title: '一周 × 24 小时', sub: '你在什么时候向 AI 发出指令', body: punch(R) + `<div class="stats-row c3 rule">${stat('深夜指令', fPct(D.night, 0), '', '22:00–05:00')}${stat('清晨指令', fPct(D.morning, 0), '', '05:00–09:00')}${stat('最拼的一天', D.peakWd, '', '指令最多的星期')}</div>`, table: { cols: ['星期', ...Array.from({ length: 24 }, (_, i) => pad(i))], rows: [1, 2, 3, 4, 5, 6, 0].map((w, i) => [WD[i], ...R.hourWeek[w]]) } })) +
+    (multi && !(T.timed) ? absent(8,'一周 × 24 小时','没有可定位到小时的用户指令') : card({ span: 8, title: '一周 × 24 小时', sub: multi?`${fI(T.timed)} / ${fI(T.prompts)} 条指令有时间记录`:'你在什么时候向 AI 发出指令', body: punch(R) + `<div class="stats-row c3 rule">${stat('深夜指令', fPct(D.night, 0), '', '22:00–05:00')}${stat('清晨指令', fPct(D.morning, 0), '', '05:00–09:00')}${stat('最拼的一天', D.peakWd, '', '指令最多的星期')}</div>`, table: { cols: ['星期', ...Array.from({ length: 24 }, (_, i) => pad(i))], rows: [1, 2, 3, 4, 5, 6, 0].map((w, i) => [WD[i], ...R.hourWeek[w]]) } })) +
     (multi && !(T.assistantTurns) ? absent(4,'24 小时时钟','缺少逐轮回复时间') : card({ span: 4, title: '24 小时时钟', sub: 'AI 行动轮次按小时分布', body: clock(R, D), table: { cols: ['小时', 'AI 行动', '指令'], rows: R.hourTurns.map((v, i) => [pad(i) + ':00', fI(v), D.hourP[i]]) } })));
   /* 03 Token */
   const fresh = [{ name: '缓存写入', value: T.cacheWriteTokens }, { name: '模型输出', value: T.outputTokens }, { name: '直接输入', value: T.inputTokens }];
-  h += chapter('03', 'tokens', 'Token', !split?'Token 总量可查，拆分字段缺失':`${fPct(D.cacheHit)} 的上下文来自缓存`,
+  h += chapter('03', 'tokens', 'Token', !split?'Token 总量可查，拆分字段缺失':`可拆分用量的缓存命中率为 ${fPct(D.cacheHit)}`,
     (multi && !(split) ? absent(4,'模型输出与缓存命中率','缺少输入和缓存计数') : card({ span: 4, cls: 'accent', body: `${statT('模型输出', T.outputTokens, `${T.thinkingTokens?`已记录思考 ${fT(T.thinkingTokens)} Tokens`:"思考用量未单列"}`, 'big')}<div style="margin-top:auto;padding-top:22px"><div class="stat"><div class="sl">缓存命中率</div><div class="sv" style="font-size:30px">${fPct(D.cacheHit)}</div></div><div class="meter" style="margin-top:10px" role="meter" aria-valuenow="${(D.cacheHit * 100).toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${D.cacheHit * 100}%"></i></div><div class="stat"><div class="sn">缓存读取 ÷（读取 + 写入 + 直接输入）</div></div></div>` })) +
-    (multi && !(split) ? absent(8,'Token 四象限','来源未分别记录输入、输出、缓存读取和写入') : card({ span: 8, title: 'Token 四象限', sub: '输入、输出与两类缓存各有多少', body: `<div class="stats-row" style="margin-bottom:26px">${statT('缓存读取', T.cacheReadTokens, '占拆分量 ' + fPct(T.cacheReadTokens / split))}${statT('缓存写入', T.cacheWriteTokens, '占拆分量 ' + fPct(T.cacheWriteTokens / split))}${statT('模型输出', T.outputTokens, '占拆分量 ' + fPct(T.outputTokens / split, 2))}${statT('直接输入', T.inputTokens, '占拆分量 ' + fPct(T.inputTokens / split, 3))}</div><div class="stat" style="margin-bottom:10px"><div class="sl">去掉缓存读取后，“新鲜 tokens”的构成</div></div>${segBar(fresh)}`, table: { cols: ['类型', 'tokens', '占拆分量'], rows: [['缓存读取', T.cacheReadTokens], ['缓存写入', T.cacheWriteTokens], ['模型输出', T.outputTokens], ['直接输入', T.inputTokens]].map(([n, v]) => [n, fI(v), fPct(v / split, 2)]) } })) +
-    card({span:3,body:statT('每条指令平均消耗',multi?(T.pairedPrompts?T.pairedTokens/T.pairedPrompts:null):T.tokens/Math.max(1,T.prompts),multi?'有指令和轮次记录的主会话':'tokens / 指令')}) +
-    card({span:3,body:statT('每次会话平均消耗',(multi?T.identifiedSessions:T.sessions)?D.avgSession:null,multi?'仅计用量可查的主会话':'tokens / 会话')}) +
+    (multi && !(split) ? absent(8,'Token 四象限','来源未分别记录输入、输出、缓存读取和写入') : card({ span: 8, title: 'Token 四象限', sub: `可拆分 ${fI(split)} Tokens，占总量 ${fPct(split/T.tokens,2)}`, body: `<div class="stats-row" style="margin-bottom:26px">${statT('缓存读取', T.cacheReadTokens, '占拆分量 ' + fPct(T.cacheReadTokens / split))}${statT('缓存写入', T.cacheWriteTokens, '占拆分量 ' + fPct(T.cacheWriteTokens / split))}${statT('模型输出', T.outputTokens, '占拆分量 ' + fPct(T.outputTokens / split, 2))}${statT('直接输入', T.inputTokens, '占拆分量 ' + fPct(T.inputTokens / split, 3))}</div><div class="stat" style="margin-bottom:10px"><div class="sl">去掉缓存读取后，“新鲜 tokens”的构成</div></div>${segBar(fresh)}`, table: { cols: ['类型', 'tokens', '占拆分量'], rows: [['缓存读取', T.cacheReadTokens], ['缓存写入', T.cacheWriteTokens], ['模型输出', T.outputTokens], ['直接输入', T.inputTokens]].map(([n, v]) => [n, fI(v), fPct(v / split, 2)]) } })) +
+    card({span:3,body:statT('每条指令平均消耗',multi?(T.pairedPrompts?T.pairedTokens/T.pairedPrompts:null):T.tokens/Math.max(1,T.prompts),multi?(T.pairedPrompts?fI(T.pairedPrompts)+' 条可匹配指令':'缺少可匹配的指令'):'tokens / 指令')}) +
+    card({span:3,body:statT('每次会话平均消耗',(multi?T.identifiedSessions:T.sessions)?D.avgSession:null,multi?(T.identifiedSessions?fI(T.identifiedSessions)+' 次可核对主会话':'缺少主会话明细'):'tokens / 会话')}) +
     card({span:3,body:sample('上下文压缩',T.compactions==null?null:fI(T.compactions),'次',multi?esc(C.compactions):'自动摘要')}) +
     card({span:3,body:sample('AI 思考时长',T.thinkingHours,'小时',multi?esc(C.thinking):'累计推理时间')}));
   /* 04 模型 */
@@ -689,20 +788,20 @@ function build(R,raw=null) {
   }));
   const observed=sum(bins,b=>b.value),ongoing=sum(bins.slice(1),b=>b.value);
   h += chapter('05','projects','项目',T.projects?`${T.projects} 个项目${observed?'，其中 '+ongoing+' 个有多日记录':''}`:'项目数量待补充',
-    (observed?card({span:5,title:'按记录天数分组',sub:'每个项目只计入一组',body:rankBars(bins,{fmt:fI,w:82}),table:{cols:['记录天数','项目数'],rows:bins.map(b=>[b.name,fI(b.value)])}}):absent(5,'按记录天数分组','缺少项目日期记录'))+
-    (observed?card({span:7,title:'每月项目数',sub:'同一个项目在每个月内只计一次',body:colChart(months,{key:'v',fmt:fI,W:630,H:210}),table:{cols:['月份','项目数'],rows:months.map(m=>[m.label,m.v?fI(m.v):'—'])}}):absent(7,'每月项目数','没有可按月份统计的项目记录'))+
+    (observed?card({span:5,title:'按记录天数分组',sub:R.deviceProjects?'按设备分别计数，跨设备同名项目可能重复':'每个项目只计入一组',body:rankBars(bins,{fmt:fI,w:82}),table:{cols:['记录天数','项目数'],rows:bins.map(b=>[b.name,fI(b.value)])}}):absent(5,'按记录天数分组','缺少项目日期记录'))+
+    (observed?card({span:7,title:'每月项目数',sub:R.deviceProjects?'按设备汇总每月项目数':'同一个项目在每个月内只计一次',body:colChart(months,{key:'v',fmt:fI,W:630,H:210}),table:{cols:['月份','项目数'],rows:months.map(m=>[m.label,m.v?fI(m.v):'—'])}}):absent(7,'每月项目数','没有可按月份统计的项目记录'))+
     card({ span: 4, body: statT('新增行数', T.linesAdded, T.linesAdded==null?'缺少增删行统计':`${multi?esc(C.lines)+' · ':''}删除 ${fU(T.linesRemoved, '行')}`) }) +
     card({ span: 4, body: sample('触达文件',T.filesTouched==null?null:fI(T.filesTouched),'个',multi?esc(C.files):'由 AI 写入的文件') }) +
     card({ span: 4, body: stat('写得最多的语言', esc(R.langs[0]?.name || '—'), '', !R.langs.length?'缺少文件类型':`${fI(R.langs[0]?.value || 0)} 次写入 · 共 ${R.langs.length} 种文件类型`) }));
   /* 06 任务 */
   h += chapter('06', 'tasks', '任务', multi&&!T.pairedPrompts?'任务与会话明细':`每条指令平均对应 ${Number(D.autonomy.toFixed(D.autonomy<1?1:0))} 轮行动`,
-    (multi && !(T.prompts) ? absent(5,'任务类型','缺少可用于分类的用户指令') : card({ span: 5, title: '任务类型', sub: '按指令内容自动归类', body: rankBars(R.taskTypes.map((t) => ({ ...t, extra: '占比 ' + fPct(t.value / Math.max(1, sum(R.taskTypes, (x) => x.value)), 0) })), { fmt: fI, w: 84 }) + `<div class="stats-row c3 rule">${sample('粘贴长文',T.pastes,'次',multi?esc(C.pastes):'')}${sample('图片与附件',T.images,'个',multi?esc(C.images):'')}${sample('联网搜索',T.webSearches,'次',multi?esc(C.search):'')}</div>`, table: { cols: ['任务类型', '指令数'], rows: R.taskTypes.map((t) => [t.name, fI(t.value)]) } })) +
-    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: PUBLIC?'按指令数和用量分组，圆越大代表会话越多':'横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: PUBLIC?{cols:['指令范围','Token 范围','会话数'],rows:R.sessionList.map(s=>[s.prompts+'–'+(2*s.prompts-1),fI(s.tokens)+'–'+fI(2*s.tokens-1),s.hours])}:{ cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.slice(0, 80).map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
+    (multi && !(T.prompts) ? absent(5,'任务类型','缺少可用于分类的用户指令') : card({ span: 5, title: '任务类型', sub:multi?`${fI(T.prompts)} 条指令归类 · ${fI(T.pairedPrompts||0)} 条可匹配行动轮次`:'按指令内容自动归类', body: rankBars(R.taskTypes.map((t) => ({ ...t, extra: '占比 ' + fPct(t.value / Math.max(1, sum(R.taskTypes, (x) => x.value)), 0) })), { fmt: fI, w: 84 }) + `<div class="stats-row c3 rule">${sample('粘贴长文',T.pastes,'次',multi?esc(C.pastes):'')}${sample('图片与附件',T.images,'个',multi?esc(C.images):'')}${sample('联网搜索',T.webSearches,'次',multi?esc(C.search):'')}</div>`, table: { cols: ['任务类型', '指令数'], rows: R.taskTypes.map((t) => [t.name, fI(t.value)]) } })) +
+    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: PUBLIC?'按指令数和用量分组，圆越大代表会话越多':'横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: PUBLIC?{cols:['指令范围','Token 范围','会话数'],rows:R.sessionList.map(s=>[s.prompts+'–'+(2*s.prompts-1),fI(s.tokens)+'–'+fI(2*s.tokens-1),s.hours])}:{ cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
     (multi && !(R.topSessions.length) ? absent(12,'年度长征 · 体量最大的会话','缺少单次会话用量') : card({ span: 12, title: '年度长征 · 体量最大的会话', sub: '按主会话 tokens 排序，隐去原始标题', body: `<ol class="toplist">${R.topSessions.slice(0, 6).map((s, i) => `<li><span class="no">${pad(i + 1)}</span><div style="min-width:0"><div class="tt">${esc(multi?s.title:s.date)}</div><div class="ts">${PUBLIC?"按用量排序":multi&&!s.turns?"仅会话总量":`${s.prompts} 条指令 → ${fI(s.turns)} 轮行动 · 活跃 ${s.activeHours} 小时`}${PUBLIC?'':' · '+esc(modelName(s.model || ''))}</div></div><div class="tv">${fT(s.tokens)}<small>tokens</small></div></li>`).join('')}</ol>` })));
   /* 07 工具 */
   const cats = fold(R.toolCats, 6);
-  h += chapter('07', 'tools', '工具', T.toolCalls?`${fU(T.toolCalls,'次')}工具调用${T.toolResults?'，已知结果成功率 '+fPct(D.toolOk):''}`:'工具调用明细待补充',
-    (multi && !(R.toolCats.length) ? absent(12,'AI 把时间花在哪类动作上','所选来源未提供对应的调用明细') : card({ span: 12, title: 'AI 把时间花在哪类动作上', sub: '全部工具调用按动作类型归并', body: segBar(cats, { fmt: fI }), table: { cols: ['动作类型', '调用次数'], rows: R.toolCats.map((t) => [t.name, fI(t.value)]) } })) +
+  h += chapter('07', 'tools', '工具', T.toolCalls?`${fI(T.toolCalls)} 次工具调用${T.toolResults?'，已知结果成功率 '+fPct(D.toolOk):''}`:'工具调用明细待补充',
+    (multi && !(R.toolCats.length) ? absent(12,'AI 把时间花在哪类动作上','所选来源未提供对应的调用明细') : card({ span: 12, title: 'AI 把时间花在哪类动作上', sub: T.toolResults?`${fI(T.toolResults)} 次有返回状态，其中 ${fI(T.toolErrors||0)} 次报错`:'未记录返回状态', body: segBar(cats, { fmt: fI }), table: { cols: ['动作类型', '调用次数'], rows: R.toolCats.map((t) => [t.name, fI(t.value)]) } })) +
     (multi && !(R.tools.length) ? absent(6,'工具排行','当前范围缺少可识别的工具排行记录') : card({ span: 6, title: '工具排行', sub: '调用次数 · 前 8', body: rankBars(R.tools.slice(0, 8), { fmt: fI, w: 150 }), table: { cols: ['工具', '调用次数'], rows: R.tools.map((t) => [t.name, fI(t.value)]) } })) +
     (multi && !(R.langs.length) ? absent(6,'写入的文件类型','当前范围缺少可识别的写入的文件类型记录') : card({ span: 6, title: '写入的文件类型', sub: 'Edit / Write 次数 · 前 8', body: rankBars(R.langs.slice(0, 8), { fmt: fI, color: 'var(--c2)', w: 110 }), table: { cols: ['类型', '写入次数'], rows: R.langs.map((t) => [t.name, fI(t.value)]) } })) +
     (multi && !(R.bashCmds.length) ? absent(6,'终端里最常敲的命令','所选来源未提供对应的调用明细') : card({ span: 6, title: '终端里最常敲的命令', sub: '只统计可识别的命令名，不展示参数', body: `<div class="chips">${R.bashCmds.slice(0, 12).map((c) => `<span>${esc(c.name)}<small>${fI(c.value)}</small></span>`).join('')}</div>` })) +
@@ -710,12 +809,12 @@ function build(R,raw=null) {
   /* 08 关键词 */
   const lang = [{ name: '中文', value: R.prompt.lang.zh }, { name: '中英混合', value: R.prompt.lang.mixed }, { name: '英文', value: R.prompt.lang.en }];
   h += chapter('08', 'words', '关键词', R.keywords.length?`你的年度关键词是「${esc(R.keywords[0].name)}」`:'年度关键词待补充',
-    (PUBLIC&&!PUBLIC.report.words?absent(12,'关键词云','未公开关键词'):card({ span: 12, title: '关键词云', sub: '字号越大，样本中的出现次数越多', body: `<div id="cloud"></div>`, table: { cols: ['关键词', '出现次数'], rows: R.keywords.slice(0, 60).map((k) => [k.name, fI(k.value)]) } })) +
-    (multi && !(T.prompts) ? absent(7,'指令长度分布','没有可用的指令长度样本') : card({ span: 7, title: '指令长度分布', sub: '每条指令的字符数', body: colChart(R.prompt.buckets.map((b) => ({ label: b.label + ' 字', tick: b.label, v: b.value })), { W: 640, H: 240, key: 'v', fmt: fI, color: 'var(--c2)' }), table: { cols: ['长度（字）', '指令数'], rows: R.prompt.buckets.map((b) => [b.label, fI(b.value)]) } })) +
+    (PUBLIC&&!PUBLIC.report.words?absent(12,'关键词云','未公开关键词'):card({ span: 12, title: '关键词云', sub: R.keywords.length?`${R.keywords.length} 个通用词 · 字号随出现次数变化`:'当前工作台缺少可公开词频', body: `<div id="cloud"></div>`, table: { cols: ['关键词', '出现次数'], rows: R.keywords.map((k) => [k.name, fI(k.value)]) } })) +
+    (multi && !(T.prompts) ? absent(7,'指令长度分布','没有可用的指令长度样本') : card({ span: 7, title: '指令长度分布', sub:R.groupedLengths?'按字符数分组，长度统计含分组估算':'每条指令的字符数', body: colChart(R.prompt.buckets.map((b) => ({ label: b.label + ' 字', tick: b.label, v: b.value })), { W: 640, H: 240, key: 'v', fmt: fI, color: 'var(--c2)' }), table: { cols: ['长度（字）', '指令数'], rows: R.prompt.buckets.map((b) => [b.label, fI(b.value)]) } })) +
     (multi && !(T.prompts) ? absent(5,'你用什么语言下指令','没有可用的指令语言样本') : card({ span: 5, body: `<div class="ch"><div><h3>你用什么语言下指令</h3></div></div>${segBar(lang, { thin: true, fmt: fI, legendCol: true })}<div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('中位数', R.prompt.median, '字')}${stat('平均', R.prompt.avg, '字')}${stat('P90', fI(R.prompt.p90), '字')}</div>` })));
   /* 09 画像 */
   const bdg = [
-    ['十亿俱乐部', '年度 tokens ≥ 10 亿', T.tokens >= 1e9], ['百亿俱乐部', '年度 tokens ≥ 100 亿', T.tokens >= 1e10], ['连击 7 日', '连续活跃 ≥ 7 天', T.longestStreak >= 7], ['全勤月', '连续活跃 ≥ 30 天', T.longestStreak >= 30],
+    ['十亿俱乐部', '年度 tokens ≥ 10 亿', T.tokens >= 1e9], ['百亿俱乐部', '年度 tokens ≥ 100 亿', T.tokens >= 1e10], ['连击 7 日', '连续活跃 ≥ 7 天', T.longestStreak >= 7], ['连击 30 日', '连续活跃 ≥ 30 天', T.longestStreak >= 30],
     ['缓存大师', '缓存命中率 ≥ 95%', D.cacheHit >= .95], ['甩手掌柜', '单条指令 ≥ 40 步行动', D.autonomy >= 40], ['多面手', '项目数 ≥ 10', T.projects >= 10], ['子代理军团', '委派子代理 ≥ 100 次', T.subagentRuns >= 100],
     ['调研员', '联网搜索 ≥ 200 次', T.webSearches >= 200], ['夜猫子', '深夜指令 ≥ 20%', D.night >= .2], ['早鸟', '清晨指令 ≥ 12%', D.morning >= .12], ['百万行', '新增行数 ≥ 100 万', T.linesAdded >= 1e6],
   ];
@@ -729,10 +828,10 @@ function build(R,raw=null) {
     card({ span: 5, title: '六维雷达', sub: '八类任务分布越均衡，多样性得分越高', body: radar(D.radar) + `<div style="margin-top:18px">${rankBars(D.radar.filter(d=>d.value!=null).map((d) => ({ name: d.name, label: `${d.name} · ${d.note}`, value: d.value })), { fmt: (v) => String(v), w: 150, color: 'var(--accent)' })}</div>`, table: { cols: ['维度', '得分', '口径'], num: true, rows: D.radar.map((d) => [d.name, d.value??'缺数据', d.note]) } }) +
     card({ span: 7, title: '年度徽章', sub: `已解锁 ${bdg.filter(b=>b[2]).length} / ${bdg.length} 枚`, body: `<div class="badges">${bdg.map(([n, d, ok]) => `<div class="badge ${ok ? '' : 'off'}"><span class="st">${ok==null?'缺数据':ok ? '已解锁' : '未解锁'}</span><div class="ic"></div><h4>${n}</h4><p>${d}</p></div>`).join('')}</div>` }) + reading(R,D));
   if(PUBLIC){
-    const fields=[['输入与缓存','tokens'],['新增行数','lines'],['活跃时长','hours'],['工具调用','tools'],['等价成本','cost'],['文件类型','files'],['思考时间','thinking']];
+    const fields=[['输入与缓存','tokens'],['新增行数','lines'],['活跃时长','hours'],['工具调用','tools'],['可核算成本','cost'],['文件类型','files'],['思考时间','thinking']];
     h+=chapter('＋','coverage','覆盖范围','各项指标的数据来源',
-      card({title:'工作台覆盖情况',body:matrix(['指标','提供明细的工作台'],fields.map(([title,key])=>[title,R.cover[key]||'缺少明细']))}));
-  }else if(multi)h+=coverageChapter(raw);
+      coverageMetrics(R)+card({title:'工作台覆盖情况',body:matrix(['指标','提供明细的工作台'],fields.map(([title,key])=>[title,R.cover[key]||'缺少明细']))}));
+  }else if(multi)h+=coverageChapter(raw,R);
   /* 10 排行榜：仅展示版（--showcase）渲染，榜单为模拟数据 */
   if (CONFIG.showcase) h += chapter('10', 'rank', '排行榜', `全站第 ${fI(D.rank.tokens)} 名，超过 ${fPct(D.pct.tokens)} 的用户`,
     card({ span: 5, cls: 'accent', body: `<div class="stat big"><div class="sl">Token 总榜排名</div><div class="sv">#${fI(D.rank.tokens)}</div><div class="sn">共 ${fI(D.N)} 人参与</div></div><div style="margin-top:22px">${distCurve(D, T.tokens)}</div><div class="stats-row c3 rule" style="margin-top:14px">${stat('活跃天数榜', '#' + fI(D.rank.activeDays))}${stat('项目数榜', '#' + fI(D.rank.projects))}${stat('连击榜', '#' + fI(D.rank.longestStreak))}</div>` }) +
@@ -819,10 +918,16 @@ async function liveBoard(metric) {
   try {
     const d = await apiCall('GET', `/leaderboard?year=${state.D.year}&scope=${currentScope()}&metric=${metric}&limit=5${mine ? '&around=' + encodeURIComponent(mine.id) : ''}`);
     if (metric !== lbMetric || state!==ctx) return;
+    if(PUBLIC){
+      const link=$('#lb-me a');
+      if(link)for(const a of [link,$('.return')]){
+        const dest=new URL(a.href);dest.searchParams.set('metric',metric);a.href=dest.href;
+      }
+    }
     const row = (e, isMe) => `<div class="lb-row ${isMe ? 'me' : ''}"><span class="rk">${d.total>=RANK_MIN?'#'+fI(e.rank):''}</span><span class="nm"><span class="av">${esc(([...String(e.nickname).replace('@', '')][0] || '?').toUpperCase())}</span>${esc(e.nickname)}${isMe && !PUBLIC ? '（你）' : ''}</span><span class="vl">${cfg.fmt(e.value)}</span></div>`;
     const me = d.me, inTop = me && d.entries.some((e) => e.id === me.id);
     let h = d.entries.map((e) => row(e, me && e.id === me.id)).join('');
-    if (!d.entries.length) h = '<div class="lb-gap">还没有人提交，成为第一个</div>';
+    if (!d.entries.length) h = '<div class="lb-gap">'+(PUBLIC?'该榜单暂无公开记录':'还没有人提交，成为第一个')+'</div>';
     else if (me && !inTop) {
       const shown = new Set(d.entries.map((e) => e.id));
       h += '<div class="lb-gap">· · ·</div>';
@@ -914,6 +1019,47 @@ async function doDelete(btn) {
   renderMe(); liveBoard(lbMetric);
 }
 /* Merge only the current workbench selection. No prompt text or IDs in this payload. */
+// Older offline reports have length buckets rather than individual lengths.
+// Only quantiles of the combined distribution need interpolation.
+function includeGroupedPrompt(R,hist,details){
+  const grouped=details.flatMap(d=>d.groupedPrompts||[]);
+  if(!grouped.length)return;
+  R.groupedLengths=true;
+  const p=R.prompt;
+  let chars=sum(hist,([len,n])=>len*n);
+  const intervals=[];
+  for(const extra of grouped){
+    const points=new Map([[-1,0]]);
+    let running=0;
+    extra.buckets.forEach(({value},i)=>{
+      p.buckets[i].value+=value;running+=value;
+      points.set([19,49,99,199,499,999,extra.max][i],running);
+    });
+    for(const [value,q] of [[extra.median,.5],[extra.p90,.9]])
+      if(!points.has(value))points.set(value,Math.floor((extra.count-1)*q)+1);
+    intervals.push([...points].sort(([a],[b])=>a-b));
+    p.count+=extra.count;
+    chars+=extra.avg*extra.count;
+  }
+  function cdf(points,n){
+    const i=points.findIndex(([len])=>len>n);
+    if(i<0)return points.at(-1)[1];
+    const [a,ca]=points[i-1],[b,cb]=points[i];
+    return ca+(cb-ca)*(n-a)/(b-a);
+  }
+  p.max=Math.max(p.max,...grouped.map(x=>x.max));
+  function q(f){
+    const rank=Math.floor((p.count-1)*f)+1;
+    let lo=0,hi=p.max;
+    while(lo<hi){
+      const mid=Math.floor((lo+hi)/2);
+      const n=sum(hist,([len,v])=>len<=mid?v:0)+sum(intervals,pts=>cdf(pts,mid));
+      if(n+1e-9>=rank)hi=mid;else lo=mid+1;
+    }
+    return lo;
+  }
+  p.median=q(.5);p.p90=q(.9);p.avg=Math.round(chars/p.count);
+}
 function crossView(raw, filter) {
   const sources=raw.meta.sources.filter(s=>s.tokens && (!filter||s.id===filter));
   if (!sources.length) return null;
@@ -957,16 +1103,24 @@ function crossView(raw, filter) {
     R[k]=ranked(details.map(d=>d.hist?.[k]));
   if(!R.tools.length)R.tools=ranked(sources.map(s=>Object.fromEntries((s.tools||[]).map(t=>[t.name,t.value]))));
   R.taskTypes=ranked(details.map(d=>d.terms?.tasks));
-  R.keywords=ranked(details.map(d=>Object.fromEntries(d.terms?.words||[]))).slice(0,140);
+  const wordCounts=new Map();
+  for(const d of details)for(const [term,n] of d.terms?.words||[]){
+    const name=term.toLowerCase();
+    if(common.has(name)&&Number.isSafeInteger(n)&&n>0)wordCounts.set(name,(wordCounts.get(name)||0)+n);
+  }
+  R.keywords=[...wordCounts].map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value||a.name.localeCompare(b.name,'zh-CN')).slice(0,300);
   const hist=Object.entries(combine(details.map(d=>d.terms?.lengths))).map(([len,n])=>[+len,n]).sort((a,b)=>a[0]-b[0]);
   const count=sum(hist,h=>h[1]);
   function quantile(q){let idx=Math.floor((count-1)*q);for(const [len,n] of hist){if(idx<n)return len;idx-=n;}return 0;}
   R.prompt={count,lang:combine([{zh:0,mixed:0,en:0},...details.map(d=>d.terms?.lang)]),
     median:quantile(.5),p90:quantile(.9),max:quantile(1),avg:Math.round(sum(hist,([len,n])=>len*n)/Math.max(count,1)),
     buckets:[0,20,50,100,200,500,1000].map((lo,i,a)=>({label:i===6?'1000+':lo+'–'+a[i+1],value:sum(hist,([len,n])=>len>=lo&&len<(a[i+1]||Infinity)?n:0)}))};
+  includeGroupedPrompt(R,hist,details);
+  R.deviceProjects=details.some(d=>d.deviceProjects);
+  R.subTokens=sum(R.daily,d=>d.subTokens)+sum(details,d=>d.extraSubTokens);
   R.sessionList=details.flatMap(d=>d.sessionList||[]);
   R.topSessions=sources.flatMap(s=>(s.detail?.topSessions||[]).map(t=>({...t,title:s.name+' · '+t.date,activeHours:t.hours}))).sort((a,b)=>b.tokens-a.tokens).slice(0,12);
-  Object.assign(T,{...M,toolCalls:sum(R.tools,t=>t.value),assistantTurns:sum(R.hourTurns),prompts:count,
+  Object.assign(T,{...M,toolCalls:sum(R.tools,t=>t.value),assistantTurns:sum(R.hourTurns),prompts:R.prompt.count,
     timed:sum(R.hourWeek.flat()),activeHours:M.seconds?+(M.seconds/3600).toFixed(1):null,thinkingHours:M.thinkingMs?+(M.thinkingMs/3600000).toFixed(1):null,
     sessionTokens:sum(details,d=>d.sessionTokens),inputTokens:sum(R.models,m=>m.in),outputTokens:sum(R.models,m=>m.out),
     cacheReadTokens:sum(R.models,m=>m.cacheR),cacheWriteTokens:sum(R.models,m=>m.cacheW),thinkingTokens:sum(R.models,m=>m.thinking)});
@@ -998,18 +1152,20 @@ function sourceChapter(R) {
   });
   return chapter('＋','sources','工作台',scope+'合计 '+fI(total)+' Tokens',
     card({title:'用量与覆盖区间',body:matrix(['来源','Tokens','占比','主会话','子线程','用量日期'],workRows)})+
+    accounting(R)+
     card({span:7,title:'数据精度',sub:'日汇总只补充缺少明细的日期',body:segBar(Object.entries(R.quality).map(([name,value])=>({name,value})),{thin:true,legendCol:true,fmt:fI})})+
     card({span:5,title:'主会话和子线程',sub:'子线程用量已计入合计',body:segBar([{name:'主会话及未区分记录',value:total-sub},{name:'已标记的子线程',value:sub}],{thin:true,legendCol:true,fmt:fI})})+
     card({title:'月度用量',sub:'切换数据表查看各工作台每月的统计',body:'<div class="scroll-x monthly">'+colChart(data,{W:920,H:245,tipExtra:d=>d.tokens?'按记录日期归档':'无记录'})+'</div>',
       table:{cols:['月份','合计',...rows.map(s=>s.name)],rows:data.map(d=>[d.label,...[d.tokens,...d.by].map(x=>x?fI(x):'—')])}}));
 }
-function coverageChapter(raw) {
+function coverageChapter(raw,R) {
   const activity=raw.meta.sources.filter(s=>!s.tokens);
   const notes=raw.meta.sources.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.note)}${Object.entries(s.errors).map(([k,n])=>' · '+esc(k)+' × '+n).join('')}</p></div>`).join('');
   return chapter('＋','coverage','覆盖范围','本机数据覆盖情况',
+    (R?coverageMetrics(R):'')+
     (activity.length?card({title:'只有活动记录，未计入总量',body:matrix(['来源','会话','记录日期'],activity.map(s=>[s.name,s.sessions,s.daily[0].date+' 至 '+s.daily.at(-1).date]))}):'')+
     card({title:'各工作台的统计方法',body:'<div class="coverage-list">'+notes+'</div>'})+
-    (raw.meta.skipped.length?card({title:'未纳入的来源',body:'<div class="coverage-list">'+raw.meta.skipped.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.reason)}</p></div>`).join('')+'</div>'}):''));
+    (raw.meta.skipped?.length?card({title:'未纳入的来源',body:'<div class="coverage-list">'+raw.meta.skipped.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.reason)}</p></div>`).join('')+'</div>'}):''));
 }
 function sourceSelect(raw,filter){
   const all=raw.meta.sources.filter(s=>s.tokens);
@@ -1035,7 +1191,7 @@ function mount(name,filter="") {
       $('#source-select').onchange=e=>{const anchor=[...document.querySelectorAll('#app>.chapter')].filter(el=>el.getBoundingClientRect().top<=120).at(-1)?.id;mount(name,e.target.value);if(anchor&&$('#'+anchor))$('#'+anchor).scrollIntoView({behavior:'instant'});else scrollTo({top:0,behavior:'instant'});$('#source-select').focus({preventScroll:true});};
     }
   }
-  if($('#cloud')) $('#cloud').innerHTML = R.keywords.length?wordCloud(R.keywords):noData('没有达到重复出现门槛的关键词');
+  drawCloud(R.keywords);
   if($('#poster')){if(!PUBLIC)refreshPosters();if($('#poster-kw'))$('#poster-kw').onchange=refreshPosters;}
   if(PUBLIC)publicBoard(); else if (LIVE && $('#lb-list')) liveInit(); else if ($('#lb-list')) leaderboard(R, D, 'tokens');
   if(!PUBLIC){
@@ -1088,7 +1244,7 @@ function payload(opts) {
     const ids=f=>R.meta.sources.filter(s=>f(s.detail?.metrics||{})).map(s=>s.id);
     o.coverage={splitTokens:T.split||0,lines:ids(m=>m.linesAdded!=null),hours:ids(m=>m.seconds)};
   }
-  if(opts.kw)o.keywords=R.keywords.map(k=>k.name).filter(k=>[...k].length<=24).slice(0,10);
+  if(opts.kw)o.keywords=R.keywords.map(k=>k.name).filter(k=>[...k].length<=24&&common.has(k.toLowerCase())).slice(0,opts.submit&&multi?300:10);
   if(multi && opts.submit && !PUBLIC){
     const views=[R];
     if(R.meta.sources.length>1)for(const s of R.meta.sources)views.push(crossView(DATASETS[cur],s.id));
@@ -1152,7 +1308,7 @@ function openSubmit() {
       <summary><span id="sb-summary"></span></summary>
       <p>${R.multi?'年度统计含工作台用量、模型、项目数量分布、任务、工具和会话分组等。':'年度统计含模型占比、画像和指令高峰。'}项目名、会话标题和对话原文不会上传。</p>
       ${R.multi?option('calendar','calendar','活跃日历','逐日用量、指令、会话和行动轮次')+option('clock','clock','作息分布','星期和小时分布、夜战得分和作息徽章'):''}
-      ${option('kw','kw','通用关键词','最多公开 10 个，与海报设置相互独立')}
+      ${option('kw','kw','通用关键词','公开通用词及各工作台词频，最多 300 个')}
       <details class="sb-raw"><summary>预览提交数据</summary><pre id="sb-pre" tabindex="0"></pre></details>
     </details>
     <div id="sb-err" class="sb-err" role="alert" hidden></div>

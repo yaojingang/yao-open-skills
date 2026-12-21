@@ -91,6 +91,7 @@ async function processFile(file) {
     let o; try { o = JSON.parse(line); } catch { continue; }
     const t = o.type;
     if (t === 'custom-title') { continue; }
+    if (YEAR && o.timestamp && new Date(o.timestamp).getFullYear() !== YEAR) continue;
     if (t === 'cost-state') { costStates.push(o); continue; }
     if (t === 'file-history-delta') { if (o.trackingPath) { G.filesTouched.add(o.trackingPath); } continue; }
     if (t === 'system') { if (o.subtype === 'compact_boundary') G.compactions++; continue; }
@@ -244,7 +245,7 @@ const totals = {
   cacheReadTokens: sum(Object.values(G.models), (m) => m.cacheR),
   cacheWriteTokens: sum(Object.values(G.models), (m) => m.cacheW),
   thinkingTokens: G.thinkingTokens,
-  costUSD: +sum(main, (s) => s.cost).toFixed(2),
+  costUSD: main.some(s=>s.cost>0) ? +sum(main, (s) => s.cost).toFixed(2) : null,
   sessions: main.length, subagentRuns: Object.values(G.subagentTypes).reduce((a, b) => a + b, 0),
   prompts: sum(main, (s) => s.prompts), assistantTurns: sum(G.sessions, (s) => s.turns),
   toolCalls: sum(G.sessions, (s) => s.tools), toolResults: G.toolResults, toolErrors: G.toolErrors,
@@ -272,7 +273,7 @@ const report = {
   modelByMonth: G.modelByMonth,
   tools: top(G.tools, 20), mcpServers: top(G.mcpServers, 10), skills: top(G.skills, 10), subagentTypes: top(G.subagentTypes, 8), bashCmds: top(G.bashCmds, 15),
   langs: top(G.langs, 12),
-  keywords: top(G.keywords, 140),
+  keywords: top(G.keywords, Object.keys(G.keywords).length),
   prompt: { count: lens.length, median: q(0.5), p90: q(0.9), max: lens[lens.length - 1] || 0, avg: Math.round(sum(lens, (x) => x) / (lens.length || 1)), buckets: lenBuckets, lang: G.promptLang },
   permissionModes: top(G.permissionModes, 6), efforts: top(G.efforts, 6), entrypoints: top(G.entrypoints, 6), versions: top(G.versions, 8), stopReasons: top(G.stopReasons, 6),
   projects: Object.values(projects).sort((a, b) => b.tokens - a.tokens).map((p) => ({ ...p, cost: +p.cost.toFixed(2), activeHours: +(p.activeMs / 36e5).toFixed(1), first: dayKey(p.first), last: dayKey(p.last), activeMs: undefined, days: [...p.days].sort() })),

@@ -1,7 +1,7 @@
 import {common, vocabulary} from './vocabulary.mjs';
 
 // Only aggregate numbers and known category labels cross the sharing boundary.
-const reportMetrics = 'tokens sessions subagentRuns activeDays longestStreak projects toolCalls assistantTurns prompts activeHours thinkingHours sessionTokens inputTokens outputTokens cacheReadTokens cacheWriteTokens thinkingTokens compactions split identifiedSessions pairedTurns pairedPrompts pairedTokens images webSearches filesTouched toolResults toolErrors pastes costUSD linesAdded linesRemoved'.split(' ');
+const reportMetrics = 'tokens sessions subagentRuns activeDays longestStreak projects toolCalls assistantTurns prompts activeHours thinkingHours sessionTokens inputTokens outputTokens cacheReadTokens cacheWriteTokens thinkingTokens compactions split identifiedSessions pairedTurns pairedPrompts pairedTokens images webSearches filesTouched toolResults toolErrors pastes costUSD nativeUSD proxyUSD estimateUSD historyUSD linesAdded linesRemoved'.split(' ');
 const reportLabels = {
   ...vocabulary,
   taskTypes:['其他', '日常问答 调研分析 方案设计 部署运维 调试修复 功能开发 原型界面 内容文档'.split(' ')],
@@ -52,7 +52,7 @@ function projectScope(R,year,opts,terms){
     totals:Object.fromEntries(reportMetrics.filter(k=>t[k]!=null).map(k=>[k,t[k]])),
     quality:reportQuality.map(k=>R.quality[k]||0),
     coverage:reportCoverage.filter(k=>R.cover[k]),
-    subTokens:reportSum(R.daily.map(d=>d.subTokens||0)),
+    subTokens:R.subTokens??reportSum(R.daily.map(d=>d.subTokens||0)),
     models:reportModels(R,year),labels,
     projectBins:stats.bins||Array(6).fill(0),
     projectMonths:Array.from({length:12},(_,i)=>stats.monthly?.[monthKey(year,i)]||0),
@@ -60,6 +60,8 @@ function projectScope(R,year,opts,terms){
     cells:[...cells].map(([key,n])=>[...key.split(',').map(Number),n]),
     largest:R.topSessions.slice(0,6).map(s=>s.tokens)
   };
+  if(R.groupedLengths)view.groupedLengths=true;
+  if(R.deviceProjects)view.deviceProjects=true;
   if(opts.calendar)view.daily=R.daily.map(d=>[d.date,...reportDays.map(k=>d[k]||0)]);
   // A one-month drilldown uses the daily or weekly chart in the local template.
   if(opts.calendar&&Object.keys(R.modelByMonth).length===1){
@@ -91,16 +93,19 @@ export function checkReport(report,sub){
   object(report,['version','calendar','clock','words','views'],'report');
   const {views,calendar,clock,words}=report, terms=sub.keywords;
   requireField(report.version===1&&[calendar,clock,words].every(v=>typeof v==='boolean'),'version');
-  requireField(words?Array.isArray(terms)&&terms.length<=10&&terms.every(w=>typeof w==='string'&&common.has(w.toLowerCase())):terms===undefined,'keywords');
+  requireField(words?Array.isArray(terms)&&terms.length<=300&&new Set(terms.map(w=>String(w).toLowerCase())).size===terms.length&&terms.every(w=>typeof w==='string'&&common.has(w.toLowerCase())):terms===undefined,'keywords');
   requireField(clock||(sub.peakHour===null&&sub.radar['夜战']===null),'clock');
   const benches=sub.workbenches, multi=benches.length>1;
   const scopes=multi?[sub.totals,...benches]:[sub.totals];
   requireField(list(views,scopes.length,'views').length===scopes.length,'views');
   views.forEach((v,i)=>{
-    object(v,['range','totals','quality','coverage','subTokens','models','labels','projectBins','projectMonths','prompt','cells','largest',...(calendar?['daily','dailyModels']:[]),...(clock?['clock']:[]),...(words?['wordCounts']:[])],'view');
+    object(v,['range','totals','quality','coverage','subTokens','models','labels','projectBins','projectMonths','prompt','cells','largest','groupedLengths','deviceProjects',...(calendar?['daily','dailyModels']:[]),...(clock?['clock']:[]),...(words?['wordCounts']:[])],'view');
+    for(const key of ['groupedLengths','deviceProjects'])if(key in v)requireField(v[key]===true,key);
     const t=v.totals;
     object(t,reportMetrics,'totals');
-    for(const [k,n] of Object.entries(t))requireField(count(n)||(['activeHours','thinkingHours','costUSD'].includes(k)&&Number.isFinite(n)&&n>=0&&n<=1e10),k);
+    for(const [k,n] of Object.entries(t))requireField(count(n)||(['activeHours','thinkingHours','costUSD','nativeUSD','proxyUSD','estimateUSD','historyUSD'].includes(k)&&Number.isFinite(n)&&n>=0&&n<=1e10),k);
+    const amounts=['nativeUSD','proxyUSD','estimateUSD','historyUSD'].filter(k=>t[k]!=null);
+    if(amounts.length)requireField(t.costUSD!=null&&Math.abs(t.costUSD-reportSum(amounts.map(k=>t[k])))<1e-5,'costUSD');
     requireField(t.tokens===scopes[i].tokens&&(t.sessions||null)===scopes[i].sessions&&t.activeDays>0&&t.longestStreak<=t.activeDays&&count(t.projects)&&count(v.subTokens,t.tokens),'totals');
     requireField(list(v.range,2,'range').length===2&&v.range.every(date)&&v.range[0]>=sub.range[0]&&v.range[1]<=sub.range[1]&&t.activeDays<=(Date.parse(v.range[1])-Date.parse(v.range[0]))/864e5+1,'range');
     if(!i){
@@ -148,6 +153,11 @@ export function checkReport(report,sub){
   });
   const main=views[0];
   if(multi){
+    if(words&&terms.length>10)requireField(main.wordCounts.every((n,i)=>n===reportSum(views.slice(1).map(v=>v.wordCounts[i]))),'wordCounts');
+    if(views.some(v=>['nativeUSD','proxyUSD','historyUSD','estimateUSD'].some(k=>k in v.totals))){
+      for(const k of ['costUSD','nativeUSD','proxyUSD','historyUSD','estimateUSD'])
+        requireField(Math.abs((main.totals[k]||0)-reportSum(views.slice(1).map(v=>v.totals[k]||0)))<1e-5,k);
+    }
     for(let i=0;i<12;i++){
       const monthly=v=>reportSum(v.models.map(m=>m.months[i]));
       requireField(monthly(main)===reportSum(views.slice(1).map(monthly)),'views.months');
@@ -169,7 +179,7 @@ export function restoreReport(sub,filter){
   const view=index<0?report.views[0]:each[index];
   const rows=each.map((v,i)=>({
     id:workbenches[i].id,name:sources[i],tokens:v.totals.tokens,sessions:v.totals.sessions,subagents:v.totals.subagentRuns,
-    range:v.range,coverage:v.coverage,months:v.projectMonths.map((_,j)=>reportSum(v.models.map(m=>m.months[j])))
+    range:v.range,coverage:v.coverage,metrics:v.totals,months:v.projectMonths.map((_,j)=>reportSum(v.models.map(m=>m.months[j])))
   }));
   const selected=index<0?rows:[rows[index]];
   const assign=(keys,vals)=>Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));
@@ -193,14 +203,14 @@ export function restoreReport(sub,filter){
   if(!t.projects)missing.add('广度');
   if(!view.labels.taskTypes.length)missing.add('多样性');
   const [zh,mixed,en,median,avg,p90,...lengths]=view.prompt;
-  const R={multi:true,meta:{sources:selected,year},totals:t,missing,daily,subTokens:view.subTokens,
+  const R={multi:true,groupedLengths:view.groupedLengths,deviceProjects:view.deviceProjects,meta:{sources:selected,year},totals:t,missing,daily,subTokens:view.subTokens,
     cover:Object.fromEntries(reportCoverage.map(k=>[k,selected.filter(s=>s.coverage.includes(k)).map(s=>s.name).join('、')])),
     quality:assign(reportQuality,view.quality),modelByMonth,
     models:view.models.map(m=>({name:m.name,...assign(reportModelFields,m.counts)})),
     projectStats:{bins:view.projectBins,monthly:assign(view.projectMonths.map((_,i)=>monthKey(year,i)),view.projectMonths)},
     prompt:{lang:{zh,mixed,en},median,avg,p90,buckets:lengths.map((value,i)=>({label:['0–20','20–50','50–100','100–200','200–500','500–1000','1000+'][i],value}))},
     hourWeek:Array.from({length:7},(_,i)=>clock.slice(i*24,i*24+24)),hourTurns:clock.slice(168),
-    keywords:keywords.map((name,i)=>({name,value:view.wordCounts[i]})).filter(w=>w.value).sort((a,b)=>b.value-a.value),
+    keywords:(report.words?keywords:[]).map((name,i)=>({name,value:view.wordCounts[i]})).filter(w=>w.value).sort((a,b)=>b.value-a.value),
     sessionList:view.cells.map(([x,y,n])=>({prompts:2**x,tokens:2**y,hours:n})),
     topSessions:view.largest.map((tokens,i)=>({tokens,title:'会话 '+(i+1)}))};
   for(const [k,items] of Object.entries(view.labels))R[k]=items.map(([name,value])=>({name,value}));

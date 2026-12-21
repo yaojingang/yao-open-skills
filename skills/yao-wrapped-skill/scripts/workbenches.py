@@ -12,6 +12,11 @@ from datetime import datetime, date, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
+# -I removes the script directory from sys.path.
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from pricing import account, amount
+sys.path.pop(0)
+
 parser = argparse.ArgumentParser(description='AI 年轮 · 本地工作台统计')
 parser.add_argument('--home', type=Path, default=Path.home())
 parser.add_argument('--source', default='all', help='工作台 ID，多个用逗号分隔')
@@ -350,6 +355,7 @@ def codex():
             return p.stat().st_size
         except OSError:
             return 0
+    partial={}
     for f in sorted(paths,key=size,reverse=True):
         sid = cwd = model = ''
         sub = False
@@ -395,7 +401,18 @@ def codex():
         if info:
             start,end,dbtokens,fallback,cwd,sub = info
             # A partial rollout may have lost its prefix. Choose one total per thread.
-            if dbtokens and (not counters or counters[-1][1] < dbtokens) and stamp(start) and stamp(end) and stamp(start).year == stamp(end).year:
+            if dbtokens and not counters and usage and stamp(start) and stamp(end) and stamp(start).year==stamp(end).year:
+                distinct={}
+                for row in usage:
+                    if row[3]:
+                        distinct.setdefault(row[3],row)
+                if distinct and all(row[3] for row in usage) and sum(r[1] for r in distinct.values())==dbtokens:
+                    usage=list(distinct.values())
+                else:
+                    usage=[]
+            if dbtokens and (counters and max(r[1] for r in counters)<dbtokens or not counters and not usage) and stamp(start) and stamp(end) and stamp(start).year == stamp(end).year:
+                # Keep real calls and prompts even when the index is the only complete token counter.
+                partial.setdefault(sid,(explicit or prompts,calls,compacts))
                 continue
         else:
             fallback = model
@@ -429,8 +446,16 @@ def codex():
                 source.errors['跨年且无分日数据，已排除'] += 1
             continue
         source.add(start,sid,n,m,cwd,sub,'会话汇总')
-        if not sub and firsts.get(sid):
-            source.detail.prompt(start,sid,firsts[sid],first=True)
+        ps,cs,comp=partial.get(sid,([],[],[]))
+        if not sub:
+            if ps:
+                for ts,text in ps:
+                    source.detail.prompt(ts,sid,text)
+            elif firsts.get(sid):
+                source.detail.prompt(start,sid,firsts[sid],first=True)
+        for ts,name,cid,inp in cs:
+            source.add(ts,sid,sub=sub,calls=[(name,inp)],uid=('tool',cid) if cid else None)
+        source.detail.metrics['compactions']+=sum(1 for ts in comp if stamp(ts) and (not year or stamp(ts).year==year))
 
 def antigravity():
     roots = [home/'.gemini'/x for x in ('antigravity','antigravity-cli','antigravity-ide','antigravity-backup')]
@@ -485,7 +510,9 @@ def claude():
             if o.get('type')=='cost-state' and not sub and (not year or not stamp(o.get('timestamp')) or stamp(o['timestamp']).year==year):
                 c=source.detail.costs[f.stem]
                 for k,alias in [('totalCostUSD','costUSD'),('totalLinesAdded','linesAdded'),('totalLinesRemoved','linesRemoved')]:
-                    c[alias]=max(c[alias],o.get(k) or 0)
+                    v=amount(o.get(k))
+                    if v is not None:
+                        c[alias]=max(c[alias],float(v) if alias=='costUSD' else int(v))
                 continue
             if o.get('subtype')=='compact_boundary' and stamp(o.get('timestamp')) and (not year or stamp(o['timestamp']).year==year):
                 source.detail.metrics['compactions']+=1
@@ -561,7 +588,9 @@ def gemini():
                     continue
                 u = m.get('tokens') or {}
                 n = number(u.get('total')) or sum(number(u.get(k)) for k in ('input','output','thoughts','tool'))
-                source.add(m.get('timestamp'),sid,n,m.get('model'),f.parents[1].name,text=content_text(m.get('content')) if m.get('type')=='user' else None,
+                source.add(m.get('timestamp'),sid,n,m.get('model'),f.parents[1].name,
+                           parts=split_usage(u.get('input'),number(u.get('output'))+number(u.get('thoughts')),u.get('cached'),0,u.get('thoughts'),True) if 'input' in u and 'output' in u else None,
+                           text=content_text(m.get('content')) if m.get('type')=='user' else None,
                            uid=(sid,m.get('id') or (m.get('timestamp'),m.get('type')),bool(n)))
     rollup('gemini')
 
@@ -576,7 +605,11 @@ def open_message(m, sid, when, cwd, sub, zcode=False):
     # Input and reasoning inclusion differ by provider.
     parts=split_usage(u.get('input'),number(u.get('output'))+(0 if zcode else number(u.get('reasoning'))),
                       cache.get('read'),cache.get('write'),u.get('reasoning'),zcode)
-    source.add(when,sid,n,m.get('modelID'),cwd,sub,uid=m.get('id'),parts=parts)
+    before=sum(source.quality.values())
+    source.add(when,sid,n,m.get('modelID') or m.get('modelId'),cwd,sub,uid=m.get('id'),parts=parts)
+    cost=amount(m.get('cost'))
+    if n and cost and sum(source.quality.values())>before:
+        source.detail.metrics['costUSD']+=float(cost)
 
 def record_tool(tool,inp,status):
     source.detail.tool(tool,inp)
@@ -590,10 +623,10 @@ def opencode(zcode=False):
     if db.exists():
         # Extract numeric fields in SQLite to avoid loading tool payloads.
         query = """select m.id,m.session_id,m.time_created,s.directory,s.parent_id,
-              json_extract(m.data,'$.role'),json_extract(m.data,'$.modelID'),json_extract(m.data,'$.tokens')
+              json_extract(m.data,'$.role'),coalesce(nullif(json_extract(m.data,'$.modelID'),''),json_extract(m.data,'$.modelId')),json_extract(m.data,'$.tokens'),json_extract(m.data,'$.cost')
               from message m left join session s on s.id=m.session_id where json_valid(m.data)"""
-        for mid,sid,ts,cwd,parent,role,model,u in rows(db,query):
-            open_message(dict(id=mid,role=role,modelID=model,tokens=parse(u) if u else {}),
+        for mid,sid,ts,cwd,parent,role,model,u,cost in rows(db,query):
+            open_message(dict(id=mid,role=role,modelID=model,cost=cost,tokens=parse(u) if u else {}),
                          sid,ts,cwd,bool(parent),zcode)
         if any(t[0]=='part' for t in rows(db,"select name from sqlite_master where type='table'")):
             sql='''select p.session_id,p.time_created,json_extract(p.data,'$.type'),
@@ -650,7 +683,8 @@ def cursor():
             continue
         n = (number(inp)+number(out)) if role==2 else 0
         if n or role==1:
-            source.add(ts or start,sid,n,model,sub=sub,kind='明细' if ts else '会话汇总',uid=key,text=text if ts else None)
+            source.add(ts or start,sid,n,model,sub=sub,kind='明细' if ts else '会话汇总',uid=key,text=text if ts else None,
+                       parts=split_usage(inp,out) if n and inp is not None and out is not None else None)
 
 def claw(folder):
     for f in (home/folder/'agents').glob('*/sessions/*.jsonl'):
@@ -773,6 +807,7 @@ if 'all' in selected:
     for name,p in DETECT.items():
         if (support/p).exists():
             skipped.append(dict(name=name,reason='检测到本地目录，当前没有独立用量适配器'))
+account(sources,home)
 sources.sort(key=lambda s:-s['tokens'])
 measured = [s for s in sources if s['tokens']]
 if not sources:
