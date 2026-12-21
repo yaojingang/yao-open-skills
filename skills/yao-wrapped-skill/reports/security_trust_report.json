@@ -2,9 +2,9 @@
   "ok": true,
   "skill_dir": ".",
   "summary": {
-    "scanned_files": 21,
-    "script_count": 9,
-    "internal_module_count": 2,
+    "scanned_files": 23,
+    "script_count": 10,
+    "internal_module_count": 3,
     "secret_findings": 0,
     "dependency_files": [],
     "network_script_count": 3,
@@ -20,8 +20,8 @@
     "help_smoke_failed_count": 0,
     "interactive_script_count": 0,
     "package_hash_scope": "source-contract-without-generated-reports",
-    "package_hash_file_count": 21,
-    "package_sha256": "516a8a03a5ab4045f65149d6133e7be2618567b87bf40f4fbef48c479ce11236"
+    "package_hash_file_count": 23,
+    "package_sha256": "ea9e4e72d529f6f2699a86dc7da6ef6ed14be7214a9173c5a1c378c4e1b3661f"
   },
   "failures": [],
   "warnings": [
@@ -62,6 +62,20 @@
       "interface": "internal-module",
       "interface_declared": true,
       "interface_reason": "Imported by workbenches.py to aggregate local cost records.",
+      "has_argparse": false,
+      "has_main_guard": false,
+      "uses_input": false,
+      "uses_network": false,
+      "uses_file_write": false,
+      "uses_subprocess": false,
+      "network_urls": [],
+      "network_hosts": []
+    },
+    {
+      "path": "scripts/usage_import.py",
+      "interface": "internal-module",
+      "interface_declared": true,
+      "interface_reason": "Called by workbenches.py for offline usage reconciliation.",
       "has_argparse": false,
       "has_main_guard": false,
       "uses_input": false,
@@ -212,7 +226,7 @@
     "checked_count": 1,
     "passed_count": 1,
     "failed_count": 0,
-    "skipped_count": 2,
+    "skipped_count": 3,
     "failed_scripts": [],
     "results": [
       {
@@ -231,6 +245,10 @@
       },
       {
         "path": "scripts/pricing.py",
+        "reason": "internal module"
+      },
+      {
+        "path": "scripts/usage_import.py",
         "reason": "internal module"
       }
     ]
@@ -338,6 +356,7 @@
         "evidence": [
           "scripts/extract.mjs",
           "scripts/workbenches.py",
+          "scripts/usage_import.py",
           "scripts/terms.mjs",
           "scripts/privacy.mjs",
           "evals/test_sources.py"
@@ -361,27 +380,28 @@
   "reviewed_files": {
     "scripts/build.mjs": "48d234207fa308dc880f3cca75f288f37c525cee44edc8cde3ad0572ae944233",
     "scripts/claude.mjs": "8e882662af56b35951d14e572845dfc8f7469be446c19069c0c679f1f9dc8931",
-    "scripts/extract.mjs": "76dad844180b66de69be22e1309d0fc6c66c730cbdd83ade277575b7b8c6c2bf",
+    "scripts/extract.mjs": "c9869570e3215c5b1b831ad6cbc609dbc70bf629424e1bc2e1735f7191f6f9f5",
     "scripts/official_prices.py": "2f0c945e098f6bb984dbb5541bf1b5b92f0bfd9f3deef1ae5d4a26907d816909",
     "scripts/prices.json": "51102ed1b5a8440d63ee90ab35b76d1ae6bf75a140c7da30b1d66d2ce5ce40dc",
-    "scripts/pricing.py": "3552497f97869861acbf0baf4b10cb71164158d088e0116f783fe07cdbc87c39",
+    "scripts/pricing.py": "203af48757dbbbcd4a677b571d4aed660b33c16535969683fad1225b9dee6518",
     "scripts/privacy.mjs": "ef2bbb026c1aca83a26d476534506d1fbc082b269dba4be5d2f666b0895c95a5",
     "scripts/prompt.mjs": "5e0ca40dc03fa7b0e9df36d085982dada3e60e5da1bfb123d972abaee383afa3",
     "scripts/sample.mjs": "1e7c234e4d220254d831cfdbee913958003ccd528fcacb37850f5668837add97",
     "scripts/serve.mjs": "267113e0c1024cf809b885f3919c9c957902a2c7b37514c46d3c870facbab0dd",
     "scripts/submit.mjs": "845c865464fc818949d77ebc349f629dbe51311ad45a84293ff5b15819860480",
     "scripts/terms.mjs": "0b66d02f3fed185b97ebf23b504a0be9376a767744895865bef8fc28787d1799",
-    "scripts/workbenches.py": "3a900d3fbf8fb047a3d3994e578245a14329bf2ad34dd089e48d0ca9563c47a7",
+    "scripts/usage_import.py": "3de10aa59ad206e81e8b6d1ba0a26b65dae7f440827e90b03204a7dbf3f99f2e",
+    "scripts/workbenches.py": "8d967589c40b7118ad8099418c6f18c133237e92f01e0469f06726ccb6c4399e",
     "assets/poster-link.mjs": "41b308dde5a7cb39561efc63bf0ac38a4571b02beee054018de7f7bf316f84e9",
     "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
     "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
-    "assets/report-data.mjs": "9866644cbf78c7507251ddd51bb1aad4ac46f1f62270cd51f4a40f30414670f4",
-    "assets/report.template.html": "59d53a28d67ab63debc38bfe6094e78193185edbd9faaec47ffca54e247b3362",
+    "assets/report-data.mjs": "9f9b103be5c2a6a4f30b43c52d24691a519b285c6b77f8769a3d8847248189ed",
+    "assets/report.template.html": "ae07cee601965448b34844768aa256ff80d6445f128c6dd32ad919cc87b30d7d",
     "assets/share-data.mjs": "6f7f7c8567454316378bf27803c8cfbee40ea73f7f10755920364842ca48618e",
     "assets/topbar.css": "06e8e50627b7ef437ad10726cb8794c71b9eb3855dfb32fe42d83b558520f112",
     "assets/topbar.mjs": "3137ec499db2f1a2de13625af5cacc3677423246376c5ce56274dcec9b3f7a73",
     "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",
     "security/network_policy.json": "d25d87f9386def72c91ea245b40f80c8948fb8f008a574b535088399480137d0",
-    "security/permission_policy.json": "10cf5b9756d7374f362c1013a86aaeb9329b7cc8394827753297534877bdf971"
+    "security/permission_policy.json": "805a852bf79758c26ae83eaa6130ccda2ecc56b8ceaac1618af5f2131d43b56f"
   }
 }

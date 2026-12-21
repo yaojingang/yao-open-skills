@@ -1,5 +1,6 @@
 """Offline usage readers. Only aggregate dimensions cross the output boundary."""
 import argparse
+import csv
 import json
 import os
 import re
@@ -14,13 +15,17 @@ from urllib.parse import unquote
 
 # -I removes the script directory from sys.path.
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from pricing import account, amount, by_model, add_parts
+from pricing import account, amount, by_model, add_parts, read_ledger
+from usage_import import Entry, read_exports, reconcile, model_name
 sys.path.pop(0)
 
 parser = argparse.ArgumentParser(description='AI 年度报告 · 本地工作台统计')
 parser.add_argument('--home', type=Path, default=Path.home())
 parser.add_argument('--source', default='all', help='工作台 ID，多个用逗号分隔')
 parser.add_argument('--offline-prices',action='store_true',help='仅使用随包价目表和本机价格')
+parser.add_argument('--usage','--import-usage',type=Path,action='append',default=[],help='CSV / JSON / JSONL 用量，按日期和系列补差，可重复')
+parser.add_argument('--independent-usage',type=Path,action='append',default=[],help='已确认独立且不与本机重叠的用量文件，可重复')
+parser.add_argument('--no-codex-proxy',action='store_true',help='只使用 Codex 原生日志统计 Token，保留旧版计价方式')
 parser.add_argument('--year', type=int)
 parser.add_argument('--out', type=Path, default=Path('ai-wrapped-data.json'))
 args = parser.parse_args()
@@ -266,7 +271,7 @@ class Detail:
                 self.metrics['pairedPrompts']+=s['prompts']
                 self.metrics['pairedTokens']+=s['tokens']
         billing={}
-        if source.key in ('claude','zcode','opencode'):
+        if source.key in ('claude','zcode','opencode','api'):
             pending=by_model()
             for owner,items in self.billing.items():
                 if owner in self.session and self.costs.get(owner,{}).get('costUSD'):
@@ -776,8 +781,56 @@ def overlay(db, sql):
     for sid,ts in rows(db,sql):
         source.add(ts,sid)
 
+def proxy_entries(keys):
+    for (app,day),items in ledger.items():
+        if app not in keys:
+            continue
+        dt=stamp(day)
+        if not dt or (year and dt.year!=year):
+            continue
+        for model,parts,cost in items:
+            yield Entry(dt.date().isoformat(),model_name(model),sum(parts),parts if min(parts)>=0 else None,cost)
+
+def apply_usage(entries):
+    for e in entries:
+        source.add(e.day,None,e.tokens,e.model,kind='历史日汇总',parts=e.parts)
+        source.detail.metrics['addedTokens']+=e.tokens
+        if source.key=='api':
+            if e.usd:
+                source.detail.metrics['costUSD']+=float(e.usd)
+            elif e.parts:
+                add_parts(source.detail.billing[None],e.model,e.parts)
+            else:
+                add_parts(source.detail.billing[None],e.model,(e.tokens-e.tokens//5,e.tokens//5,0,0))
+
+def codex_with_proxy():
+    codex()
+    if args.no_codex_proxy:
+        return
+    entries=list(proxy_entries({'codex'}))
+    if entries:
+        source.files.add(home/'.cc-switch/cc-switch.db')
+        native=[(d,source.detail.model_days[d],v['snapshot']) for d,v in source.days.items()]
+        apply_usage(reconcile(entries,native,'codex',diagnosis,by_app=True))
+
+def api_usage():
+    # This reader runs last. All selected workbenches have already been counted.
+    native=[(d['date'],d['models'],d.get('snapshot',0)) for s in sources for d in s['daily']]
+    gateway=list(proxy_entries({'openai','gpt','chatgpt'}))
+    if gateway:
+        source.files.add(home/'.cc-switch/cc-switch.db')
+        apply_usage(reconcile(gateway,native,'gateway',diagnosis))
+        native.extend((d,models,0) for d,models in source.detail.model_days.items())
+    source.files.update(args.usage+args.independent_usage)
+    apply_usage(reconcile(imports,native,'import',diagnosis))
+    if independent:
+        n=sum(e.tokens for e in independent)
+        diagnosis['independent']=dict(observed=n,added=n,overlap=0)
+        source.detail.metrics['independentTokens']=n
+        apply_usage(independent)
+
 REGISTRY = [
- ('codex','Codex','优先取每轮累计值的增量。历史线程按创建日和索引模型归档，含独立子线程。',codex),
+ ('codex','Codex','优先取每轮累计值的增量。历史线程按创建日和索引模型归档，含独立子线程。'+('' if args.no_codex_proxy else 'CC Switch 只补充差额。'),codex_with_proxy),
  ('antigravity','Antigravity','每个会话只读一份 transcript，按步骤去重。含检查点、缓存读取和本机 T3 的 Antigravity 记录。',antigravity),
  ('claude','Claude Code','按消息 ID 合并内容块。明细缺失的日期使用 CC Switch 的 Claude 日汇总。',claude),
  ('gemini','Gemini CLI','使用本地聊天记录和 CC Switch 的 Gemini 缺失日汇总，跳过无用量的 a2a-server 占位记录。',gemini),
@@ -796,6 +849,7 @@ REGISTRY = [
      "select thread_id,created_at from orchestration_v2_projection_messages where role='user'")),
  ('vscode','VS Code Agent Host','本地代理索引，可能与提供方日志重复。',lambda:overlay(support/'Code/User/globalStorage/agent-host.db',
      'select session_uri,start_time from sessions')),
+ ('api','API 用量','CC Switch 的 OpenAI 记录及指定导出文件。默认按日期和模型系列补差，独立用量单列相加。',api_usage),
 ]
 # Presence alone is never counted as activity.
 DETECT = {'ChatGPT':'com.openai.chat','Claude Desktop':'Claude','Trae':'Trae','Windsurf':'Windsurf',
@@ -806,6 +860,18 @@ unknown = selected - {'all'} - {r[0] for r in REGISTRY}
 if unknown:
     parser.error('未知来源，可选 '+','.join(r[0] for r in REGISTRY))
 sources, skipped = [], []
+diagnosis={}
+stats=Counter()
+if (args.usage or args.independent_usage) and not selected.intersection({'all','api'}):
+    parser.error('导入用量需要选择 all 或在 --source 中加入 api')
+try:
+    imports,independent=read_exports(args.usage,args.independent_usage,year,stamp,stats)
+except (OSError,ValueError,TypeError,OverflowError,RecursionError,csv.Error):
+    parser.error('请检查每份用量文件的 UTF-8 编码、格式、请求编号冲突和所选年份的有效用量。原文件未上传。')
+if stats:
+    diagnosis['files']=dict(stats)
+loaded=read_ledger(home)
+ledger=loaded[1]
 for key,name,note,reader in REGISTRY:
     if 'all' not in selected and key not in selected:
         continue
@@ -819,13 +885,18 @@ for key,name,note,reader in REGISTRY:
         for row in sources[-1]['daily']:
             if row['tokens'] != sum(row['models'].values()):
                 raise ValueError('日汇总与模型分布不一致')
+    elif key=='api' and not source.errors:
+        reason='用量已由其他来源覆盖' if source.files else '没有导入用量文件或可识别的网关记录'
+        skipped.append(dict(name=name,reason=reason))
     else:
         skipped.append(dict(name=name,reason='、'.join(source.errors) or ('所选时段缺少可用记录' if source.files else '未发现匹配的本地日志')))
 if 'all' in selected:
     for name,p in DETECT.items():
         if (support/p).exists():
             skipped.append(dict(name=name,reason='检测到本地目录，当前没有独立用量适配器'))
-account(sources,home,online=not (custom or args.offline_prices))
+    if not any(x['name']=='ChatGPT' for x in skipped):
+        skipped.append(dict(name='ChatGPT',reason='网页与桌面端没有接入可核验的 Token 用量'))
+account(sources,home,online=not (custom or args.offline_prices),loaded=loaded)
 for item in sources:
     item['detail'].pop('_unpriced',None)
 sources.sort(key=lambda s:-s['tokens'])
@@ -853,7 +924,7 @@ totals=dict(tokens=sum(quality.values()),sessions=sum(s['sessions'] for s in mea
             projects=len(projects)-int('目录未标明' in projects))
 assert totals['tokens']==sum(x['tokens'] for x in daily)==sum(models.values())==sum(projects.values())==sum(s['tokens'] for s in sources)
 meta=dict(source='multi',schema='ai-wrapped/multi-v3',demo=False,year=year,generatedAt=datetime.now(timezone.utc).isoformat(),
-          tz=datetime.now().astimezone().tzname(),sources=sources,skipped=skipped)
+          tz=datetime.now().astimezone().tzname(),sources=sources,skipped=skipped,reconciliation=diagnosis)
 result=dict(meta=meta,totals=totals,daily=daily,quality=quality,models=ranks(models),projects=ranks(projects))
 # Apply the same disclosure rules as the HTML builder before any disk write.
 safe = subprocess.run([os.environ.get('WRAPPED_NODE','node'),str(Path(__file__).with_name('privacy.mjs'))],
@@ -864,4 +935,4 @@ with args.out.open('w',encoding='utf-8') as fp:
     json.dump(result,fp,ensure_ascii=False,indent=1)
 print(json.dumps(dict(totals=totals,quality=quality,models=result['models'][:4],
       sources=[{k:s[k] for k in ('name','sessions','subagents','tokens','errors','quality','files')} for s in sources],
-      skipped=[s['name'] for s in skipped]),ensure_ascii=False,indent=1))
+      reconciliation=diagnosis,skipped=[s['name'] for s in skipped]),ensure_ascii=False,indent=1))

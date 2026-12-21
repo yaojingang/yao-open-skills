@@ -1,7 +1,7 @@
 import {common, vocabulary} from './vocabulary.mjs';
 
 // Only aggregate numbers and known category labels cross the sharing boundary.
-const reportMetrics = 'tokens sessions subagentRuns activeDays longestStreak projects toolCalls assistantTurns prompts activeHours thinkingHours sessionTokens inputTokens outputTokens cacheReadTokens cacheWriteTokens thinkingTokens compactions split identifiedSessions pairedTurns pairedPrompts pairedTokens images webSearches filesTouched toolResults toolErrors pastes costUSD nativeUSD proxyUSD estimateUSD historyUSD linesAdded linesRemoved'.split(' ');
+const reportMetrics = 'tokens addedTokens independentTokens sessions subagentRuns activeDays longestStreak projects toolCalls assistantTurns prompts activeHours thinkingHours sessionTokens inputTokens outputTokens cacheReadTokens cacheWriteTokens thinkingTokens compactions split identifiedSessions pairedTurns pairedPrompts pairedTokens images webSearches filesTouched toolResults toolErrors pastes costUSD nativeUSD proxyUSD estimateUSD historyUSD linesAdded linesRemoved'.split(' ');
 const reportLabels = {
   ...vocabulary,
   taskTypes:['其他', '日常问答 调研分析 方案设计 部署运维 调试修复 功能开发 原型界面 内容文档'.split(' ')],
@@ -15,7 +15,10 @@ const reportModelFields=['tokens','msgs','in','out','cacheR','cacheW','thinking'
 const reportSum=xs=>xs.reduce((n,x)=>n+x,0);
 const monthKey=(year,i)=>year+'-'+String(i+1).padStart(2,'0');
 const validModel=name=>typeof name==='string' && (name==='模型未标明'||/^(?:gpt|o[1-9]|claude|gemini|codex|glm|deepseek|qwen|kimi|minimax|mistral|llama|grok|doubao|antigravity-gemini|sonnet|opus|haiku|openai|auto)(?:[._:-][a-z0-9]+)*$/i.test(name)) && name.length<=64;
-export const publicModel=name=>validModel(name)?name:'模型未标明';
+export const publicModel=name=>{
+  const id=String(name||'').replace(/^(?:openai|anthropic|google|azure|openrouter)\//i,'');
+  return validModel(id)?id:'模型未标明';
+};
 
 function reportModels(R,year){
   const groups=new Map();
@@ -104,6 +107,7 @@ export function checkReport(report,sub){
     const t=v.totals;
     object(t,reportMetrics,'totals');
     for(const [k,n] of Object.entries(t))requireField(count(n)||(['activeHours','thinkingHours','costUSD','nativeUSD','proxyUSD','estimateUSD','historyUSD'].includes(k)&&Number.isFinite(n)&&n>=0&&n<=1e10),k);
+    requireField((t.independentTokens||0)<=(t.addedTokens||0)&&(t.addedTokens||0)<=t.tokens,'addedTokens');
     const amounts=['nativeUSD','proxyUSD','estimateUSD','historyUSD'].filter(k=>t[k]!=null);
     if(amounts.length)requireField(t.costUSD!=null&&Math.abs(t.costUSD-reportSum(amounts.map(k=>t[k])))<1e-5,'costUSD');
     requireField(t.tokens===scopes[i].tokens&&(t.sessions||null)===scopes[i].sessions&&t.activeDays>0&&t.longestStreak<=t.activeDays&&count(t.projects)&&count(v.subTokens,t.tokens),'totals');
@@ -153,6 +157,7 @@ export function checkReport(report,sub){
   });
   const main=views[0];
   if(multi){
+    for(const k of ['addedTokens','independentTokens'])requireField((main.totals[k]||0)===reportSum(views.slice(1).map(v=>v.totals[k]||0)),k);
     if(words&&terms.length>10)requireField(main.wordCounts.every((n,i)=>n===reportSum(views.slice(1).map(v=>v.wordCounts[i]))),'wordCounts');
     if(views.some(v=>['nativeUSD','proxyUSD','historyUSD','estimateUSD'].some(k=>k in v.totals))){
       for(const k of ['costUSD','nativeUSD','proxyUSD','historyUSD','estimateUSD'])

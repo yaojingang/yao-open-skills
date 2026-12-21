@@ -52,11 +52,14 @@ with tempfile.TemporaryDirectory() as directory:
         insert into usage_daily_rollups values ('claude','2026-01-07','c',999,0,0,0),('claude','2026-01-09','c',5,1,2,1),
         ('gemini','2026-01-09','g',10,1,8,0),('codex','2026-01-09','x',888,0,0,0);""")
     write('.qclaw/agents/main/sessions/one.jsonl',dict(timestamp=ts,message=dict(role='user',content=secret)))
-    r=extract()
+    with_proxy=extract()
+    assert with_proxy['meta']['reconciliation']['codex']==dict(observed=888,added=866,snapshot=22,partial=866,overlap=22)
+    assert with_proxy['totals']['tokens']==228+866
+    r=extract('--no-codex-proxy')
     assert {s['id']:s['tokens'] for s in r['meta']['sources']}==dict(codex=173,antigravity=23,claude=21,gemini=11,qclaw=0)
     assert r['totals']['tokens']==228 and r['totals']['subTokens']==22
     assert r['totals']['activeDays']==2
-    assert extract('--source','codex,claude')['totals']['tokens']==194
+    assert extract('--source','codex,claude','--no-codex-proxy')['totals']['tokens']==194
     assert extract('--source','qclaw')['totals']['tokens']==0
     extract('--source','unsupported',expected=2)
     print('PASS · 年度边界、快照回退、重复记录、子线程、缓存、活动、隔离筛选、隐私')

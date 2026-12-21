@@ -1,6 +1,21 @@
-# AI 年度报告 · AI Wrapped 0.13.0
+# AI 年度报告 · AI Wrapped 0.14.0
 
 把本机工作台的年度用量、日期、模型和项目数整理成一份可离线查看的 HTML。右上角可切换工作台，月度表逐列对照来源。保留原版节奏、作息、Token、模型、项目、任务、工具、关键词和画像九章。手机和电脑海报随筛选更新，默认隐藏关键词。
+
+## 0.14.0 · 核对 API 和代理用量
+
+> 帮我汇总 2026 年全部工作台和附带的 API 用量文件，按可能重叠处理。生成年度报告，告诉我 GPT 系列一共用了多少 Token，还有哪些渠道未统计。
+
+支持 CC Switch 本机记录及用户指定的 CSV、JSON、JSONL，可导入 OpenAI Usage API 的 completions 分桶结果和中转站用量。导出文件只在本机读取。ChatGPT 网页和桌面端缺少可核验记录时不计入。
+
+```sh
+node scripts/extract.mjs --year 2026 --usage usage.csv --out data.json
+node scripts/build.mjs --data data.json --out annual.html
+```
+
+同一天，本地 GPT 日志 8000 万，导出汇总 2 亿，默认补 1.2 亿，总计 2 亿。若能确认这 2 亿全部来自另一个独立账户，可把 `--usage` 换成 `--independent-usage`，合计 2.8 亿。打开「覆盖」核对差额，在「模型」查看 GPT、Claude 和 Gemini 等系列的总量。
+
+详见[列名与去重规则](references/data-schema.md#导入用量)。
 
 ## 0.13.0 · 自动提交到排行榜
 

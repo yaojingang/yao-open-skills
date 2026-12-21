@@ -4,8 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2);
 const legacy = args.includes('--root') || args.includes('--claude-detail');
-if (legacy && (args.includes('--source') || args.includes('--home'))) {
-  console.error('--root / --claude-detail 仅用于 Claude Code 独立分析，不能与 --source / --home 同用');
+if (legacy && args.some(v=>/^--(?:source|home|usage|independent-usage|import-usage|no-codex-proxy)(?:=|$)/.test(v))) {
+  console.error('--root / --claude-detail 仅用于 Claude Code 独立分析，不能与多工作台或用量导入参数同用');
   process.exit(2);
 }
 if (legacy) {

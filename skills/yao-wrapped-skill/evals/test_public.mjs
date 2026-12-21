@@ -31,7 +31,7 @@ for(const calendar of [false,true])for(const clock of [false,true])for(const kw 
   assert.equal(R.missing.has('夜战'),!clock);
   assert.equal(R.keywords.length,+kw);
   assert.equal(R.models[0].out,null);
-  for(const change of [{path:'private-path'},{models:[]},{quality:[5,6,9,10]},{totals:{...view.totals,tokens:19}},
+  for(const change of [{path:'private-path'},{totals:{...view.totals,addedTokens:21}},{totals:{...view.totals,independentTokens:1}},{models:[]},{quality:[5,6,9,10]},{totals:{...view.totals,tokens:19}},
     {labels:{...view.labels,tools:[['private-command',1]]}},{daily:[[date,99,0,0,0,0,0]]},{clock:[2]},{wordCounts:[0,1]}]){
     assert.throws(()=>checkReport({...report,views:[{...view,...change}]},sub));
   }

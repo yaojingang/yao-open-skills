@@ -3,7 +3,7 @@
   "reviewed_at": "2026-12-21",
   "review_type": "automated-source-review",
   "scope_note": "仅记录本版源码审查结果。安装不会授予系统权限。执行遵循用户指令、客户端授权和浏览器限制。",
-  "local_read": "按指定来源和年份读取本机工作台记录、计价信息和用户选定的输入文件。默认扫描支持的工作台。数据库以只读方式打开，提示词仅在本机处理。",
+  "local_read": "按指定来源和年份读取本机工作台、CC Switch 用量与单价、用户明确选定的 CSV、JSON 或 JSONL 文件。默认扫描支持的工作台。数据库以只读方式打开，提示词仅在本机处理。",
   "capabilities": {
     "file_write": {
       "decision": "approved",
@@ -25,7 +25,7 @@
       "scope": "多工作台提取器通过参数列表调用本机 Python 运行 workbenches.py，再调用本机 Node 运行 terms.mjs 和 privacy.mjs。日志内容经标准输入传递。",
       "reason": "使用 Python 标准库只读查询本地数据，复用随包 JavaScript 模块在本机完成分词和隐私过滤。",
       "expires_at": "2027-03-21",
-      "evidence": ["scripts/extract.mjs", "scripts/workbenches.py", "scripts/terms.mjs", "scripts/privacy.mjs", "evals/test_sources.py"],
+      "evidence": ["scripts/extract.mjs", "scripts/workbenches.py", "scripts/usage_import.py", "scripts/terms.mjs", "scripts/privacy.mjs", "evals/test_sources.py"],
       "target_enforcement": {
         "generic": "使用受信任的本机 Node 和 Python，核对脚本与参数。",
         "openai": "沿用当前命令执行策略，入口限定为随包脚本。",

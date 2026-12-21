@@ -1,10 +1,10 @@
 ---
 name: yao-wrapped-skill
-description: "AI 年度报告 / AI Wrapped。读取 Codex、Antigravity、Claude Code、Gemini CLI、Cursor、ZCode、OpenCode 等 AI 工作台的本机日志，生成可离线查看的 HTML 年度报告和手机、电脑 PNG 海报。适用于 AI 年终总结、跨工作台用量统计、全年 Token 趋势、年轮图、模型排行、项目汇总、海报下载、一键提交到排行榜和自建分享榜单。排除述职、单次对话用量、订阅账单、git 提交和团队监控。"
+description: "AI 年度报告 / AI Wrapped。读取 Codex、Antigravity、Claude Code、Gemini CLI、Cursor、ZCode、OpenCode 等 AI 工作台的本机日志，生成可离线查看的 HTML 年度报告和手机、电脑 PNG 海报。适用于 AI 年终总结、跨工作台用量统计、全年 Token 趋势、OpenAI API 用量导入、CC Switch 代理补差、模型系列汇总、年轮图、模型排行、项目汇总、海报下载、一键提交到排行榜和自建分享榜单。排除述职、单次对话用量、订阅账单、git 提交和团队监控。"
 ---
 # AI 年度报告
 
-默认合并当前用户在本机保留的 AI 工作台记录。只读本地文件和数据库，生成可离线查看的 HTML。默认保留原有九章、五张首页指标卡、年度人格、雷达图、徽章和海报，增加工作台对比、全局筛选和覆盖说明。报告不写入会话 ID、标题、完整对话、代码或完整路径。
+默认合并当前用户在本机保留的 AI 工作台记录。只读本地文件和数据库，生成可离线查看的 HTML。支持工作台筛选和覆盖诊断。报告不写入会话 ID、标题、完整对话、代码或完整路径。
 
 ## 运行
 
@@ -26,6 +26,12 @@ node "$S/scripts/build.mjs" --data ai-wrapped-data.json --out "AI 年度报告-$
 - 退出 2 检查参数和运行环境。退出 3 说明未发现匹配记录，给出缺失来源，不用模拟值填空。检查 errors 和 skipped，某个来源出现错误时注明可能不完整。
 - 用隔离浏览器直接打开本地 HTML，检查首屏、工作台切换和数据表。交付 HTML 和 JSON，说明所选年份、实际覆盖、含缓存和子线程的总量、主要来源及局限。导出 JSON 与 HTML 前移除项目名。报告和海报仍含模型、用量和通用关键词，分享前请检查。
 
+## API 与代理用量
+
+- 默认读取本机 CC Switch，Codex 按重叠范围补差。GPT 是模型系列，既可来自 Codex，也可来自其他工作台和 API。查看 `meta.reconciliation`、各来源错误、未纳入来源及「模型系列」，说明实际覆盖范围。不要把本机结果称为完整账户用量。
+- 用户指定文件时追加 `--usage 路径`，支持 UTF-8 CSV、JSON、JSONL。只读导入时用 `--source api`，限定多个来源时记得含 api。同一来源可能重叠时默认补差。只有用户明确说明与其他记录互相独立时，才对该文件改用 `--independent-usage 路径`。不要自动遍历下载目录、读取密钥、索要账号或将文件上传。
+- 没有本地用量或导出文件时，ChatGPT 网页、桌面和远端网关消耗无法核实。不要用对话字数反推。报告相关缺口和无效行，提取失败时停止，切勿沿用旧文件提交。详细格式与去重限制见[数据说明](references/data-schema.md)。
+
 ## 提交排行榜
 
 仅当用户在当前任务中明确要求自动提交到排行榜，并亲自提供实际署名时，构建成功后直接运行下方命令，无需预览弹窗或二次确认。自动提交需要 Node 18.7+。将用户原署名作为单个参数安全传入，避免用 shell 拼接。成功后直接返回标准输出中的个人分享链接。
@@ -40,6 +46,6 @@ node "$S/scripts/submit.mjs" --data ai-wrapped-data.json --auto-submit --nicknam
 
 ## 数据边界
 
-时间按本机时区。会话汇总归到创建日，日历显示记录日。未标注的模型单列，未标注的目录不计入项目数。只有活动的来源与缺少适配器的来源分别展示，不纳入 Token 合计。不要用文件修改日期、对话长度、订阅价格推算缺失值。由本地脚本在内存中对用户指令做分词和任务分类，不在聊天或产物中引用原文。指令样本含可用的历史首条指令，作息和行动均值仅用可匹配的明细。成本区分会话、历史日汇总、代理账本和按单价估算。仅计可核算部分，估算值须与记录值分列。不要把代理 Token 叠加到工作台用量。来源缺少字段时保留对应模块并解释缺失。
+时间按本机时区。会话汇总归到创建日，日历显示记录日。未标注的模型单列，未标注的目录不计入项目数。只有活动的来源与缺少适配器的来源分别展示，不纳入 Token 合计。不要用文件修改日期、对话长度、订阅价格推算缺失值。由本地脚本在内存中对用户指令做分词和任务分类，不在聊天或产物中引用原文。指令样本含可用的历史首条指令，作息和行动均值仅用可匹配的明细。成本区分会话、历史日汇总、代理账本和按单价估算。仅计可核算部分，估算值须与记录值分列。代理补差由提取器计算，禁止再手动叠加。来源缺少字段时保留对应模块并解释缺失。
 
-修改 assets/report.template.html 前先读 [UI 规范](references/ui-spec.md)。修改路由后运行 evals/trigger_cases.json 和 evals/semantic_config.json 的触发评测。运行 python3 evals/test_sources.py、python3 evals/test_accounting.py、python3 evals/test_prices.py、node evals/test_privacy.mjs、node evals/test_poster.mjs、node evals/test_share.mjs、node evals/test_public.mjs 和 node evals/test_submit.mjs 检查去重、跨年、隐私、海报与分享配置。
+修改模板前读 [UI 规范](references/ui-spec.md)。路由变更后运行触发评测。发布前运行 evals 下全部 test_*.py 和 test_*.mjs，核对 [审查记录](reports/security_trust_report.json)。

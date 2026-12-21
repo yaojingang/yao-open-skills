@@ -25,7 +25,8 @@ def estimate(parts,prices):
         return ZERO
     return sum(n*(r or ZERO) for n,r in zip(parts,prices))/1000000
 
-def account(sources,home,online=True,audit=None):
+def read_ledger(home):
+    issues=Counter()
     path=home/'.cc-switch'/'cc-switch.db'
     rates,ledger={},defaultdict(list)
     if path.is_file():
@@ -38,23 +39,31 @@ def account(sources,home,online=True,audit=None):
                     cols='model_id,input_cost_per_million,output_cost_per_million,cache_read_cost_per_million,cache_creation_cost_per_million'
                     if set(cols.split(','))<={r[1] for r in db.execute('pragma table_info(model_pricing)')}:
                         rates={m:tuple(map(amount,row)) for m,*row in db.execute('select '+cols+' from model_pricing')}
-                cols='app_type,model,input_tokens,output_tokens,cache_read_tokens,cache_creation_tokens'
                 for table in ('usage_daily_rollups','proxy_request_logs'):
                     if table not in tables:
                         continue
                     keys={r[1] for r in db.execute('pragma table_info('+table+')')}
                     daily=table=='usage_daily_rollups'
-                    if not (set(cols.split(','))|{'date' if daily else 'created_at'})<=keys:
+                    if not {'app_type','input_tokens','output_tokens','date' if daily else 'created_at'}<=keys:
+                        issues['CC Switch 表结构不兼容']+=1
                         continue
-                    when='date' if daily else "date(case when created_at>1e11 then created_at/1000 else created_at end,'unixepoch','localtime')"
+                    fields=('model','input_tokens','output_tokens','cache_read_tokens','cache_creation_tokens')
+                    cols='lower(app_type),'+','.join(k if k in keys else 'NULL' for k in fields)
+                    # SQLite compares a TEXT epoch as greater than any number.
+                    when='date' if daily else """case
+                      when created_at glob '????-??-??*' then date(created_at,'localtime')
+                      when cast(created_at as real)>1e11 then date(cast(created_at as real)/1000,'unixepoch','localtime')
+                      when cast(created_at as real)>0 then date(cast(created_at as real),'unixepoch','localtime') end"""
                     charge='total_cost_usd' if 'total_cost_usd' in keys else 'NULL'
-                    valid="app_type in ('claude','gemini','codex')" if daily else "app_type='codex'"
+                    valid="lower(app_type) in ('claude','gemini','codex','openai','gpt','chatgpt')" if daily else "lower(app_type) in ('codex','openai','gpt','chatgpt')"
                     if not daily and 'status_code' in keys:
-                        valid+=' and status_code between 200 and 299'
+                        valid+=' and cast(status_code as integer) between 200 and 299'
                     # The proxy archives requests as day totals. Prefer archives on overlapping days.
                     archived=set(ledger)
-                    for day,key,m,i,o,r,w,c in db.execute(f'select {when},{cols},{charge} from {table} where {valid}'):
-                        if (key,day) in archived or not day:
+                    request='request_id' if not daily and 'request_id' in keys else 'NULL'
+                    seen=set()
+                    for day,key,m,i,o,r,w,c,rid in db.execute(f'select {when},{cols},{charge},{request} from {table} where {valid}'):
+                        if (key,day) in archived or not day or (rid and (key,rid) in seen):
                             continue
                         try:
                             i,o,r,w=(int(n or 0) for n in (i,o,r,w))
@@ -64,14 +73,19 @@ def account(sources,home,online=True,audit=None):
                             continue
                         parts=(i if key=='claude' else i-r-w,o,r,w)
                         if sum(parts)>0 and (min(parts)>=0 or amount(c)):
+                            if rid:
+                                seen.add((key,rid))
                             ledger[key,day].append((m,parts,amount(c) or ZERO))
         except sqlite3.Error:
-            for s in sources:
-                if s['tokens']:
-                    s['errors']['本机计价数据读取不完整']=1
+            issues['CC Switch 数据库读取不完整']+=1
+    return rates,ledger,issues
+
+def account(sources,home,online=True,audit=None,loaded=None):
+    rates,ledger,issues=loaded if loaded is not None else read_ledger(home)
     prices=Prices(rates,online)
     for s in sources:
         if s['tokens']:
+            s["errors"].update(issues)
             bill(s,ledger,prices,audit)
     return prices
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>AI 年度报告 · 技能概览 · v0.13.0</title>
+<title>AI 年度报告 · 技能概览 · v0.14.0</title>
 <style>
 :root { color-scheme:dark; --ink:#fff9ee; --muted:#bfb8ae; --accent:#ff9b51; --line:#40382e }
 * { box-sizing:border-box }
@@ -32,14 +32,14 @@ footer { border-top:1px solid var(--line); padding-top:18px; margin-top:36px }
 </head>
 <body>
 <main>
-<header><b>AI 年度报告</b><span>v0.13.0　·　2026-12-21</span></header>
+<header><b>AI 年度报告</b><span>v0.14.0　·　2026-12-21</span></header>
 <h1>技能概览</h1>
 <p>用 Codex、Claude Code 等工作台留下的用量记录，查看这一年的活跃时段、常用模型和项目分布。切换工作台，就能按来源对照。</p>
 <h2>安装与使用</h2>
 <p>准备 Node.js 18 或更高版本和 Python 3.9 或更高版本。解压后，把整个 <code>yao-wrapped-skill</code> 文件夹放进客户端的技能目录。重新加载后，试试说<strong>「帮我生成 2026 AI 年度报告，只在本机查看。」</strong></p>
 <h2>数据如何使用</h2>
 <dl>
-<div><dt>读取</dt><dd>从本机工作台的日志和只读数据库中统计用量。可指定年份和来源。原始对话留在本机，缺少用量的来源单独列出。</dd></div>
+<div><dt>读取</dt><dd>从本机工作台、CC Switch 和指定的 API 用量 CSV、JSON 或 JSONL 文件中统计并核对用量。可指定年份和来源。原始对话留在本机，缺少用量的来源单独列出。</dd></div>
 <div><dt>生成</dt><dd>选择一个输出目录，保存汇总 JSON 和单文件 HTML。同名文件会被覆盖。打开报告后，可导出手机竖版或电脑横版 PNG 海报。</dd></div>
 <div><dt>分享</dt><dd>单年报告可手动加载排行榜。手动确认或明确要求自动提交并提供署名后，昵称、用量和可核算的 API 成本等汇总信息会公开。首次提交还默认勾选活跃日历、作息、最多 300 个白名单通用词及各工作台词频。提交前可以取消勾选并预览数据。</dd></div>
 </dl>

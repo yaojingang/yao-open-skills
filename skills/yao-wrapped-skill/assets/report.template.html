@@ -239,6 +239,8 @@ a.btn{text-decoration:none}
 #source-select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line-2);border-radius:9px;max-width:57%;min-width:0;padding:7px 40px 7px 14px;cursor:pointer;line-height:20px;background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c9c2b9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center}
 #source-select:hover{border-color:var(--ink-3)}
 @media(forced-colors:active){#source-select{appearance:auto;background-image:none;padding-right:14px}}
+.reconcile-list{display:none}
+@media(max-width:640px){.reconcile .scroll-x{display:none}.reconcile-list{display:grid;gap:18px}.reconcile-list dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:0;font-size:13px}.reconcile-list h4{margin:0 0 6px;font-size:13px}.reconcile-list dt{color:var(--ink-2)}.reconcile-list dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.reconcile-list dd:last-child{color:var(--accent)}}
 .coverage-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
 .coverage-list p{color:var(--ink-2);font-size:13px;margin-top:3px}
 .coverage-list b{font-size:14px;font-weight:600}
@@ -599,9 +601,42 @@ function accounting(R){
   const totals=amounts(R.totals);
   table.push(['合计',...totals.map(v=>dollars(v))]);
   const notes=[];
-  if(totals[2]!=null)notes.push('Codex 采用 CC Switch 代理记录，代理用量不重复计入 Tokens');
+  if(totals[2]!=null)notes.push('Codex 代理金额按 CC Switch 记录核算');
   notes.push('未计价项显示为横线，合计不代表实付');
-  return card({title:'API 成本明细 · USD',sub:notes.join('。'),body:matrix(['工作台','会话记录','历史日汇总','代理记录','按单价估算','小计'],table)});
+  return card({title:'API 成本明细 · USD',sub:notes.join('。'),body:matrix(['工作台','原始记录','历史日汇总','代理记录','按单价估算','小计'],table)});
+}
+function familyCard(R){
+  const family=name=>{
+    const id=String(name).toLowerCase().split('/').pop().replace(/^antigravity-/,'').split(/[._:-]/)[0];
+    if(/^(gpt|codex|o[1-9])$/.test(id))return 'GPT';
+    if(['claude','opus','sonnet','haiku'].includes(id))return 'Claude';
+    return families.get(id)||'其他';
+  };
+  const families=new Map([['gemini','Gemini'],['deepseek','DeepSeek'],['qwen','Qwen'],['glm','GLM'],['kimi','Kimi'],['grok','Grok'],['llama','Llama'],['minimax','MiniMax'],['mistral','Mistral'],['doubao','豆包'],['模型未标明','未标明']]);
+  const groups=new Map();
+  for(const model of R.models){
+    const key=family(model.name);
+    groups.set(key,(groups.get(key)||0)+model.tokens);
+  }
+  const series=[...groups].sort((a,b)=>b[1]-a[1]).map(([name,value])=>({name,value,extra:sourceShare(value/R.totals.tokens)}));
+  return card({title:'模型系列',body:rankBars(series,{color:'var(--accent)',w:94}),
+    table:{cols:['系列','Tokens','占比'],num:true,rows:series.map(x=>[x.name,fI(x.value),x.extra])}});
+}
+function reconciliationCard(raw){
+  const data=raw.meta.reconciliation||{},stats=data.files||{};
+  const rows=[];
+  for(const [key,label] of [['codex','CC Switch · Codex'],['gateway','CC Switch · API'],['import','用量文件'],['independent','独立用量']]){
+    const r=data[key];
+    if(r)rows.push([label,fI(r.observed),fI(r.overlap||0),fI(r.added||0)]);
+  }
+  if(!rows.length)return '';
+  const notes=['可能重叠的部分已扣除。汇总数据无法逐笔核对'];
+  if(data.codex?.snapshot)notes.push('其中 '+fI(data.codex.snapshot)+' Tokens 按同年会话汇总抵扣');
+  for(const [key,label] of [['invalid','无效行'],['ignored','无用量或失败'],['outOfRange','年份外'],['duplicateFiles','重复文件'],['duplicateRows','重复请求'],['overlapGroups','重叠分组']])
+    if(stats[key])notes.push(label+' '+fI(stats[key]));
+  const cols=['来源','读到的 Tokens','可能重叠','计入总量'];
+  const compact=rows.map(([name,...ns])=>'<div><h4>'+esc(name)+'</h4><dl>'+ns.map((n,i)=>'<dt>'+cols[i+1]+'</dt><dd>'+esc(n)+'</dd>').join('')+'</dl></div>').join('');
+  return card({cls:'reconcile',title:'用量核对 · 全部来源',sub:notes.join(' · '),body:matrix(cols,rows)+'<div class="reconcile-list">'+compact+'</div>'});
 }
 function coverageMetrics(R){
   const T=R.totals;
@@ -613,6 +648,7 @@ function coverageMetrics(R){
     ['工具成功率',ratio(T.toolResults,T.toolCalls,'次'),'有返回状态的调用'],
     ['API 成本',R.cover.cost||'—','仅计有金额或可按分项估价的记录']
   ];
+  if(T.addedTokens)rows.unshift(['代理与导入',ratio(T.addedTokens,T.tokens,'Tokens'),T.independentTokens?'其中独立用量 '+fI(T.independentTokens)+' Tokens':'按重叠范围补差']);
   return card({title:'统计样本',body:matrix(['指标','已覆盖','统计范围'],rows)});
 }
 function hero(R, D) {
@@ -641,8 +677,9 @@ function hero(R, D) {
     </div>
     <div class="ring-cap" style="text-align:left;margin-top:18px">数据来源：${esc(src)}${PUBLIC?"":` · ${fI(R.meta.files)} 个文件 · 时区 ${esc(R.meta.tz)}`}${dataNote}</div>
     <details class="methods"><summary>统计口径</summary>
-      <p>Token 总量包含缓存读写与子线程。仅按日志记录统计，缺失的日期留空。</p>
+      <p>Token 总量包含缓存读写与子线程。仅覆盖已读取的记录，缺失的日期留空。</p>
       ${multi?`<p>${T.split?'可拆分的用量占 '+fPct(T.split/T.tokens)+'，缓存命中率仅按这些记录的上下文计算。':'当前用量缺少输入与缓存的拆分记录。'}</p>
+      ${T.addedTokens?'<p>含代理或文件补充的 '+fI(T.addedTokens)+' Tokens。汇总核对可能存在重叠或遗漏，详情见「覆盖」。</p>':''}
       ${C.lines?'<p>新增行数仅统计 '+esc(C.lines)+' 的记录。</p>':''}
       ${C.hours?'<p>活跃时长来自 '+esc(C.hours)+'，并行会话的时间可能重叠。</p>':''}
       <p>时段分布依据带时间的记录。不同工作台提供的明细范围可能不同。</p>`:''}
@@ -697,6 +734,7 @@ function build(R,raw=null) {
   h += chapter('04', 'models', '模型', D.main.name==='模型未标明'?'模型标识缺失':`${esc(modelName(D.main.name))} 是你的年度主力`,
     card({ span: 5, cls: 'accent', body: `<div class="stat"><div class="sl">年度主力模型</div><div class="sv" style="font-size:clamp(34px,3.6vw,48px)">${esc(modelName(D.main.name))}</div><div class="sn mono">${esc(D.main.name)}</div></div><div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('token 占比', fPct(D.mainShare, 0))}${statT('回复轮次', D.main.msgs)}${statT('输出', D.main.out)}</div>` }) +
     card({ span: 7, title: '模型排行', sub: '按全部 tokens 排序', body: rankBars(R.models.slice(0, 8).map((m) => ({ name: modelName(m.name), value: m.tokens, extra: `${m.msgs?fI(m.msgs)+" 轮回复":"轮次缺失"} · 输出 ${fT(m.out)}` })), { w: 150 }), table: { cols: ['模型', 'tokens', '回复轮次', '输出', '缓存读取'], rows: R.models.map((m) => [m.name, fI(m.tokens), fI(m.msgs), fI(m.out), fI(m.cacheR)]) } }) +
+    familyCard(R)+
     card({ span: 8, title: `模型更替 · 按${mk.length >= 2 || (PUBLIC&&!R.daily[0]?.models) ? '月' : B.unit}`, sub: '每根柱子是一期的 tokens，按模型堆叠', body: colChart(sItems, { W: 760, H: 270, stack: stackSeries, labelPeak: false }) + `<div class="legend">${stackSeries.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}${sItems.some((i) => i._other) ? '<span><i style="background:var(--c-other)"></i>其他</span>' : ''}</div>`, table: { cols: ['期', ...stackSeries.map((s) => s.name), '其他'], rows: sItems.map((it) => [it.label, ...stackSeries.map((s) => fI(it.models[s.key] || 0)), fI(it._other || 0)]) } }) +
     card({ span: 4, body: `<div class="ch"><div><h3>思考强度</h3><p>${multi?esc(C.effort||"缺少强度记录")+" · 按来源记录计数":"每轮回复使用的 effort 档位"}</p></div></div>${segBar(effs, { thin: true, fmt: fT, legendCol: true })}<div style="margin-top:26px" class="ch"><div><h3>日志来源</h3><p>报告读取了哪些工具的本地日志</p></div></div>${segBar((R.meta.sources || []).map((s, i) => ({ name: s.name, value: s.tokens, color: CAT[i] || "var(--c-other)" })), { thin: true, legendCol: true })}` }));
   /* 05 项目 */
@@ -958,7 +996,7 @@ function sourceChapter(R) {
   return chapter('＋','sources','工作台',scope+'合计 '+fI(total)+' Tokens',
     card({title:'用量与覆盖区间',body:matrix(['来源','Tokens','占比','主会话','子线程','用量日期'],workRows)})+
     accounting(R)+
-    card({span:7,title:'数据精度',sub:'日汇总只补充缺少明细的日期',body:segBar(Object.entries(R.quality).map(([name,value])=>({name,value})),{thin:true,legendCol:true,fmt:fI})})+
+    card({span:7,title:'数据精度',sub:'历史日汇总包含代理补差和导入用量',body:segBar(Object.entries(R.quality).map(([name,value])=>({name,value})),{thin:true,legendCol:true,fmt:fI})})+
     card({span:5,title:'主会话和子线程',sub:'子线程用量已计入合计',body:segBar([{name:'主会话及未区分记录',value:total-sub},{name:'已标记的子线程',value:sub}],{thin:true,legendCol:true,fmt:fI})})+
     card({title:'月度用量',sub:'切换数据表查看各工作台每月的统计',body:'<div class="scroll-x monthly">'+colChart(data,{W:920,H:245,tipExtra:d=>d.tokens?'按记录日期归档':'无记录'})+'</div>',
       table:{cols:['月份','合计',...rows.map(s=>s.name)],rows:data.map(d=>[d.label,...[d.tokens,...d.by].map(x=>x?fI(x):'—')])}}));
@@ -967,7 +1005,7 @@ function coverageChapter(raw,R) {
   const activity=raw.meta.sources.filter(s=>!s.tokens);
   const notes=raw.meta.sources.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.note)}${Object.entries(s.errors).map(([k,n])=>' · '+esc(k)+' × '+n).join('')}</p></div>`).join('');
   return chapter('＋','coverage','覆盖范围','本机数据覆盖情况',
-    (R?coverageMetrics(R):'')+
+    reconciliationCard(raw)+(R?coverageMetrics(R):'')+
     (activity.length?card({title:'只有活动记录，未计入总量',body:matrix(['来源','会话','记录日期'],activity.map(s=>[s.name,s.sessions,s.daily[0].date+' 至 '+s.daily.at(-1).date]))}):'')+
     card({title:'各工作台的统计方法',body:'<div class="coverage-list">'+notes+'</div>'})+
     (raw.meta.skipped?.length?card({title:'未纳入的来源',body:'<div class="coverage-list">'+raw.meta.skipped.map(s=>`<div><b>${esc(s.name)}</b><p>${esc(s.reason)}</p></div>`).join('')+'</div>'}):''));

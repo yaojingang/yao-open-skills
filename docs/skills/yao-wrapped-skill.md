@@ -25,6 +25,21 @@
 
 > 用 AI 年度报告比较 2026 年 Codex 和 Claude Code 的月度用量。只生成纯离线报告，关闭排行榜入口。
 
+## 导入 API 用量
+
+> 帮我汇总 2026 年全部工作台和附带的 API 用量文件，按可能重叠处理。生成年度报告，告诉我 GPT 系列一共用了多少 Token，还有哪些渠道未统计。
+
+支持 CC Switch 本机记录及用户指定的 CSV、JSON、JSONL，可导入 OpenAI Usage API 的 completions 分桶结果和中转站用量。导出文件只在本机读取。ChatGPT 网页和桌面端缺少可核验记录时不计入。
+
+```sh
+node scripts/extract.mjs --year 2026 --usage usage.csv --out data.json
+node scripts/build.mjs --data data.json --out annual.html
+```
+
+同一天，本地 GPT 日志 8000 万，导出汇总 2 亿，默认补 1.2 亿，总计 2 亿。若能确认这 2 亿全部来自另一个独立账户，可把 `--usage` 换成 `--independent-usage`，合计 2.8 亿。打开「覆盖」核对差额，在「模型」查看 GPT、Claude 和 Gemini 等系列的总量。
+
+在技能目录执行上面的命令。详见[列名与去重规则](../../skills/yao-wrapped-skill/references/data-schema.md#导入用量)。
+
 ## 安装前检查
 
 解压后可直接打开[技能概览](../../skills/yao-wrapped-skill/reports/skill-overview.html)和[安装审查报告](../../skills/yao-wrapped-skill/reports/review-studio.html)。[权限声明](../../skills/yao-wrapped-skill/security/permission_policy.json)列出本机文件写入、子进程和可选联网的范围。确认分享前可预览公开字段。需要全程离线时，提取命令 `extract.mjs` 加 `--offline-prices`，构建命令 `build.mjs` 加 `--no-share`。
@@ -35,7 +50,7 @@
 - 在「工作台」查看可核算的 API 成本。v0.12.0 保留已有金额，缺价时自动查询厂商公开价目表，按同款或相近模型估算。查询只访问固定价格页，用量数据留在本机。离线时使用随包价格表和本机单价。记录金额与估算金额分列展示，缺少计价依据时显示「—」。实际支出以账单为准。
 - 在「关键词」查看词云或切换到数据表。切换工作台后，词频和排版会随所选范围更新。
 - 在「海报」下载手机竖版（1080 × 1920）或电脑横版（1920 × 1080）。海报跟随当前筛选，关键词默认隐藏。
-- 统计范围取决于本机保留的日志。只有活动记录的来源单列，缺失用量不作估算。Token 合计可能包含缓存和子线程。详见[统计口径](../../skills/yao-wrapped-skill/references/data-schema.md)。
+- 统计范围取决于本机保留的日志和你提供的导出文件。只有活动记录的来源单列，缺失用量不作估算。Token 合计可能包含缓存和子线程。详见[统计口径](../../skills/yao-wrapped-skill/references/data-schema.md)。
 
 ## 自愿上榜
 
