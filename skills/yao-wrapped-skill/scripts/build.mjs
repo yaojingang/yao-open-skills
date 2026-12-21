@@ -51,7 +51,9 @@ if (annual && !showcase && !real.meta?.demo && !argv.includes('--no-share')) {
 const safe = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
 const tpl = fs.readFileSync(path.join(here, '..', 'assets', 'report.template.html'), 'utf8');
 for (const mark of ['/*__DEMO__*/null', '/*__REAL__*/null', '/*__CONFIG__*/{ showcase: false, shareUrl: null }']) if (!tpl.includes(mark)) fail(`模板缺少占位符 ${mark}`);
-const renderer=fs.readFileSync(path.join(here,'..','assets','poster.mjs'),'utf8').replace(/^export /gm,'');
+const inlineModule = name => fs.readFileSync(path.join(here,'..','assets',name),'utf8')
+  .replace(/^import qrcode from .*;$/gm,'').replace(/^export default qrcode;$/gm,'').replace(/^export /gm,'');
+const renderer = [inlineModule('poster.mjs'), ...(shareUrl ? [inlineModule('qrcode.mjs'),inlineModule('poster-link.mjs')] : [])].join('\n');
 if(!tpl.includes('/*__POSTER__*/')) fail('模板缺少海报占位符');
 const out = path.resolve(opt('out'));
 const html = tpl

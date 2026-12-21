@@ -1,5 +1,5 @@
 // Shared with share-server/static/poster.mjs. Keep this renderer independent of page CSS.
-export function posterSvg(sub, format = 'mobile', rank = null) {
+export function posterSvg(sub, format = 'mobile', rank = null, code = null) {
   const wide = format === 'desktop', W = wide ? 1920 : 1080, H = wide ? 1080 : 1920;
   const T = sub.totals, fg = '#f9f3e7', muted = '#c2b6a3', orange = '#ff833d';
   const xml = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -18,7 +18,7 @@ export function posterSvg(sub, format = 'mobile', rank = null) {
   const date = s => s.slice(5).replace('-','.');
   const years = sub.range[0].slice(0,4)===sub.range[1].slice(0,4)?String(sub.year):sub.range.map(s=>s.slice(0,4)).join('–');
   const scope = sub.sources?.length===1 ? sub.sources[0] : sub.sources?.length ? sub.sources.length+' 个工作台' : '全部工作台';
-  const model = String(sub.mainModel||'模型未标明').replace(/^gpt-/,'GPT-').replace(/^claude-(\w+)-(\d+)-(\d+).*$/i,(_,f,a,b)=>'Claude '+f[0].toUpperCase()+f.slice(1)+' '+a+'.'+b);
+  const model = String(sub.mainModel||'模型未标明').replace(/^gpt-/,'GPT-').replace(/-sol$/,' Sol').replace(/^claude-(\w+)-(\d+)-(\d+).*$/i,(_,f,a,b)=>'Claude '+f[0].toUpperCase()+f.slice(1)+' '+a+'.'+b);
   const val = T.tokens/1e8, val2=T.tokens/1e4;
   const unit = val>=1?'亿':val2>=1?'万':'';
   const num = val>=1?String(+val.toFixed(val>=1000?0:val>=100?1:2)):val2>=1?String(+val2.toFixed(val2>=100?0:1)):number(T.tokens);
@@ -49,11 +49,14 @@ export function posterSvg(sub, format = 'mobile', rank = null) {
     const left=x+Math.round(w/3*i);
     return text(left,y+85,number(v),number(v).length>7?43:55,650)+text(left,y+138,l,wide?28:32,400,muted);
   }).join('');
+  const qrSize=wide?172:208, qrX=wide?x+w-qrSize:right-qrSize, qrY=H-qrSize-(wide?17:36);
+  const available=code?w-qrSize-24:w;
+  const badge=code?`<g aria-label="个人页二维码" transform="translate(${qrX} ${qrY}) scale(${qrSize/code.side})"><rect width="${code.side}" height="${code.side}" rx="1.6" fill="#fff"/><path fill="#100e0b" shape-rendering="crispEdges" d="${code.path}"/></g>`:'';
   let tags='',offset=0;
   for(const word of (sub.keywords||[]).slice(0,5)){
     const name=clip(word,8), width=approx(name)*29+48;
-    if(offset+width>w)break;
-    tags+=`<rect x="${x+offset}" y="${H-123}" rx="29" width="${width}" height="58" fill="#291e14" stroke="#583720" stroke-width="1.5"/>`+text(x+offset+width/2,H-84,name,28,500,'#ffbf87','middle');
+    if(offset+width>available)break;
+    tags+=`<rect x="${x+offset}" y="${H-(code?(wide?135:184):123)}" rx="29" width="${width}" height="58" fill="#291e14" stroke="#583720" stroke-width="1.5"/>`+text(x+offset+width/2,H-(code?(wide?96:145):84),name,28,500,'#ffbf87','middle');
     offset+=width+14;
   }
   const by = sub.nickname ? clip(sub.nickname,13)+(rank?'   ·   #'+number(rank.rank):'') : 'AI WRAPPED';
@@ -69,14 +72,15 @@ export function posterSvg(sub, format = 'mobile', rank = null) {
   <text x="${x-6}" y="${vY}" font-weight="700" fill="${fg}"><tspan font-size="${numSize}" letter-spacing="-6">${num}</tspan><tspan dx="16" font-size="70" fill="${orange}">${unit}</tspan><tspan dx="20" font-size="38" fill="${muted}">Tokens</tspan></text>
   ${text(x,vY+113,clip(sub.persona,14),wide?56:62,650)}
   ${line(x,y,x+w,y)}${cols}${line(x,y+190,x+w,y+190)}
-  ${text(x,y+273,'主力模型',wide?29:33,450,muted)}
-  ${text(x+(wide?166:188),y+273,clip(model,wide?16:18),wide?35:39,600)}
-  ${tags||text(x,H-80,'AI WRAPPED    /    '+years,26,500,orange,'start',4)}
+  ${text(x,y+(code?249:273),'主力模型',wide?29:33,450,muted)}
+  ${text(x+(wide?166:188),y+(code?249:273),clip(model,code?(wide?12:13):(wide?16:18)),wide?35:39,600)}
+  ${code?text(x,H-(wide?38:68),clip(code.host,22),wide?30:34,500,orange,'start',1):tags||text(x,H-80,'AI WRAPPED    /    '+years,26,500,orange,'start',4)}
+  ${code?tags+badge:''}
   </svg>`;
 }
 
 // The browser rasterizes the same self-contained SVG used for preview.
-export async function downloadPoster(svg, filename) {
+export async function posterPng(svg) {
   const src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
   try {
     const img=new Image();
@@ -88,10 +92,14 @@ export async function downloadPoster(svg, filename) {
     c.getContext('2d').drawImage(img,0,0);
     const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
     if(!blob)throw new Error('无法生成 PNG');
+    return blob;
+  } finally { URL.revokeObjectURL(src); }
+}
+export async function downloadPoster(svg,filename,ready=null){
+    const blob=ready||await posterPng(svg);
     const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:filename});
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-  } finally { URL.revokeObjectURL(src); }
 }

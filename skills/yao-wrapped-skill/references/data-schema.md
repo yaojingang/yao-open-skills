@@ -88,7 +88,8 @@ CC Switch 本机 usage_daily_rollups 只补 Claude Code 和 Gemini CLI 缺失用
 | `persona` / `radar` / `peakHour` | 年度人格、六维画像分数（0–100）、指令高峰小时 |
 | `sources` | 有 Token 记录的工作台名称，最多 17 项 |
 | `workbenches` | v2 按 sources 顺序列出每个工作台的 id、tokens、sessions。排除仅有活动记录的来源。未识别的会话数为 null |
-| `keywords`（可选） | 用户勾选「公开关键词」后才发送，最多 20 个 |
+| `coverage`（v2） | 可拆分的 Token 数 splitTokens、提供新增行数和时长记录的工作台标识 lines 和 hours。旧提交可省略 |
+| `keywords`（可选） | 用户勾选「公开关键词」后才发送，本版最多 10 个 |
 
 打开或切换报告、生成 PNG 均不联网。手动加载、切换榜单维度或确认提交、更新、删除时才访问服务。年内跨工作台提交在综合榜，单个来源在各自的榜单。跨年数据和示例数据不参与实时榜单。活动时长按会话累加，多个会话可重叠。缺失的统计字段和雷达维度可用 null 表示。项目只发送 totals.projects 数量，拒绝项目明细。
 

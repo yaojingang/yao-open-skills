@@ -15,3 +15,16 @@ for(const [fmt,size] of [['mobile','1080 1920'],['desktop','1920 1080']]){
   assert.ok(!result.includes('文档'));
 }
 console.log('PASS · 双版海报尺寸、工作台、缺失值、转义和隐私');
+
+const {posterCode}=await import('../assets/poster-link.mjs');
+const qr=posterCode('https://example.org','public-id');
+assert.ok(qr.path && qr.side>28);
+assert.equal(posterCode('file:///local','private-id'),null);
+for(const format of ['mobile','desktop']){
+  const card=posterSvg({...sample,keywords:['开发']},format,null,qr);
+  assert.match(card,/个人页二维码/);
+  assert.match(card,/example\.org/);
+  assert.match(card,/开发/);
+  assert.doesNotMatch(posterSvg(sample,format),/个人页二维码/);
+}
+console.log('PASS · 二维码与关键词独立，未提交时无二维码');

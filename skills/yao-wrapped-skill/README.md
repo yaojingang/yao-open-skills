@@ -1,4 +1,4 @@
-# AI 年轮 · Yao Wrapped 0.7.0
+# AI 年轮 · Yao Wrapped 0.8.0
 
 把本机工作台的年度用量、日期、模型和项目数整理成一份可离线查看的 HTML。右上角可切换工作台，月度表逐列对照来源。保留原版节奏、作息、Token、模型、项目、任务、工具、关键词和画像九章。手机和电脑海报随筛选更新，默认隐藏关键词。
 
@@ -33,3 +33,9 @@ node scripts/build.mjs --data ai-wrapped-data.json --out AI年轮-2026.html
 ## 自测
 
 在技能目录执行 python3 evals/test_sources.py、node evals/test_privacy.mjs、node evals/test_poster.mjs 和 node evals/test_share.mjs。测试在临时目录构造独立样本，不依赖真实日志。
+
+## 0.8.0
+
+章节保留编号与标题。首页可展开「统计口径」，画像区增加年度解读。同年同榜满 5 人后显示名次。公开页提供带个人页二维码的海报。本地报告在成功提交或载入本人公开记录后，可自行勾选「附上个人页二维码」。此开关仅用于当前范围，独立于关键词选项。
+
+多工作台提交预览增加统计范围。公开关键词最多 10 个，取消勾选并更新提交可将其移除。使用自建服务时，请先将后台升级到 0.2.4 或更高版本。二维码由内置的 qrcode-generator 2.0.4 在本地生成，MIT 许可见 assets/qrcode.mjs。
