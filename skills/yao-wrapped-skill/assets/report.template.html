@@ -254,6 +254,33 @@ a.btn{text-decoration:none}
 .year-reading{font-size:16px;line-height:1.8;color:var(--ink)}
 .print-tools [hidden]{display:none!important}
 #poster img{-webkit-touch-callout:default}
+[hidden]{display:none!important}
+.public .topbar .wrap{gap:12px}
+.public .topbar a.btn{color:var(--ink);padding:0 12px}
+.public .topbar a.primary{color:#1a0d04}
+.public .hero h1,.public .stat .sv{overflow-wrap:anywhere}
+.public .hero .share-actions{margin-top:20px}
+.public #lb-me a.btn{color:var(--ink)}
+.public .topbar .seg:empty{display:none}
+@media(max-width:960px){
+ .public .nav{display:none}
+ .public .brand{margin-right:auto}
+ .public .topbar .wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 24px}
+ .public .topbar a.btn{display:inline-flex;font-size:12px;height:32px;padding:0 9px}
+ .public #source-select{font-size:13px;margin-left:auto}
+}
+@media(max-width:620px){
+ .public .topbar .wrap{display:grid;grid-template-columns:1fr auto auto}
+ .public #source-select{grid-row:2;grid-column:2/-1;max-width:100%;width:100%}
+ .public .topbar .return{grid-row:2;grid-column:1;justify-self:start}
+ .public .chapter{scroll-margin-top:94px}
+ .public .brand{font-size:14px;gap:5px;white-space:nowrap}
+}
+@media(max-width:359px){
+ .public .topbar .wrap{padding:8px 14px}
+ .public .topbar a.btn{padding:0 7px}
+ .public .brand{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -277,9 +304,10 @@ a.btn{text-decoration:none}
 const DATASETS = { demo: /*__DEMO__*/null, real: /*__REAL__*/null };
 const CONFIG = /*__CONFIG__*/{ showcase: false, shareUrl: null };
 // LIVE：真实报告 + 配置了分享系统地址，才会出现提交入口和实时榜单
-const SHARE = String(CONFIG.shareUrl || '').replace(/\/+$/, '');
-const LIVE = !CONFIG.showcase && !!SHARE && !DATASETS.real?.meta?.demo && DATASETS.real?.totals?.firstDay?.slice(0,4)===DATASETS.real?.totals?.lastDay?.slice(0,4);
-const SHARE_HOST = LIVE ? new URL(SHARE).host : '';
+const PUBLIC = CONFIG.publicView || null;
+const SHARE = String(PUBLIC ? location.origin : CONFIG.shareUrl || '').replace(/\/+$/, '');
+const LIVE = !PUBLIC && !CONFIG.showcase && !!SHARE && !DATASETS.real?.meta?.demo && DATASETS.real?.totals?.firstDay?.slice(0,4)===DATASETS.real?.totals?.lastDay?.slice(0,4);
+const SHARE_HOST = LIVE || PUBLIC ? new URL(SHARE).host : '';
 const localShare=LIVE && ['localhost','127.0.0.1','[::1]'].includes(new URL(SHARE).hostname);
 </script>
 <script>
@@ -399,6 +427,15 @@ const seqLegend = (a = '少', b = '多') => `<div class="legend" style="justify-
 const usageHint = (R,d) => R.multi ? (d.snapshot ? '含会话汇总 '+fT(d.snapshot) : '按记录日统计') : `${d.prompts} 条指令 · ${d.sessions} 次会话`;
 function ringChart(R, D, { size = 560, labels = true } = {}) {
   const year = D.year, N = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365, c = size / 2, r0 = size * .235, L = size * .2;
+  if(!R.daily.length){
+    const ratio=R.totals.activeDays/N;
+    const ticks=Array.from({length:N},(_,i)=>{
+      const a=(i/N-.25)*2*Math.PI, x=Math.cos(a), y=Math.sin(a);
+      const lit=i<R.totals.activeDays, end=r0+(lit?L*.72:L*.4);
+      return `<line x1="${c+x*r0}" y1="${c+y*r0}" x2="${c+x*end}" y2="${c+y*end}" stroke="${lit?'var(--accent)':'var(--line-2)'}" stroke-width="1.8"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="活跃日占全年 ${fPct(ratio)}">${ticks}<text x="50%" y="50%" text-anchor="middle" style="font-size:58px;font-weight:700;fill:var(--ink)">${R.totals.activeDays}</text><text class="ax" x="50%" y="56%" text-anchor="middle" style="font-size:15px">活跃天数</text></svg>`;
+  }
   const map = new Map(R.daily.map((d) => [d.date, d])), max = Math.max(...R.daily.map((d) => d.tokens), 1), sc = qscale(R.daily.map((d) => d.tokens));
   let bars = '', dots = '', peak = null; const sw = size / 560 * 1.7;
   for (let i = 0; i < N; i++) {
@@ -435,6 +472,7 @@ function calendar(R, D) {
   return `<div class="scroll-x"><svg viewBox="0 0 ${left + 54 * p} ${top + 7 * p}" style="min-width:720px" role="img" aria-label="日历热力图">${mon}${wl}${cells}</svg></div>${seqLegend()}`;
 }
 function buckets(R) {
+  if(!R.daily.length)return {unit:'月',items:Object.entries(R.modelByMonth).sort().map(([label,models])=>({label,models,tick:+label.slice(-2)+'月',tokens:sum(Object.values(models))}))};
   const ds = R.daily, first = pd(ds[0].date), last = pd(ds[ds.length - 1].date), span = Math.round((last - first) / 864e5) + 1, map = new Map(ds.map((d) => [d.date, d])), out = [];
   const add = (b, d) => { if (!d) return; b.tokens += d.tokens; b.prompts += d.prompts; b.sessions += d.sessions; for (const k in d.models) b.models[k] = (b.models[k] || 0) + d.models[k]; };
   if (span <= 70) {
@@ -513,8 +551,8 @@ function scatter(R) {
   let g = ''; for (let e = ly0; e <= ly1; e++) g += `<line x1="${l}" x2="${W - r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="var(--line)"/><text class="ax" x="${l - 8}" y="${Y(10 ** e) + 3.5}" text-anchor="end">${fA(10 ** e)}</text>`;
   for (const v of [1, 2, 5, 10, 20, 50, 100, 200].filter((v) => v <= xm * 1.15)) g += `<text class="ax" x="${X(v / 1.09)}" y="${H - 18}" text-anchor="middle">${v}</text>`;
   g += `<text class="ax" x="${l + pw / 2}" y="${H - 2}" text-anchor="middle">每次会话的指令数（对数）→</text>`;
-  const jit = (s, i) => s.prompts * (1 + (((i * 2654435761) >>> 0) / 4294967296 - .5) * .16);
-  const dots = ss.slice().sort((a, b2) => b2.hours - a.hours).map((s, i) => `<circle class="mk" cx="${X(jit(s, i)).toFixed(1)}" cy="${Y(s.tokens).toFixed(1)}" r="${(3.5 + Math.sqrt(s.hours / hm) * 9).toFixed(1)}" fill="var(--c1)" fill-opacity=".55" stroke="var(--surface)" stroke-width="1.5" ${tip(s.date, fT(s.tokens) + ' tokens', `${s.prompts} 条指令 → ${fI(s.turns)} 轮行动;活跃 ${s.hours} 小时`)}/>`).join('');
+  const jit = (s, i) => PUBLIC?s.prompts:s.prompts * (1 + (((i * 2654435761) >>> 0) / 4294967296 - .5) * .16);
+  const dots = ss.slice().sort((a, b2) => b2.hours - a.hours).map((s, i) => `<circle class="mk" cx="${X(jit(s, i)).toFixed(1)}" cy="${Y(s.tokens).toFixed(1)}" r="${(3.5 + Math.sqrt(s.hours / hm) * 9).toFixed(1)}" fill="var(--c1)" fill-opacity=".55" stroke="var(--surface)" stroke-width="1.5" ${PUBLIC?tip(`${fI(s.hours)} 次会话`,`${s.prompts}–${2*s.prompts-1} 条指令`,`${fI(s.tokens)}–${fI(2*s.tokens-1)} tokens`):tip(s.date, fT(s.tokens) + ' tokens', `${s.prompts} 条指令 → ${fI(s.turns)} 轮行动;活跃 ${s.hours} 小时`)}/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="会话散点图">${g}${dots}</svg>`;
 }
 function wordCloud(words) {
@@ -551,13 +589,14 @@ function hero(R, D) {
   return `<section class="hero"><div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow">AI Wrapped · ${D.year} 年度协作报告 ${R.meta.demo ? '<span class="chip demo"><i></i>示例数据 · 用于展示设计</span>' : `<span class="chip"><i></i>${sourceName}</span>`}</div>
-        <h1>${D.period}，你和 AI 一起推动了</h1>
+        <div class="eyebrow">AI Wrapped · ${D.year} 年度协作报告 ${R.meta.demo ? '<span class="chip demo"><i></i>示例数据 · 用于展示设计</span>' : `<span class="chip"><i></i>${sourceName}${PUBLIC&&location.protocol==='file:'?' · 离线预览':''}</span>`}</div>
+        <h1>${PUBLIC?esc(PUBLIC.nickname)+(/[\u3400-\u9fff]$/.test(PUBLIC.nickname)?"的 ":" 的 ")+D.year+" AI 年轮":D.period+"，你和 AI 一起推动了"}</h1>
         <div class="hero-num${String(p.v).length>5?' compact':''}"><span data-count="${T.tokens}">${p.v}</span><small>${p.u}</small><em>Tokens</em></div>
         <div class="hero-unit">${T.firstDay} → ${T.lastDay}</div>
         <div class="persona-chip"><em>年度人格</em>${D.persona.title}</div>
+        ${PUBLIC?`<div class="share-actions"><a class="btn primary" href="#share">选择海报</a><button class="btn" data-act="copy-link" data-text="${esc(PUBLIC.url)}">${location.protocol==='file:'?'复制原分享链接':'复制链接'}</button></div>`:''}
       </div>
-      <div class="ring-wrap">${ringChart(R, D)}<div class="ring-cap">年轮图 · 每一根射线是一天，越长越亮代表当天归档用量越多</div></div>
+      <div class="ring-wrap">${ringChart(R, D)}<div class="ring-cap">${R.daily.length?"年轮图 · 每一根射线是一天，越长越亮代表当天归档用量越多":"年轮图 · 橙色代表全年活跃天数占比"}</div></div>
     </div>
     <div class="kpis">
       <div class="kpi"><div class="sl">会话</div><div class="sv">${multi&&!T.sessions?"—":fI(T.sessions)}<small>次</small></div><div class="sn">${multi?(T.subagentRuns?`另有 ${fI(T.subagentRuns)} 个子线程`:"仅计有会话标识的记录"):`另有 ${fI(T.subagentRuns)} 次子代理委派`}</div></div>
@@ -566,7 +605,7 @@ function hero(R, D) {
       <div class="kpi"><div class="sl">${multi?"明细活跃时长":"活跃时长"}</div><div class="sv">${fI(T.activeHours)}<small>小时</small></div><div class="sn">${multi?(T.activeHours!=null?"含并行会话的时间":"缺少连续事件时间") : `最长连续 ${T.longestStreak} 天`}</div></div>
       <div class="kpi"><div class="sl">API 等价成本</div><div class="sv">${T.costUSD==null?"—":"$"+fI(T.costUSD)}</div><div class="sn">${multi?(C.cost?esc(C.cost)+" 明细，非实付":"缺少成本字段"):"按官方牌价折算，非实付"}</div></div>
     </div>
-    <div class="ring-cap" style="text-align:left;margin-top:18px">数据来源：${esc(src)} · ${fI(R.meta.files)} 个文件 · 时区 ${esc(R.meta.tz)}${dataNote}</div>
+    <div class="ring-cap" style="text-align:left;margin-top:18px">数据来源：${esc(src)}${PUBLIC?"":` · ${fI(R.meta.files)} 个文件 · 时区 ${esc(R.meta.tz)}`}${dataNote}</div>
     <details class="methods"><summary>统计口径</summary>
       <p>Token 总量包含缓存读写与子线程。仅按日志记录统计，缺失的日期留空。</p>
       ${multi?`<p>${T.split?'可拆分的用量占 '+fPct(T.split/T.tokens)+'，缓存命中率仅按这些记录的上下文计算。':'当前用量缺少输入与缓存的拆分记录。'}</p>
@@ -583,15 +622,26 @@ function build(R,raw=null) {
   const sample=(label,n,unit,note)=>stat(label,n==null?'—':n,n==null?'':unit,n==null?'缺少对应字段':note);
   if(multi)h+=sourceChapter(R);
   /* 01 节奏 */
+  if(!R.daily.length){
+    let subtotal=0;
+    const monthly=B.items.map(b=>({...b,v:subtotal+=b.tokens}));
+    h+=chapter('01','rhythm','节奏',`${T.activeDays} 个活跃日，最长连续 ${T.longestStreak} 天`,
+      card({span:8,title:'按月累计用量',body:colChart(monthly,{key:'v',W:720,H:210}),table:{cols:['月份','累计 tokens'],rows:monthly.map(m=>[m.label,fI(m.v)])}})+
+      card({span:4,body:`<div class="divide">${stat('活跃天数',T.activeDays,'天')}${stat('最长连续活跃',T.longestStreak,'天')}${noData('未公开逐日日历与里程碑')}</div>`}));
+  }else{
   let cum = 0; const dmap = new Map(R.daily.map((d) => [d.date, d])), cp = [], f0 = pd(T.firstDay), stepT = Math.max(1, Math.ceil(D.spanDays / 7)); let lastM = -1;
   for (let i = 0; i < D.spanDays; i++) { const dt = new Date(f0.getFullYear(), f0.getMonth(), f0.getDate() + i), d = dmap.get(dk(dt)); cum += d ? d.tokens : 0; let tick = ''; if (D.spanDays > 70) { if (dt.getDate() === 1 || i === 0) { if (dt.getMonth() !== lastM) { tick = (dt.getMonth() + 1) + '月'; lastM = dt.getMonth(); } } } else if (i % stepT === 0) tick = md(dt); cp.push({ label: dk(dt), v: cum, tick }); }
   const ms = [1e8, 5e8, 1e9, 5e9, 1e10, 5e10, 1e11].filter((m) => m < T.tokens * .93).slice(-3).map((m) => { const i = cp.findIndex((p) => p.v >= m); return { i, label: `突破 ${fT(m)} · ${md(cp[i].label)}` }; });
   h += chapter('01', 'rhythm', '节奏', `${T.activeDays} 天有记录，归档用量最高的是 ${md(D.busiest.date)}`,
-    card({ span: 12, title: '全年日历', sub: '每个方格是一天，颜色越亮当天归档用量越多', body: D.spanDays>366?[...new Set(R.daily.map(d=>d.date.slice(0,4)))].map(y=>'<h4>'+y+' 年</h4>'+calendar(R,{...D,year:+y})).join(''):calendar(R, D), table: { cols: ['日期', 'tokens', '指令', '会话', 'AI 行动轮次'], rows: R.daily.map((d) => [d.date, fI(d.tokens), d.prompts||'—', d.sessions||'—', fI(d.turns||null)]) } }) +
+    card({ span: 12, title: '全年日历', sub: '每个方格是一天，颜色越亮当天归档用量越多', body: D.spanDays>366?(PUBLIC?[String(R.meta.year)]:[...new Set(R.daily.map(d=>d.date.slice(0,4)))]).map(y=>'<h4>'+y+' 年</h4>'+calendar(R,{...D,year:+y})).join(''):calendar(R, D), table: { cols: ['日期', 'tokens', '指令', '会话', 'AI 行动轮次'], rows: R.daily.map((d) => [d.date, fI(d.tokens), d.prompts||'—', d.sessions||'—', fI(d.turns||null)]) } }) +
     card({ span: 8, title: `每${B.unit} token 消耗`, sub: '柱高 = 当期全部 tokens（含缓存读写）', body: colChart(B.items, { W: 760, H: 350, tipExtra: (it) => `${it.prompts||"—"} 条指令 · ${it.sessions||"—"} 会话日` }), table: { cols: [B.unit, 'tokens', '指令', '会话日'], rows: B.items.map((b) => [b.label, fI(b.tokens), b.prompts||'—', b.sessions||'—']) } }) +
     card({ span: 4, body: `<div class="divide">${stat('最长连续活跃', T.longestStreak, '天', `止于 ${T.streakEnd}`, 'big')}${stat('归档峰值', md(D.busiest.date), '', `${fT(D.busiest.tokens)} tokens · ${D.busiest.prompts||"—"} 条指令`)}${stat('周末仍在线', multi&&!T.timed?'—':fPct(D.weekend, 0), '', '周六日发出的指令占比')}</div>` }) +
     card({ span: 12, title: '累计曲线与里程碑', sub: '全部 tokens 的累计值', body: lineChart('cum', cp, { W: 1100, H: 250, marks: ms }), table: { cols: ['日期', '累计 tokens'], rows: cp.filter((_, i) => i % Math.ceil(cp.length / 60) === 0 || i === cp.length - 1).map((p) => [p.label, fI(p.v)]) } }));
+  }
   /* 02 作息 */
+  if(PUBLIC&&!PUBLIC.report.clock)h+=chapter('02','clock','作息','作息分布未公开',
+    card({body:`<div class="stats-row c3">${sample('明细活跃时长',T.activeHours,'小时','含并行会话')}${stat('活跃日占统计区间',fPct(T.activeDays/D.spanDays))}${sample('AI 行动',T.assistantTurns||null,'轮','按记录汇总')}</div>`}));
+  else
   h += chapter('02', 'clock', '作息', multi&&!T.timed?'作息数据待补充':`${pad(D.peakHour)}:00 是你下指令的高峰，${D.peakWd}最拼`,
     (multi && !(T.timed) ? absent(8,'一周 × 24 小时','没有可定位到小时的用户指令') : card({ span: 8, title: '一周 × 24 小时', sub: '你在什么时候向 AI 发出指令', body: punch(R) + `<div class="stats-row c3 rule">${stat('深夜指令', fPct(D.night, 0), '', '22:00–05:00')}${stat('清晨指令', fPct(D.morning, 0), '', '05:00–09:00')}${stat('最拼的一天', D.peakWd, '', '指令最多的星期')}</div>`, table: { cols: ['星期', ...Array.from({ length: 24 }, (_, i) => pad(i))], rows: [1, 2, 3, 4, 5, 6, 0].map((w, i) => [WD[i], ...R.hourWeek[w]]) } })) +
     (multi && !(T.assistantTurns) ? absent(4,'24 小时时钟','缺少逐轮回复时间') : card({ span: 4, title: '24 小时时钟', sub: 'AI 行动轮次按小时分布', body: clock(R, D), table: { cols: ['小时', 'AI 行动', '指令'], rows: R.hourTurns.map((v, i) => [pad(i) + ':00', fI(v), D.hourP[i]]) } })));
@@ -607,18 +657,18 @@ function build(R,raw=null) {
   /* 04 模型 */
   const stackSeries = D.modelsTop.map((k) => ({ key: k, name: modelName(k), color: D.modelColor(k) }));
   const mk = Object.keys(R.modelByMonth).sort();
-  let sItems = mk.length >= 2 ? mk.map((m) => ({ label: m, tick: Number(m.slice(5)) + '月', models: R.modelByMonth[m] })) : B.items.map((b) => ({ ...b }));
+  let sItems = mk.length >= 2 || (PUBLIC&&!R.daily[0]?.models) ? mk.map((m) => ({ label: m, tick: Number(m.slice(5)) + '月', models: R.modelByMonth[m] })) : B.items.map((b) => ({ ...b }));
   sItems.forEach((it) => { it._other = sum(Object.entries(it.models).filter(([k]) => !D.modelsTop.includes(k)), (e) => e[1]); });
   const effs = R.efforts.map((e, i) => ({ ...e, color: SEQ[Math.max(1, 5 - i)] }));
   h += chapter('04', 'models', '模型', D.main.name==='模型未标明'?'模型标识缺失':`${esc(modelName(D.main.name))} 是你的年度主力`,
     card({ span: 5, cls: 'accent', body: `<div class="stat"><div class="sl">年度主力模型</div><div class="sv" style="font-size:clamp(34px,3.6vw,48px)">${esc(modelName(D.main.name))}</div><div class="sn mono">${esc(D.main.name)}</div></div><div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('token 占比', fPct(D.mainShare, 0))}${statT('回复轮次', D.main.msgs)}${statT('输出', D.main.out)}</div>` }) +
     card({ span: 7, title: '模型排行', sub: '按全部 tokens 排序', body: rankBars(R.models.slice(0, 8).map((m) => ({ name: modelName(m.name), value: m.tokens, extra: `${m.msgs?fI(m.msgs)+" 轮回复":"轮次缺失"} · 输出 ${fT(m.out)}` })), { w: 150 }), table: { cols: ['模型', 'tokens', '回复轮次', '输出', '缓存读取'], rows: R.models.map((m) => [m.name, fI(m.tokens), fI(m.msgs), fI(m.out), fI(m.cacheR)]) } }) +
-    card({ span: 8, title: `模型更替 · 按${mk.length >= 2 ? '月' : B.unit}`, sub: '每根柱子是一期的 tokens，按模型堆叠', body: colChart(sItems, { W: 760, H: 270, stack: stackSeries, labelPeak: false }) + `<div class="legend">${stackSeries.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}${sItems.some((i) => i._other) ? '<span><i style="background:var(--c-other)"></i>其他</span>' : ''}</div>`, table: { cols: ['期', ...stackSeries.map((s) => s.name), '其他'], rows: sItems.map((it) => [it.label, ...stackSeries.map((s) => fI(it.models[s.key] || 0)), fI(it._other || 0)]) } }) +
+    card({ span: 8, title: `模型更替 · 按${mk.length >= 2 || (PUBLIC&&!R.daily[0]?.models) ? '月' : B.unit}`, sub: '每根柱子是一期的 tokens，按模型堆叠', body: colChart(sItems, { W: 760, H: 270, stack: stackSeries, labelPeak: false }) + `<div class="legend">${stackSeries.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}${sItems.some((i) => i._other) ? '<span><i style="background:var(--c-other)"></i>其他</span>' : ''}</div>`, table: { cols: ['期', ...stackSeries.map((s) => s.name), '其他'], rows: sItems.map((it) => [it.label, ...stackSeries.map((s) => fI(it.models[s.key] || 0)), fI(it._other || 0)]) } }) +
     card({ span: 4, body: `<div class="ch"><div><h3>思考强度</h3><p>${multi?esc(C.effort||"缺少强度记录")+" · 按来源记录计数":"每轮回复使用的 effort 档位"}</p></div></div>${segBar(effs, { thin: true, fmt: fT, legendCol: true })}<div style="margin-top:26px" class="ch"><div><h3>日志来源</h3><p>报告读取了哪些工具的本地日志</p></div></div>${segBar((R.meta.sources || []).map((s, i) => ({ name: s.name, value: s.tokens, color: CAT[i] || "var(--c-other)" })), { thin: true, legendCol: true })}` }));
   /* 05 项目 */
   const stats=R.projectStats||{}, labels=['1 天','2–3 天','4–7 天','8–14 天','15–30 天','31 天以上'];
   const bins=(stats.bins||[]).map((value,i)=>({name:labels[i],value}));
-  const months=[...new Set(R.daily.map(d=>d.date.slice(0,4)))].flatMap(y=>Array.from({length:12},(_,i)=>{
+  const months=(PUBLIC?[String(R.meta.year)]:[...new Set(R.daily.map(d=>d.date.slice(0,4)))]).flatMap(y=>Array.from({length:12},(_,i)=>{
     const label=y+'-'+pad(i+1);
     return {label,tick:D.spanDays>366?(i===0?y:''):(i+1)+'月',v:stats.monthly?.[label]||0};
   }));
@@ -632,8 +682,8 @@ function build(R,raw=null) {
   /* 06 任务 */
   h += chapter('06', 'tasks', '任务', multi&&!T.pairedPrompts?'任务与会话明细':`每条指令平均对应 ${Number(D.autonomy.toFixed(D.autonomy<1?1:0))} 轮行动`,
     (multi && !(T.prompts) ? absent(5,'任务类型','缺少可用于分类的用户指令') : card({ span: 5, title: '任务类型', sub: '按指令内容自动归类', body: rankBars(R.taskTypes.map((t) => ({ ...t, extra: '占比 ' + fPct(t.value / Math.max(1, sum(R.taskTypes, (x) => x.value)), 0) })), { fmt: fI, w: 84 }) + `<div class="stats-row c3 rule">${sample('粘贴长文',T.pastes,'次',multi?esc(C.pastes):'')}${sample('图片与附件',T.images,'个',multi?esc(C.images):'')}${sample('联网搜索',T.webSearches,'次',multi?esc(C.search):'')}</div>`, table: { cols: ['任务类型', '指令数'], rows: R.taskTypes.map((t) => [t.name, fI(t.value)]) } })) +
-    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: '横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: { cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.slice(0, 80).map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
-    (multi && !(R.topSessions.length) ? absent(12,'年度长征 · 体量最大的会话','缺少单次会话用量') : card({ span: 12, title: '年度长征 · 体量最大的会话', sub: '按主会话 tokens 排序，隐去原始标题', body: `<ol class="toplist">${R.topSessions.slice(0, 6).map((s, i) => `<li><span class="no">${pad(i + 1)}</span><div style="min-width:0"><div class="tt">${esc(multi?s.title:s.date)}</div><div class="ts">${multi&&!s.turns?"仅会话总量":`${s.prompts} 条指令 → ${fI(s.turns)} 轮行动 · 活跃 ${s.activeHours} 小时`} · ${esc(modelName(s.model || ''))}</div></div><div class="tv">${fT(s.tokens)}<small>tokens</small></div></li>`).join('')}</ol>` })));
+    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: PUBLIC?'按指令数和用量分组，圆越大代表会话越多':'横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: PUBLIC?{cols:['指令范围','Token 范围','会话数'],rows:R.sessionList.map(s=>[s.prompts+'–'+(2*s.prompts-1),fI(s.tokens)+'–'+fI(2*s.tokens-1),s.hours])}:{ cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.slice(0, 80).map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
+    (multi && !(R.topSessions.length) ? absent(12,'年度长征 · 体量最大的会话','缺少单次会话用量') : card({ span: 12, title: '年度长征 · 体量最大的会话', sub: '按主会话 tokens 排序，隐去原始标题', body: `<ol class="toplist">${R.topSessions.slice(0, 6).map((s, i) => `<li><span class="no">${pad(i + 1)}</span><div style="min-width:0"><div class="tt">${esc(multi?s.title:s.date)}</div><div class="ts">${PUBLIC?"按用量排序":multi&&!s.turns?"仅会话总量":`${s.prompts} 条指令 → ${fI(s.turns)} 轮行动 · 活跃 ${s.activeHours} 小时`}${PUBLIC?'':' · '+esc(modelName(s.model || ''))}</div></div><div class="tv">${fT(s.tokens)}<small>tokens</small></div></li>`).join('')}</ol>` })));
   /* 07 工具 */
   const cats = fold(R.toolCats, 6);
   h += chapter('07', 'tools', '工具', T.toolCalls?`${fU(T.toolCalls,'次')}工具调用${T.toolResults?'，已知结果成功率 '+fPct(D.toolOk):''}`:'工具调用明细待补充',
@@ -645,7 +695,7 @@ function build(R,raw=null) {
   /* 08 关键词 */
   const lang = [{ name: '中文', value: R.prompt.lang.zh }, { name: '中英混合', value: R.prompt.lang.mixed }, { name: '英文', value: R.prompt.lang.en }];
   h += chapter('08', 'words', '关键词', R.keywords.length?`你的年度关键词是「${esc(R.keywords[0].name)}」`:'年度关键词待补充',
-    card({ span: 12, title: '关键词云', sub: '字号越大，样本中的出现次数越多', body: `<div id="cloud"></div>`, table: { cols: ['关键词', '出现次数'], rows: R.keywords.slice(0, 60).map((k) => [k.name, fI(k.value)]) } }) +
+    (PUBLIC&&!PUBLIC.report.words?absent(12,'关键词云','未公开关键词'):card({ span: 12, title: '关键词云', sub: '字号越大，样本中的出现次数越多', body: `<div id="cloud"></div>`, table: { cols: ['关键词', '出现次数'], rows: R.keywords.slice(0, 60).map((k) => [k.name, fI(k.value)]) } })) +
     (multi && !(T.prompts) ? absent(7,'指令长度分布','没有可用的指令长度样本') : card({ span: 7, title: '指令长度分布', sub: '每条指令的字符数', body: colChart(R.prompt.buckets.map((b) => ({ label: b.label + ' 字', tick: b.label, v: b.value })), { W: 640, H: 240, key: 'v', fmt: fI, color: 'var(--c2)' }), table: { cols: ['长度（字）', '指令数'], rows: R.prompt.buckets.map((b) => [b.label, fI(b.value)]) } })) +
     (multi && !(T.prompts) ? absent(5,'你用什么语言下指令','没有可用的指令语言样本') : card({ span: 5, body: `<div class="ch"><div><h3>你用什么语言下指令</h3></div></div>${segBar(lang, { thin: true, fmt: fI, legendCol: true })}<div class="stats-row c3" style="margin-top:auto;padding-top:26px">${stat('中位数', R.prompt.median, '字')}${stat('平均', R.prompt.avg, '字')}${stat('P90', fI(R.prompt.p90), '字')}</div>` })));
   /* 09 画像 */
@@ -663,12 +713,16 @@ function build(R,raw=null) {
   h += chapter('09', 'persona', '年度画像', `你的年度人格 · ${D.persona.title}`,
     card({ span: 5, title: '六维雷达', sub: '八类任务分布越均衡，多样性得分越高', body: radar(D.radar) + `<div style="margin-top:18px">${rankBars(D.radar.filter(d=>d.value!=null).map((d) => ({ name: d.name, label: `${d.name} · ${d.note}`, value: d.value })), { fmt: (v) => String(v), w: 150, color: 'var(--accent)' })}</div>`, table: { cols: ['维度', '得分', '口径'], num: true, rows: D.radar.map((d) => [d.name, d.value??'缺数据', d.note]) } }) +
     card({ span: 7, title: '年度徽章', sub: `已解锁 ${bdg.filter(b=>b[2]).length} / ${bdg.length} 枚`, body: `<div class="badges">${bdg.map(([n, d, ok]) => `<div class="badge ${ok ? '' : 'off'}"><span class="st">${ok==null?'缺数据':ok ? '已解锁' : '未解锁'}</span><div class="ic"></div><h4>${n}</h4><p>${d}</p></div>`).join('')}</div>` }) + reading(R,D));
-  if(multi)h+=coverageChapter(raw);
+  if(PUBLIC){
+    const fields=[['输入与缓存','tokens'],['新增行数','lines'],['活跃时长','hours'],['工具调用','tools'],['等价成本','cost'],['文件类型','files'],['思考时间','thinking']];
+    h+=chapter('＋','coverage','覆盖范围','各项指标的数据来源',
+      card({title:'工作台覆盖情况',body:matrix(['指标','提供明细的工作台'],fields.map(([title,key])=>[title,R.cover[key]||'缺少明细']))}));
+  }else if(multi)h+=coverageChapter(raw);
   /* 10 排行榜：仅展示版（--showcase）渲染，榜单为模拟数据 */
   if (CONFIG.showcase) h += chapter('10', 'rank', '排行榜', `全站第 ${fI(D.rank.tokens)} 名，超过 ${fPct(D.pct.tokens)} 的用户`,
     card({ span: 5, cls: 'accent', body: `<div class="stat big"><div class="sl">Token 总榜排名</div><div class="sv">#${fI(D.rank.tokens)}</div><div class="sn">共 ${fI(D.N)} 人参与</div></div><div style="margin-top:22px">${distCurve(D, T.tokens)}</div><div class="stats-row c3 rule" style="margin-top:14px">${stat('活跃天数榜', '#' + fI(D.rank.activeDays))}${stat('项目数榜', '#' + fI(D.rank.projects))}${stat('连击榜', '#' + fI(D.rank.longestStreak))}</div>` }) +
     `<section class="card s7 reveal"><header class="ch"><div><h3>排行榜</h3><p>切换维度查看你的位置</p></div><div class="seg" role="group" aria-label="榜单维度" id="lb-tabs">${[['tokens', 'Token'], ['activeDays', '活跃天数'], ['projects', '项目数'], ['longestStreak', '连击']].map(([k, n], i) => `<button data-lb="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div></header><div id="lb-list"></div></section>`);
-  if (LIVE) h += chapter('10', 'rank', '排行榜', '把你的数字放进榜单，看看排在哪',
+  if (LIVE || PUBLIC) h += chapter('10', 'rank', '排行榜', PUBLIC?(R.meta.sources.length===1?esc(R.meta.sources[0].name):'综合')+'排行榜':'把你的数字放进榜单，看看排在哪',
     card({ span: 5, cls: 'accent', body: `<div id="lb-me"></div>` }) +
     `<section class="card s7 reveal"><header class="ch"><div><h3>排行榜</h3><p>按年份和工作台统计，满 5 人显示名次</p></div><div class="seg" role="group" aria-label="榜单维度" id="lb-tabs">${[['tokens', 'Token'], ['activeDays', '活跃天数'], ['projects', '项目数'], ['longestStreak', '连击']].map(([k, n], i) => `<button data-lb="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div></header><div id="lb-list"></div></section>`);
   const figure=(fmt,title,w,h)=>`<figure><img id="preview-${fmt}" width="${w}" height="${h}" alt="${title}预览"><figcaption><button class="btn primary lg" data-format="${fmt}" data-act="png"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载${title}</button><span>${w} × ${h} · PNG</span></figcaption></figure>`;
@@ -697,11 +751,13 @@ function currentScope(){
   const ss=state.R.meta.sources||[];
   return !state.R.multi?'all':ss.length===1?ss[0].id:'all';
 }
+/* local:start */
 const store = {
   key: () => `ai-wrapped:${SHARE}:${state.D.year}`+(state.R.multi?':'+currentScope():''),
   get() { try { return JSON.parse(localStorage.getItem(this.key())); } catch { return null; } },
   set(v, key=this.key()) { try { v ? localStorage.setItem(key, JSON.stringify(v)) : localStorage.removeItem(key); } catch { toast('浏览器未能保存修改凭证'); } },
 };
+/* local:end */
 async function apiCall(method, path, body, token) {
   let res;
   try { res = await fetch(SHARE + '/api/v1' + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
@@ -712,7 +768,8 @@ async function apiCall(method, path, body, token) {
 }
 const RANK_MIN=5;
 let lbMetric = 'tokens', liveMe = null;
-const submitOpts = () => ({ nick: $('#sb-nick').value, kw: $('#sb-kw').checked });
+/* local:start */
+const submitOpts = () => ({ submit:true,nick: $('#sb-nick').value, kw: $('#sb-kw').checked,calendar:!!$('#sb-calendar')?.checked,clock:!!$('#sb-clock')?.checked });
 function renderMe() {
   const box = $('#lb-me'); if (!box) return;
   const mine = store.get(), r = liveMe && liveMe.ranks;
@@ -739,14 +796,15 @@ function renderMe() {
     box.innerHTML = `<div class="stat big"><div class="sl">Token 榜排名</div><div class="sv">未提交</div><div class="sn">同一榜单满 5 人后显示排名</div></div><div class="share-actions"><button class="btn primary" data-act="submit">一键提交到排行榜</button></div>`;
   }
 }
+/* local:end */
 async function liveBoard(metric) {
   lbMetric = metric; const list = $('#lb-list'); if (!list) return;
-  const mine = store.get(), cfg = LB[metric], ctx=state;
+  const mine = PUBLIC?(PUBLIC.scope===currentScope()?PUBLIC:null):store.get(), cfg = LB[metric], ctx=state;
   list.innerHTML = '<div class="lb-gap">加载中</div>';
   try {
     const d = await apiCall('GET', `/leaderboard?year=${state.D.year}&scope=${currentScope()}&metric=${metric}&limit=5${mine ? '&around=' + encodeURIComponent(mine.id) : ''}`);
     if (metric !== lbMetric || state!==ctx) return;
-    const row = (e, isMe) => `<div class="lb-row ${isMe ? 'me' : ''}"><span class="rk">${d.total>=RANK_MIN?'#'+fI(e.rank):''}</span><span class="nm"><span class="av">${esc(([...String(e.nickname).replace('@', '')][0] || '?').toUpperCase())}</span>${esc(e.nickname)}${isMe ? '（你）' : ''}</span><span class="vl">${cfg.fmt(e.value)}</span></div>`;
+    const row = (e, isMe) => `<div class="lb-row ${isMe ? 'me' : ''}"><span class="rk">${d.total>=RANK_MIN?'#'+fI(e.rank):''}</span><span class="nm"><span class="av">${esc(([...String(e.nickname).replace('@', '')][0] || '?').toUpperCase())}</span>${esc(e.nickname)}${isMe && !PUBLIC ? '（你）' : ''}</span><span class="vl">${cfg.fmt(e.value)}</span></div>`;
     const me = d.me, inTop = me && d.entries.some((e) => e.id === me.id);
     let h = d.entries.map((e) => row(e, me && e.id === me.id)).join('');
     if (!d.entries.length) h = '<div class="lb-gap">还没有人提交，成为第一个</div>';
@@ -761,6 +819,7 @@ async function liveBoard(metric) {
     list.innerHTML = h;
   } catch (e) { list.innerHTML = `<div class="lb-gap">${esc(e.message)}</div><div class="share-actions" style="justify-content:center"><button class="btn" data-act="lb-load">重试</button></div>`; }
 }
+/* local:start */
 async function liveRefresh() {
   const mine = store.get(), ctx=state; liveMe = null;
   if(mine){
@@ -773,6 +832,29 @@ async function liveRefresh() {
   renderMe();
   await liveBoard(lbMetric);
 }
+/* local:end */
+function publicBoard(){
+  const same=PUBLIC.scope===currentScope(),r=PUBLIC.ranks,t=r.tokens;
+  const query=new URLSearchParams({year:state.D.year,scope:currentScope(),metric:'tokens'});
+  if(same)query.set('focus',PUBLIC.id);
+  const offline=location.protocol==='file:';
+  const href=(offline?new URL(PUBLIC.url).origin:'')+'/?'+query+(same?'#entry-'+PUBLIC.id:'');
+  const info=!same?stat('筛选工作台',esc(state.R.meta.sources[0].name),'','分项仅供查看，未单独参榜'):
+    t.total<RANK_MIN?stat('参与人数',t.total,'人','同一榜单满 5 人后显示排名','big'):
+    stat('Token 榜排名','#'+fI(t.rank),'','共 '+fI(t.total)+' 人参与','big')+
+    `<div class="stats-row c3 rule">${stat('活跃天数','#'+fI(r.activeDays.rank))}${stat('项目数','#'+fI(r.projects.rank))}${stat('连击','#'+fI(r.longestStreak.rank))}</div>`;
+  $('#lb-me').innerHTML=info+`<div class="share-actions"><a href="${esc(href)}" class="btn">查看排行榜</a></div>`;
+  $('.return').href=href;
+  $('#poster-link').hidden=false;
+  $('#poster-qr').checked=true;
+  $('#poster-qr').onchange=refreshPosters;
+  refreshPosters();
+  if(offline){
+    $('#lb-tabs').hidden=true;
+    $('#lb-list').innerHTML=noData('离线预览，实时排名请查看线上排行榜。');
+  }else liveBoard('tokens');
+}
+/* local:start */
 function liveInit() {
   lbMetric = 'tokens'; liveMe = null;
   renderMe();
@@ -873,6 +955,7 @@ function crossView(raw, filter) {
   return R;
 }
 
+/* local:end */
 const noData=msg=>`<p class="empty-note">${esc(msg||'所选来源没有保留此字段')}</p>`;
 const absent=(span,title,msg)=>card({span,title,body:noData(msg)});
 const matrix=(cols,rows)=>'<div class="scroll-x">'+tableHTML({cols,rows})+'</div>';
@@ -880,15 +963,15 @@ function sourceShare(v){return v>=.001?fPct(v):v<1e-7?'不足 0.00001%':Number((
 function sourceChapter(R) {
   const rows=R.meta.sources,T=R.totals,total=T.tokens;
   const scope=rows.length===1?esc(rows[0].name):'全部工作台';
-  const years=[...new Set(R.daily.map(d=>d.date.slice(0,4)))];
+  const years=(PUBLIC?[String(R.meta.year)]:[...new Set(R.daily.map(d=>d.date.slice(0,4)))]);
   const data=years.flatMap(y=>Array.from({length:12},(_,i)=>{
-    const label=y+'-'+pad(i+1),by=rows.map(s=>sum(s.daily.filter(d=>d.date.startsWith(label)),d=>d.tokens));
+    const label=y+'-'+pad(i+1),by=rows.map(s=>PUBLIC?s.months[i]:sum(s.daily.filter(d=>d.date.startsWith(label)),d=>d.tokens));
     return {label,tick:years.length===1?(i+1)+'月':!i?y:'',tokens:sum(by),by};
   }));
-  const sub=sum(R.daily,d=>d.subTokens);
+  const sub=R.subTokens??sum(R.daily,d=>d.subTokens);
   const workRows=rows.map(s=>{
-    const ds=s.daily.filter(d=>d.tokens);
-    return [s.name,fI(s.tokens),sourceShare(s.tokens/total),s.sessions?fI(s.sessions):'—',s.subagents?fI(s.subagents):'—',ds[0].date+' 至 '+ds.at(-1).date];
+    const ds=s.daily?.filter(d=>d.tokens);
+    return [s.name,fI(s.tokens),sourceShare(s.tokens/total),s.sessions?fI(s.sessions):'—',s.subagents?fI(s.subagents):'—',PUBLIC?s.range.join(' 至 '):ds[0].date+' 至 '+ds.at(-1).date];
   });
   return chapter('＋','sources','工作台',scope+'合计 '+fI(total)+' Tokens',
     card({title:'用量与覆盖区间',body:matrix(['来源','Tokens','占比','主会话','子线程','用量日期'],workRows)})+
@@ -914,8 +997,8 @@ function sourceSelect(raw,filter){
 let cur = 'demo', state = null;
 function mount(name,filter="") {
   cur=name; TID=0;
-  const raw=DATASETS[name],multi=raw.meta.source==='multi';
-  const R=multi?crossView(raw,filter):raw;
+  const multi=!!PUBLIC||DATASETS[name].meta.source==='multi';
+  const {raw,R}=PUBLIC?restoreReport(PUBLIC,filter):{raw:DATASETS[name],R:multi?crossView(DATASETS[name],filter):DATASETS[name]};
   const select=multi?sourceSelect(raw,filter):'';
   const {html,D}=R?build(R,multi?raw:null):{html:'<div class="wrap" style="padding-top:56px"><h1>仅找到活动记录，缺少可核实的 Token 数</h1></div>'+coverageChapter(raw),D:{year:raw.meta.year||'历年'}};
   state={R,D};
@@ -930,13 +1013,18 @@ function mount(name,filter="") {
     }
   }
   if($('#cloud')) $('#cloud').innerHTML = R.keywords.length?wordCloud(R.keywords):noData('没有达到重复出现门槛的关键词');
-  if($('#poster')){refreshPosters();if($('#poster-kw'))$('#poster-kw').onchange=refreshPosters;}
-  if (LIVE && $('#lb-list')) liveInit(); else if ($('#lb-list')) leaderboard(R, D, 'tokens');
+  if($('#poster')){if(!PUBLIC)refreshPosters();if($('#poster-kw'))$('#poster-kw').onchange=refreshPosters;}
+  if(PUBLIC)publicBoard(); else if (LIVE && $('#lb-list')) liveInit(); else if ($('#lb-list')) leaderboard(R, D, 'tokens');
+  if(!PUBLIC){
   document.title = `AI 年轮 ${D.year} · 年度 AI 协作报告`;
   document.body.classList.toggle('no-lb', !CONFIG.showcase && !LIVE);
   $('#foot-meta').textContent = `生成于 ${new Date(raw.meta.generatedAt).toLocaleString('zh-CN')} · ${raw.meta.demo ? '示例数据' : '本机日志'} · ${esc(raw.meta.schema || 'ai-wrapped/v1')}`;
   $('#ds-switch').hidden = Object.values(DATASETS).filter(Boolean).length < 2;
   $('#ds-switch').innerHTML = Object.entries(DATASETS).filter(([, v]) => v).map(([k, v]) => `<button data-ds="${k}" aria-pressed="${k === name}">${v.meta.demo ? '示例数据 · 全年' : `本机实测 · ${md(v.totals.firstDay)}–${md(v.totals.lastDay)}`}</button>`).join('');
+  }else{
+    $('#foot-meta').textContent = D.year+' · '+PUBLIC.nickname+' · 个人分享页';
+    $('#ds-switch').hidden=true;
+  }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
   setTimeout(() => document.querySelectorAll('.reveal:not(.in)').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }), 400);
@@ -973,18 +1061,34 @@ function payload(opts) {
     persona:D.persona.title,radar:Object.fromEntries(D.radar.filter(d=>multi||d.value!=null).map(d=>[d.name,d.value])),
     peakHour:partial(D.peakHour,T.timed),sources:(R.meta.sources||[]).map(s=>s.name)};
   if(multi)o.workbenches=R.meta.sources.map(({id,tokens,sessions})=>({id,tokens,sessions:sessions||null}));
-  if(multi){
+  if(multi && !PUBLIC){
     const ids=f=>R.meta.sources.filter(s=>f(s.detail?.metrics||{})).map(s=>s.id);
     o.coverage={splitTokens:T.split||0,lines:ids(m=>m.linesAdded!=null),hours:ids(m=>m.seconds)};
   }
   if(opts.kw)o.keywords=R.keywords.map(k=>k.name).filter(k=>[...k].length<=24).slice(0,10);
+  if(multi && opts.submit && !PUBLIC){
+    const views=[R];
+    if(R.meta.sources.length>1)for(const s of R.meta.sources)views.push(crossView(DATASETS[cur],s.id));
+    o.report=projectReport(views,o.year,opts,o.keywords);
+    const models=o.report.views[0].models;
+    o.mainModel=(models.find(m=>m.name!=='模型未标明')||models[0]).name;
+    o.modelShare=models.slice(0,5).map(m=>({model:m.name,share:+(m.counts[0]/T.tokens).toFixed(4)}));
+    const visible=derive(restoreReport(o,'').R);
+    o.persona=visible.persona.title;
+    o.radar=Object.fromEntries(visible.radar.map(d=>[d.name,d.value]));
+    if(!opts.clock)o.peakHour=null;
+    checkReport(o.report,o);
+    if(new TextEncoder().encode(JSON.stringify(o)).length>512*1024)throw new Error('公开数据超过 512 KB，请减少勾选项或切换单个工作台');
+  }
   return o;
 }
 function refreshPosters(){
   const data=payload({kw:!!$('#poster-kw')?.checked});
   delete data.nickname;
   if(state.R.meta.demo)data.nickname='示例数据';
-  const code=$('#poster-qr')?.checked && liveMe?.id ? posterCode(SHARE,liveMe.id) : null;
+  if(PUBLIC)data.nickname=PUBLIC.nickname;
+  const owner=PUBLIC||liveMe;
+  const code=$('#poster-qr')?.checked && owner?.id ? posterCode(PUBLIC?new URL(PUBLIC.url).origin:SHARE,owner.id) : null;
   state.art={};
   for(const fmt of ['mobile','desktop']){
     const svg=state.art[fmt]=posterSvg(data,fmt,null,code);
@@ -1008,23 +1112,32 @@ async function saveImage(button){
   } catch { toast('生成 PNG 失败，可长按或右键保存预览图'); }
   finally {button.disabled=false;}
 }
+/* local:start */
 function openSubmit() {
+  if(PUBLIC)return;
+  const detailed=state.R.multi;
   const dlg = $('#dlg'), mine = LIVE ? store.get() : null;
-  dlg.innerHTML = `<div class="dlg"><div><h3>${mine ? '更新我的提交' : '提交到排行榜'}</h3><p style="color:var(--ink-2);font-size:13px;margin:6px 0 16px">只发送预览中的数据。${localShare?'当前分享页仅限本机。':'提交后分享页可公开查看。'}</p><div class="stat"><div class="sl">昵称</div></div><input type="text" id="sb-nick" value="${esc(mine?.nick || '匿名用户')}" maxlength="20" aria-label="昵称"><label><input type="checkbox" checked disabled><span>聚合指标<small>tokens、天数、会话、模型占比等（必选）</small></span></label><label><input type="checkbox" id="sb-kw"${mine?.kw ? ' checked' : ''}><span>公开前 10 个关键词<small>默认关闭。取消勾选并更新提交，可移除已公开的关键词</small></span></label><div id="sb-err" class="sb-err" role="alert" hidden></div><div class="share-actions"><button class="btn primary" data-act="confirm">${mine ? '更新提交' : '确认提交'}</button><button class="btn" data-act="close">取消</button></div></div><div style="border-left:1px solid var(--line)"><div class="stat" style="margin-bottom:10px"><div class="sl mono">${mine ? 'PUT' : 'POST'} ${LIVE ? esc(SHARE_HOST) : ''}/api/v1/submissions · 预览</div></div><pre id="sb-pre"></pre></div></div>`;
-  const upd = () => { $('#sb-pre').textContent = JSON.stringify(payload(submitOpts()), null, 2); };
+  dlg.innerHTML = `<div class="dlg"><div><h3>${mine ? '更新我的提交' : '提交到排行榜'}</h3><p style="color:var(--ink-2);font-size:13px;margin:6px 0 16px">只发送预览中的数据。${localShare?'当前分享页仅限本机。':'提交后分享页可公开查看。'}</p><div class="stat"><div class="sl">昵称</div></div><input type="text" id="sb-nick" value="${esc(mine?.nick || '匿名用户')}" maxlength="20" aria-label="昵称"><label><input type="checkbox" checked disabled><span>聚合指标<small>${detailed?'各工作台的日期区间、月度用量、模型、项目分布、任务、工具、会话分组及前六次会话用量等':'年度总量、模型占比、画像与指令高峰'}</small></span></label>${detailed?`<label><input type="checkbox" id="sb-calendar"><span>公开活跃日历<small>逐日用量、指令数、会话数和行动轮次</small></span></label><label><input type="checkbox" id="sb-clock"><span>公开作息分布<small>星期与小时分布、夜战得分和作息徽章</small></span></label>`:''}<label><input type="checkbox" id="sb-kw"><span>公开前 10 个关键词<small>可选项每次默认关闭。更新后仅保留本次勾选的内容</small></span></label><div id="sb-err" class="sb-err" role="alert" hidden></div><div class="share-actions"><button class="btn primary" data-act="confirm">${mine ? '更新提交' : '确认提交'}</button><button class="btn" data-act="close">取消</button></div></div><div style="border-left:1px solid var(--line)"><div class="stat" style="margin-bottom:10px"><div class="sl mono">${mine ? 'PUT' : 'POST'} ${LIVE ? esc(SHARE_HOST) : ''}/api/v1/submissions · 预览</div></div><pre id="sb-pre"></pre></div></div>`;
+  const upd = () => {
+    const button=dlg.querySelector('[data-act=confirm]'),err=$('#sb-err');
+    button.disabled=true;err.hidden=true;$('#sb-pre').textContent='';
+    try{$('#sb-pre').textContent=JSON.stringify(payload(submitOpts()),null,2);button.disabled=false;}
+    catch(e){err.hidden=false;err.textContent=e.message;}
+  };
   dlg.oninput = upd; upd(); dlg.showModal();
 }
+/* local:end */
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ds) { mount(b.dataset.ds); scrollTo({ top: 0 }); }
+  if (!PUBLIC && b.dataset.ds) { mount(b.dataset.ds); scrollTo({ top: 0 }); }
   else if (b.dataset.tb) { const t = $('#' + b.dataset.tb), c = $('#' + b.dataset.tb + '-c'), on = t.hidden; t.hidden = !on; c.hidden = on; b.setAttribute('aria-pressed', on); b.textContent = on ? '图表' : '数据表'; }
-  else if (b.dataset.lb) { document.querySelectorAll('#lb-tabs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (LIVE) liveBoard(b.dataset.lb); else leaderboard(state.R, state.D, b.dataset.lb); }
-  else if (b.dataset.act === 'submit') openSubmit();
+  else if (b.dataset.lb) { document.querySelectorAll('#lb-tabs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (LIVE||PUBLIC) liveBoard(b.dataset.lb); else leaderboard(state.R, state.D, b.dataset.lb); }
+  else if (!PUBLIC && b.dataset.act === 'submit') openSubmit();
   else if (b.dataset.act === 'close') $('#dlg').close();
-  else if (b.dataset.act === 'confirm') { if (LIVE) doSubmit(b); else { $('#dlg').close(); toast('展示版演示：没有发送任何数据'); } }
+  else if (!PUBLIC && b.dataset.act === 'confirm') { if (LIVE) doSubmit(b); else { $('#dlg').close(); toast('展示版演示：没有发送任何数据'); } }
   else if (b.dataset.act === 'png') saveImage(b);
-  else if (b.dataset.act === 'lb-load') liveRefresh();
-  else if (b.dataset.act === 'unsubmit') doDelete(b);
+  else if (b.dataset.act === 'lb-load') PUBLIC?liveBoard(lbMetric):liveRefresh();
+  else if (!PUBLIC && b.dataset.act === 'unsubmit') doDelete(b);
   else if (b.dataset.act === 'copy-link') (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.text) : Promise.reject()).then(() => toast('链接已复制'), () => toast(b.dataset.text));
   else if (b.dataset.act === 'copy') { const { R, D } = state, T = R.totals; const txt = `我的 ${D.year} AI 年轮${R.multi&&R.meta.sources.length===1?" · "+R.meta.sources[0].name:""}：${fT(T.tokens)} tokens · ${T.activeDays} 天活跃 · ${T.projects} 个项目 · 主力模型 ${modelName(D.main.name)} · 年度人格「${D.persona.title}」`; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('已复制文字摘要'), () => toast(txt)); }
 });
