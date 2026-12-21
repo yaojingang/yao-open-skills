@@ -21,7 +21,7 @@
     "interactive_script_count": 0,
     "package_hash_scope": "source-contract-without-generated-reports",
     "package_hash_file_count": 21,
-    "package_sha256": "fb696ee558879fa236203177f0c0c09d4d758cc414a2ba509db228e23651aa70"
+    "package_sha256": "00eb2bf5cba4f33a85a38566f36e06593dffb7fa934d7746ee31cb16c97bf9be"
   },
   "failures": [],
   "warnings": [
@@ -350,8 +350,8 @@
     "assets/poster-link.mjs": "41b308dde5a7cb39561efc63bf0ac38a4571b02beee054018de7f7bf316f84e9",
     "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
     "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
-    "assets/report-data.mjs": "ea0ae7e27bf7a0d56c836a2986d5276fc5e4d6aeff562b2d925059db49ce21b3",
-    "assets/report.template.html": "a1d0e5312833438f53568150885d093a151cfd457f86aae0f34df60ba8db416b",
+    "assets/report-data.mjs": "9866644cbf78c7507251ddd51bb1aad4ac46f1f62270cd51f4a40f30414670f4",
+    "assets/report.template.html": "ed07e3a29316d56610668f92d6a8a6669f0af3aa8205e939e37235ec7f8b198a",
     "assets/topbar.css": "06e8e50627b7ef437ad10726cb8794c71b9eb3855dfb32fe42d83b558520f112",
     "assets/topbar.mjs": "3137ec499db2f1a2de13625af5cacc3677423246376c5ce56274dcec9b3f7a73",
     "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",

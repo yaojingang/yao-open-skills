@@ -58,7 +58,7 @@ function projectScope(R,year,opts,terms){
     projectMonths:Array.from({length:12},(_,i)=>stats.monthly?.[monthKey(year,i)]||0),
     prompt:[p.lang.zh,p.lang.mixed,p.lang.en,p.median,p.avg,p.p90,...p.buckets.map(b=>b.value)],
     cells:[...cells].map(([key,n])=>[...key.split(',').map(Number),n]),
-    largest:R.topSessions.slice(0,6).map(s=>s.tokens)
+    largest:[] // 兼容旧版分享协议
   };
   if(R.groupedLengths)view.groupedLengths=true;
   if(R.deviceProjects)view.deviceProjects=true;
@@ -211,8 +211,7 @@ export function restoreReport(sub,filter){
     prompt:{lang:{zh,mixed,en},median,avg,p90,buckets:lengths.map((value,i)=>({label:['0–20','20–50','50–100','100–200','200–500','500–1000','1000+'][i],value}))},
     hourWeek:Array.from({length:7},(_,i)=>clock.slice(i*24,i*24+24)),hourTurns:clock.slice(168),
     keywords:(report.words?keywords:[]).map((name,i)=>({name,value:view.wordCounts[i]})).filter(w=>w.value).sort((a,b)=>b.value-a.value),
-    sessionList:view.cells.map(([x,y,n])=>({prompts:2**x,tokens:2**y,hours:n})),
-    topSessions:view.largest.map((tokens,i)=>({tokens,title:'会话 '+(i+1)}))};
+    sessionList:view.cells.map(([x,y,n])=>({prompts:2**x,tokens:2**y,hours:n}))};
   for(const [k,items] of Object.entries(view.labels))R[k]=items.map(([name,value])=>({name,value}));
   return {R,raw:{meta:{year,sources:rows}}};
 }

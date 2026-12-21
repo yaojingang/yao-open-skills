@@ -67,7 +67,7 @@ CC Switch 本机 usage_daily_rollups 只补 Claude Code 和 Gemini CLI 缺失用
 | `projectStats` | 项目总数、记录天数分组及每月项目数 |
 | `tools` / `toolCats` / `bashCmds` / `mcpServers` / `skills` / `subagentTypes` / `langs` | 工具与扩展使用排行 |
 | `keywords[]` / `prompt` / `taskTypes` | 指令关键词、长度分布、语言占比、任务类型 |
-| `sessionList[]` / `topSessions[]` | 会话级聚合（用于散点图与榜单） |
+| `sessionList[]` / `topSessions[]` | 会话散点图使用 sessionList。topSessions 仅供旧版兼容 |
 
 ## 口径
 
@@ -103,7 +103,7 @@ CC Switch 本机 usage_daily_rollups 只补 Claude Code 和 Gemini CLI 缺失用
 | `sources` | 有 Token 记录的工作台名称，最多 17 项 |
 | `workbenches` | v2 按 sources 顺序列出每个工作台的 id、tokens、sessions。排除仅有活动记录的来源。未识别的会话数为 null |
 | `coverage`（v2） | 可拆分的 Token 数 splitTokens、提供新增行数和时长记录的工作台标识 lines 和 hours。旧提交可省略 |
-| `report`（v2 可选扩展） | version 为 1。views 依次为总计和各工作台，单来源仅传一份。每项含起止日期、分项总量、每月模型用量、任务和工具分类、项目计数分布、指令长度与语言分布、会话分组、前六次会话用量和统计范围 |
+| `report`（v2 可选扩展） | version 为 1。views 依次为总计和各工作台，单来源仅传一份。每项含起止日期、分项总量、每月模型用量、任务和工具分类、项目计数分布、指令长度与语言分布、会话分组和统计范围。兼容字段 largest 在新提交中为空数组 |
 | `report.calendar` | 默认开启。开启后传逐日用量、指令、会话、轮次、子线程和会话汇总量。仅一个月时还含每日各模型用量 |
 | `report.clock` | 默认开启。开启后传每周 7 × 24 小时的指令数及 24 小时的行动轮次。关闭时高峰时段与夜战得分为空 |
 | `report.words` | 默认开启。开启后各工作台仅传同一组公开词的计数 |

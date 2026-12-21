@@ -139,14 +139,6 @@ svg .hit:hover + .mk, svg .mk:hover{filter:brightness(1.25)}
 .chips span{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
 .chips span small{color:var(--ink-3);margin-left:6px}
 /* list */
-.toplist{display:flex;flex-direction:column;padding:0;margin:0}
-.toplist li{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line);list-style:none}
-.toplist li:first-child{border-top:0;padding-top:0}
-.toplist .no{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
-.toplist .tt{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toplist .ts{font-size:12px;color:var(--ink-2);margin-top:1px}
-.toplist .tv{font-size:18px;font-weight:700;text-align:right;letter-spacing:-.01em}
-.toplist .tv small{display:block;font-size:11px;font-weight:400;color:var(--ink-3);letter-spacing:0}
 /* badges */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .badge{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface-2);position:relative}
@@ -776,8 +768,7 @@ function build(R,raw=null) {
   /* 06 任务 */
   h += chapter('06', 'tasks', '任务', multi&&!T.pairedPrompts?'任务与会话明细':`每条指令平均对应 ${Number(D.autonomy.toFixed(D.autonomy<1?1:0))} 轮行动`,
     (multi && !(T.prompts) ? absent(5,'任务类型','缺少可用于分类的用户指令') : card({ span: 5, title: '任务类型', sub:multi?`${fI(T.prompts)} 条指令归类 · ${fI(T.pairedPrompts||0)} 条可匹配行动轮次`:'按指令内容自动归类', body: rankBars(R.taskTypes.map((t) => ({ ...t, extra: '占比 ' + fPct(t.value / Math.max(1, sum(R.taskTypes, (x) => x.value)), 0) })), { fmt: fI, w: 84 }) + `<div class="stats-row c3 rule">${sample('粘贴长文',T.pastes,'次',multi?esc(C.pastes):'')}${sample('图片与附件',T.images,'个',multi?esc(C.images):'')}${sample('联网搜索',T.webSearches,'次',multi?esc(C.search):'')}</div>`, table: { cols: ['任务类型', '指令数'], rows: R.taskTypes.map((t) => [t.name, fI(t.value)]) } })) +
-    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: PUBLIC?'按指令数和用量分组，圆越大代表会话越多':'横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: PUBLIC?{cols:['指令范围','Token 范围','会话数'],rows:R.sessionList.map(s=>[s.prompts+'–'+(2*s.prompts-1),fI(s.tokens)+'–'+fI(2*s.tokens-1),s.hours])}:{ cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })) +
-    (multi && !(R.topSessions.length) ? absent(12,'年度长征 · 体量最大的会话','缺少单次会话用量') : card({ span: 12, title: '年度长征 · 体量最大的会话', sub: '按主会话 tokens 排序，隐去原始标题', body: `<ol class="toplist">${R.topSessions.slice(0, 6).map((s, i) => `<li><span class="no">${pad(i + 1)}</span><div style="min-width:0"><div class="tt">${esc(multi?s.title:s.date)}</div><div class="ts">${PUBLIC?"按用量排序":multi&&!s.turns?"仅会话总量":`${s.prompts} 条指令 → ${fI(s.turns)} 轮行动 · 活跃 ${s.activeHours} 小时`}${PUBLIC?'':' · '+esc(modelName(s.model || ''))}</div></div><div class="tv">${fT(s.tokens)}<small>tokens</small></div></li>`).join('')}</ol>` })));
+    (multi && !(R.sessionList.length) ? absent(7,'会话全景','需要同时保留指令、回复轮次与用量的主会话') : card({ span: 7, title: '会话全景', sub: PUBLIC?'按指令数和用量分组，圆越大代表会话越多':'横轴：指令数 · 纵轴：tokens（对数）· 圆越大活跃时间越长', body: scatter(R), table: PUBLIC?{cols:['指令范围','Token 范围','会话数'],rows:R.sessionList.map(s=>[s.prompts+'–'+(2*s.prompts-1),fI(s.tokens)+'–'+fI(2*s.tokens-1),s.hours])}:{ cols: ['日期', '指令', 'AI 行动', 'tokens', '活跃小时'], num: true, rows: R.sessionList.map((s) => [s.date, s.prompts, fI(s.turns), fI(s.tokens), s.hours]) } })));
   /* 07 工具 */
   const cats = fold(R.toolCats, 6);
   h += chapter('07', 'tools', '工具', T.toolCalls?`${fI(T.toolCalls)} 次工具调用${T.toolResults?'，已知结果成功率 '+fPct(D.toolOk):''}`:'工具调用明细待补充',
@@ -1099,7 +1090,6 @@ function crossView(raw, filter) {
   R.deviceProjects=details.some(d=>d.deviceProjects);
   R.subTokens=sum(R.daily,d=>d.subTokens)+sum(details,d=>d.extraSubTokens);
   R.sessionList=details.flatMap(d=>d.sessionList||[]);
-  R.topSessions=sources.flatMap(s=>(s.detail?.topSessions||[]).map(t=>({...t,title:s.name+' · '+t.date,activeHours:t.hours}))).sort((a,b)=>b.tokens-a.tokens).slice(0,12);
   Object.assign(T,{...M,toolCalls:sum(R.tools,t=>t.value),assistantTurns:sum(R.hourTurns),prompts:R.prompt.count,
     timed:sum(R.hourWeek.flat()),activeHours:M.seconds?+(M.seconds/3600).toFixed(1):null,thinkingHours:M.thinkingMs?+(M.thinkingMs/3600000).toFixed(1):null,
     sessionTokens:sum(details,d=>d.sessionTokens),inputTokens:sum(R.models,m=>m.in),outputTokens:sum(R.models,m=>m.out),

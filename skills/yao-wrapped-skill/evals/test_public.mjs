@@ -17,6 +17,10 @@ for(const calendar of [false,true])for(const clock of [false,true])for(const kw 
   checkReport(report,sub);
   assert.doesNotMatch(JSON.stringify(report),/private-|sessionList|topSessions|projectDays/);
   const [view]=report.views;
+  assert.deepEqual(view.largest, []);
+  const legacy = JSON.parse(JSON.stringify(report));
+  legacy.views[0].largest = [20];
+  checkReport(legacy, {...sub, report:legacy});
   assert.equal('daily' in view,calendar);
   assert.equal('dailyModels' in view,calendar);
   assert.equal('clock' in view,clock);
