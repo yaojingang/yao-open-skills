@@ -15,6 +15,8 @@
 | Codex | `~/.codex/skills/yao-wrapped-skill/SKILL.md` |
 | Claude Code | `~/.claude/skills/yao-wrapped-skill/SKILL.md` |
 
+升级前请备份旧目录中的个人文件。用新版完整替换技能文件，保留 ZIP 中的隐藏索引。改用 GitHub 源码时请使用干净目录，避免沿用旧 ZIP 的报告索引。个人年报请保留原文件路径。
+
 重新加载技能后，在有使用记录的电脑上试试下面的请求。
 
 > 帮我生成 2026 AI 年度报告，汇总全部工作台，标明实际覆盖日期，再导出手机和电脑海报。
@@ -22,6 +24,10 @@
 也可以限定来源，或只生成离线版。
 
 > 用 AI 年度报告比较 2026 年 Codex 和 Claude Code 的月度用量。只生成纯离线报告，关闭排行榜入口。
+
+## 安装前检查
+
+解压后可直接打开[技能概览](../../skills/yao-wrapped-skill/reports/skill-overview.html)和[安装审查报告](../../skills/yao-wrapped-skill/reports/review-studio.html)。[权限声明](../../skills/yao-wrapped-skill/security/permission_policy.json)列出本机文件写入、子进程和可选联网的范围。确认分享前可预览公开字段。需要全程离线时，在构建命令中加 `--no-share`。
 
 ## 查看报告
 

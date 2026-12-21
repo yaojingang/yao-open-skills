@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "reviewed_at": "2026-12-21",
+  "review_type": "automated-source-review",
+  "scope_note": "仅记录本版源码审查结果。安装不会授予系统权限。执行遵循用户指令、客户端授权和浏览器限制。",
+  "local_read": "按指定来源和年份读取本机工作台记录、计价信息和用户选定的输入文件。默认扫描支持的工作台。数据库以只读方式打开，提示词仅在本机处理。",
+  "capabilities": {
+    "file_write": {
+      "decision": "approved",
+      "reviewer": "Codex（自动化源码审查）",
+      "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。浏览器本地保存本人提交的修改凭证和分享选项。",
+      "reason": "生成可离线查看的年度报告和海报，并让用户在原浏览器中管理本人已提交的记录。保留源日志和原数据库。",
+      "expires_at": "2027-03-21",
+      "evidence": ["scripts/workbenches.py", "scripts/claude.mjs", "scripts/build.mjs", "scripts/sample.mjs", "assets/report.template.html", "evals/test_privacy.mjs"],
+      "target_enforcement": {
+        "generic": "核对输出路径和现有文件，沿用本机文件权限及浏览器下载设置。",
+        "openai": "核对 --out，遵循当前工作区写入策略。",
+        "claude": "核对 --out，遵循客户端写入授权。",
+        "vscode": "核对 --out，遵循工作区信任设置与文件权限。"
+      }
+    },
+    "subprocess": {
+      "decision": "approved",
+      "reviewer": "Codex（自动化源码审查）",
+      "scope": "多工作台提取器通过参数列表调用本机 Python 运行 workbenches.py，再调用本机 Node 运行 terms.mjs 和 privacy.mjs。日志内容经标准输入传递。",
+      "reason": "使用 Python 标准库只读查询本地数据，复用随包 JavaScript 模块在本机完成分词和隐私过滤。",
+      "expires_at": "2027-03-21",
+      "evidence": ["scripts/extract.mjs", "scripts/workbenches.py", "scripts/terms.mjs", "scripts/privacy.mjs", "evals/test_sources.py"],
+      "target_enforcement": {
+        "generic": "使用受信任的本机 Node 和 Python，核对脚本与参数。",
+        "openai": "沿用当前命令执行策略，入口限定为随包脚本。",
+        "claude": "沿用 Bash 工具授权，入口限定为随包脚本。",
+        "vscode": "遵循工作区信任设置和终端执行授权。"
+      }
+    },
+    "network": {
+      "decision": "approved",
+      "reviewer": "Codex（自动化源码审查）",
+      "scope": "可选功能。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+      "reason": "支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
+      "expires_at": "2027-03-21",
+      "evidence": ["security/network_policy.json", "assets/report.template.html", "scripts/build.mjs", "scripts/serve.mjs", "evals/test_share.mjs", "evals/test_public.mjs"],
+      "target_enforcement": {
+        "generic": "核对服务地址，浏览器内预览并确认提交，预览服务器使用独立报告目录。",
+        "openai": "遵循网络策略，提交、更新和删除由用户在浏览器确认。",
+        "claude": "遵循客户端网络授权和浏览器确认流程。",
+        "vscode": "遵循工作区信任和网络设置，由用户在浏览器确认。"
+      }
+    }
+  }
+}

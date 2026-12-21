@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "default_policy": {
+    "require_https": true,
+    "custom_hosts": "explicit-opt-in-only",
+    "offline_option": "--no-share"
+  },
+  "scripts": {
+    "assets/report.template.html": {
+      "purpose": "浏览器内的可选排行榜和本人记录管理",
+      "allowed_hosts": ["2026.laoyao.cn"],
+      "allowed_path_prefixes": ["/api/v1/leaderboard", "/api/v1/submissions"],
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "requires_https": true,
+      "custom_url_policy": "仅按显式配置 --share-url 或 AI_WRAPPED_SHARE_URL 覆盖。自建地址支持 HTTP 和 HTTPS，公网使用 HTTPS。",
+      "timeout": "浏览器默认，页面未另设超时",
+      "auth_mode": "读取与首次提交使用公开接口。更新和删除携带本人浏览器保存的修改凭证。"
+    }
+  },
+  "local_preview": {
+    "script": "scripts/serve.mjs",
+    "bind": "127.0.0.1",
+    "scope": "手动启动时提供报告所在目录的文件。请使用独立目录，仅放置需要预览的内容。"
+  }
+}

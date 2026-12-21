@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AI 年度报告 · 安装审查报告 · v0.11.1</title>
+<style>
+:root { color-scheme:dark; --ink:#fff9ee; --muted:#bfb8ae; --accent:#ff9b51; --line:#40382e }
+* { box-sizing:border-box }
+body { margin:0; background:#100f0d; color:var(--ink); font:16px/1.8 system-ui,"PingFang SC",sans-serif; overflow-wrap:anywhere }
+main { width:min(760px,90%); margin:auto; padding:36px 0 56px }
+header,footer,nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 22px }
+header,footer { font-size:14px; color:var(--muted) }
+header { border-bottom:1px solid var(--line); padding-bottom:20px }
+header b { color:var(--ink); display:flex; gap:12px; align-items:center }
+header b:before { content:""; width:11px; height:11px; border:2px solid var(--accent); outline:1px solid var(--accent); outline-offset:3px; margin-left:4px; border-radius:50% }
+h1,h2,p,dl,dd { margin:0 }
+h1 { font-size:clamp(32px,6vw,46px); line-height:1.28; letter-spacing:-.02em; margin:42px 0 14px }
+h2 { font-size:22px; margin:32px 0 10px }
+p,dd { color:var(--muted) }
+strong,dt { color:var(--ink); font-weight:600 }
+dl { background:#1b1814; border:1px solid var(--line); border-radius:16px; padding:0 22px }
+dl div { display:grid; grid-template-columns:8em 1fr; padding:16px 0; gap:4px 18px }
+dl div+div { border-top:1px solid var(--line) }
+a { color:var(--accent); text-underline-offset:4px }
+code { font-size:.92em; color:var(--ink) }
+footer { border-top:1px solid var(--line); padding-top:18px; margin-top:36px }
+@media(max-width:560px){main{padding-top:24px}dl{padding:0 16px}dl div{grid-template-columns:1fr}h1{margin-top:26px}}
+@media print { :root{color-scheme:light;--ink:black;--muted:#333;--accent:#732800;--line:#aaa}body,dl{background:white}main{padding:0}dl div{break-inside:avoid} }
+</style>
+</head>
+<body>
+<main>
+<header><b>AI 年度报告</b><span>v0.11.1　·　2026-12-21</span></header>
+<h1>安装审查报告</h1>
+<p>本次审查覆盖安装包结构、权限声明和运行脚本。Codex 通过源码检查与本机测试核对使用范围，安装过程保留客户端原有的授权设置。</p>
+<h2>检查结果</h2>
+<dl>
+<div><dt>安装模拟</dt><dd>解压到独立目录后，50 项检查全部通过。OpenAI、Claude、通用和 VS Code 四个适配器分别核对三项权限，共 12 次权限核验。</dd></div>
+<div><dt>触发与输出</dt><dd>25 个触发样例通过，包括 14 个正例、6 个反例和 5 个相近场景。3 个固定输出样例覆盖多工作台、纯离线和费用口径。</dd></div>
+<div><dt>兼容性</dt><dd>OpenAI、Claude、Agent Skills、VS Code 和通用格式的 5 项兼容性检查通过。客户端的实际授权由本机设置决定。</dd></div>
+<div><dt>回归测试</dt><dd>使用合成数据检查日志去重、计价、隐私过滤、海报、二维码、公开字段和离线构建。</dd></div>
+</dl>
+<h2>运行时会用到哪些权限</h2>
+<dl>
+<div><dt>文件写入</dt><dd>在指定目录生成 JSON 和 HTML，可创建目录、覆盖同名文件。浏览器负责下载 PNG，在本机保存修改凭证和分享选项。</dd></div>
+<div><dt>本机子进程</dt><dd>Node 调用 Python 读取工作台数据。Python 调用随包的 Node 脚本分词、过滤隐私字段。请使用可信的本机运行环境。</dd></div>
+<div><dt>可选联网</dt><dd>默认服务为 2026.laoyao.cn。加载榜单和查询本人记录会发起请求。提交、更新和删除需用户确认。使用自建服务前请核对地址。可选预览工具仅监听本机，请把待预览文件放在独立目录。</dd></div>
+</dl>
+<h2>审查边界</h2>
+<p>本报告记录自动检查结果。固定输出样例用于验证规则，尚未进行人工盲评。适配器传递权限说明，实际执行依赖客户端和浏览器。本地统计使用运行时标准库，二维码模块随包提供，未附依赖锁文件。</p>
+<p>本次权限审查有效期至 2027 年 3 月 21 日。运行代码或联网范围变更时请重新核对<a href="security_trust_report.json">源码摘要与检查记录</a>。</p>
+<footer><nav><a href="skill-overview.html">技能概览</a><a href="../security/permission_policy.json">权限声明</a><a href="../security/network_policy.json">联网范围</a></nav><span>yao-wrapped-skill</span></footer>
+</main>
+</body>
+</html>

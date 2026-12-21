@@ -1,0 +1,321 @@
+{
+  "ok": true,
+  "skill_dir": ".",
+  "summary": {
+    "scanned_files": 17,
+    "script_count": 7,
+    "internal_module_count": 1,
+    "secret_findings": 0,
+    "dependency_files": [],
+    "network_script_count": 1,
+    "network_policy_covered_count": 1,
+    "network_policy_missing_count": 0,
+    "file_write_script_count": 5,
+    "permission_required_count": 3,
+    "permission_approved_count": 3,
+    "permission_missing_count": 0,
+    "permission_invalid_count": 0,
+    "permission_expired_count": 0,
+    "help_smoke_checked_count": 1,
+    "help_smoke_failed_count": 0,
+    "interactive_script_count": 0,
+    "package_hash_scope": "source-contract-without-generated-reports",
+    "package_hash_file_count": 17,
+    "package_sha256": "dc9c73ab413914338fa35743519f91f5b5ca13560af552bf7fffe1cee061dcf2"
+  },
+  "failures": [],
+  "warnings": [
+    "No dependency or lock file detected"
+  ],
+  "secrets": [],
+  "scripts": [
+    {
+      "path": "scripts/pricing.py",
+      "interface": "internal-module",
+      "interface_declared": true,
+      "interface_reason": "Imported by workbenches.py to aggregate local cost records.",
+      "has_argparse": false,
+      "has_main_guard": false,
+      "uses_input": false,
+      "uses_network": false,
+      "uses_file_write": false,
+      "uses_subprocess": false,
+      "network_urls": [],
+      "network_hosts": []
+    },
+    {
+      "path": "scripts/workbenches.py",
+      "interface": "cli",
+      "interface_declared": false,
+      "interface_reason": "Default CLI classification; add SCRIPT_INTERFACE for internal modules.",
+      "has_argparse": true,
+      "has_main_guard": false,
+      "uses_input": false,
+      "uses_network": false,
+      "uses_file_write": true,
+      "uses_subprocess": true,
+      "network_urls": [],
+      "network_hosts": []
+    },
+    {
+      "path": "scripts/claude.mjs",
+      "review_source": "source-review",
+      "network_hosts": [],
+      "interface": "cli",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "本机 Node.js 命令行脚本",
+      "network_urls": [],
+      "uses_network": false,
+      "uses_input": false,
+      "uses_file_write": true,
+      "uses_subprocess": false
+    },
+    {
+      "path": "scripts/build.mjs",
+      "review_source": "source-review",
+      "network_hosts": [],
+      "interface": "cli",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "本机 Node.js 命令行脚本",
+      "network_urls": [],
+      "uses_network": false,
+      "uses_input": false,
+      "uses_file_write": true,
+      "uses_subprocess": false
+    },
+    {
+      "path": "scripts/sample.mjs",
+      "review_source": "source-review",
+      "network_hosts": [],
+      "interface": "cli",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "本机 Node.js 命令行脚本",
+      "network_urls": [],
+      "uses_network": false,
+      "uses_input": false,
+      "uses_file_write": true,
+      "uses_subprocess": false
+    },
+    {
+      "path": "scripts/extract.mjs",
+      "review_source": "source-review",
+      "network_hosts": [],
+      "interface": "cli",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "本机 Node.js 命令行脚本",
+      "network_urls": [],
+      "uses_network": false,
+      "uses_input": false,
+      "uses_file_write": false,
+      "uses_subprocess": true
+    },
+    {
+      "path": "assets/report.template.html",
+      "review_source": "source-review",
+      "network_hosts": [
+        "2026.laoyao.cn"
+      ],
+      "interface": "browser",
+      "interface_declared": false,
+      "has_argparse": false,
+      "has_main_guard": false,
+      "interface_reason": "浏览器内可选的榜单和本地存储",
+      "network_urls": [
+        "https://2026.laoyao.cn"
+      ],
+      "uses_network": true,
+      "uses_input": false,
+      "uses_file_write": true,
+      "uses_subprocess": false
+    }
+  ],
+  "dependencies": {
+    "present": [],
+    "pinned": [],
+    "unpinned": []
+  },
+  "network_policy": {
+    "present": true,
+    "path": "security/network_policy.json",
+    "schema_version": "1.0",
+    "network_script_count": 1,
+    "covered_scripts": [
+      "assets/report.template.html"
+    ],
+    "missing_scripts": [],
+    "mismatches": [],
+    "default_policy": {
+      "require_https": true,
+      "custom_hosts": "explicit-opt-in-only",
+      "offline_option": "--no-share"
+    }
+  },
+  "help_smoke": {
+    "enabled": true,
+    "timeout_seconds": 5.0,
+    "candidate_count": 1,
+    "checked_count": 1,
+    "passed_count": 1,
+    "failed_count": 0,
+    "skipped_count": 1,
+    "failed_scripts": [],
+    "results": [
+      {
+        "path": "scripts/workbenches.py",
+        "command": "python3 scripts/workbenches.py --help",
+        "returncode": 0,
+        "timed_out": false,
+        "passed": true,
+        "has_help_text": true
+      }
+    ],
+    "skipped": [
+      {
+        "path": "scripts/pricing.py",
+        "reason": "internal module"
+      }
+    ]
+  },
+  "permission_governance": {
+    "present": true,
+    "path": "security/permission_policy.json",
+    "schema_version": "1.0",
+    "reviewed_at": "2026-12-21",
+    "required_capabilities": [
+      "file_write",
+      "network",
+      "subprocess"
+    ],
+    "approved_capabilities": [
+      "file_write",
+      "network",
+      "subprocess"
+    ],
+    "missing_capabilities": [],
+    "invalid_capabilities": [],
+    "expired_capabilities": [],
+    "approval_count": 3,
+    "required_count": 3,
+    "missing_count": 0,
+    "invalid_count": 0,
+    "expired_count": 0,
+    "approvals": [
+      {
+        "capability": "network",
+        "status": "approved",
+        "scripts": [
+          "assets/report.template.html"
+        ],
+        "reviewer": "Codex（自动化源码审查）",
+        "scope": "可选功能。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+        "reason": "支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
+        "expires_at": "2027-03-21",
+        "evidence": [
+          "security/network_policy.json",
+          "assets/report.template.html",
+          "scripts/build.mjs",
+          "scripts/serve.mjs",
+          "evals/test_share.mjs",
+          "evals/test_public.mjs"
+        ],
+        "target_enforcement": {
+          "generic": "核对服务地址，浏览器内预览并确认提交，预览服务器使用独立报告目录。",
+          "openai": "遵循网络策略，提交、更新和删除由用户在浏览器确认。",
+          "claude": "遵循客户端网络授权和浏览器确认流程。",
+          "vscode": "遵循工作区信任和网络设置，由用户在浏览器确认。"
+        },
+        "validation": []
+      },
+      {
+        "capability": "file_write",
+        "status": "approved",
+        "scripts": [
+          "scripts/workbenches.py",
+          "scripts/claude.mjs",
+          "scripts/build.mjs",
+          "scripts/sample.mjs",
+          "assets/report.template.html"
+        ],
+        "reviewer": "Codex（自动化源码审查）",
+        "scope": "本机生成指定的汇总 JSON 和报告 HTML，可创建父目录并覆盖同名文件。按用户操作下载 PNG。浏览器本地保存本人提交的修改凭证和分享选项。",
+        "reason": "生成可离线查看的年度报告和海报，并让用户在原浏览器中管理本人已提交的记录。保留源日志和原数据库。",
+        "expires_at": "2027-03-21",
+        "evidence": [
+          "scripts/workbenches.py",
+          "scripts/claude.mjs",
+          "scripts/build.mjs",
+          "scripts/sample.mjs",
+          "assets/report.template.html",
+          "evals/test_privacy.mjs"
+        ],
+        "target_enforcement": {
+          "generic": "核对输出路径和现有文件，沿用本机文件权限及浏览器下载设置。",
+          "openai": "核对 --out，遵循当前工作区写入策略。",
+          "claude": "核对 --out，遵循客户端写入授权。",
+          "vscode": "核对 --out，遵循工作区信任设置与文件权限。"
+        },
+        "validation": []
+      },
+      {
+        "capability": "subprocess",
+        "status": "approved",
+        "scripts": [
+          "scripts/workbenches.py",
+          "scripts/extract.mjs"
+        ],
+        "reviewer": "Codex（自动化源码审查）",
+        "scope": "多工作台提取器通过参数列表调用本机 Python 运行 workbenches.py，再调用本机 Node 运行 terms.mjs 和 privacy.mjs。日志内容经标准输入传递。",
+        "reason": "使用 Python 标准库只读查询本地数据，复用随包 JavaScript 模块在本机完成分词和隐私过滤。",
+        "expires_at": "2027-03-21",
+        "evidence": [
+          "scripts/extract.mjs",
+          "scripts/workbenches.py",
+          "scripts/terms.mjs",
+          "scripts/privacy.mjs",
+          "evals/test_sources.py"
+        ],
+        "target_enforcement": {
+          "generic": "使用受信任的本机 Node 和 Python，核对脚本与参数。",
+          "openai": "沿用当前命令执行策略，入口限定为随包脚本。",
+          "claude": "沿用 Bash 工具授权，入口限定为随包脚本。",
+          "vscode": "遵循工作区信任设置和终端执行授权。"
+        },
+        "validation": []
+      }
+    ]
+  },
+  "trust_metadata": {
+    "source_tier": "local",
+    "remote_inline_execution": "forbid",
+    "remote_metadata_policy": "allow-metadata-only"
+  },
+  "review_notes": "Python 脚本使用 yao-meta-skill 扫描。用源码复核补充 Node 子进程、文件输出、浏览器本地存储和可选联网。下列文件摘要覆盖运行脚本、模板和权限文件。原始扫描计数与源码补充范围分别记录。",
+  "reviewed_files": {
+    "scripts/build.mjs": "d12c1d88e624c98406a49b4e6afddbec1a53a91675682a5c1b296b51f3b6ff52",
+    "scripts/claude.mjs": "8e882662af56b35951d14e572845dfc8f7469be446c19069c0c679f1f9dc8931",
+    "scripts/extract.mjs": "76dad844180b66de69be22e1309d0fc6c66c730cbdd83ade277575b7b8c6c2bf",
+    "scripts/pricing.py": "b45e10e06ff666258138dc3f6e9dec4855757f0e93557c593173c7b099f15acb",
+    "scripts/privacy.mjs": "ef2bbb026c1aca83a26d476534506d1fbc082b269dba4be5d2f666b0895c95a5",
+    "scripts/prompt.mjs": "5e0ca40dc03fa7b0e9df36d085982dada3e60e5da1bfb123d972abaee383afa3",
+    "scripts/sample.mjs": "1e7c234e4d220254d831cfdbee913958003ccd528fcacb37850f5668837add97",
+    "scripts/serve.mjs": "267113e0c1024cf809b885f3919c9c957902a2c7b37514c46d3c870facbab0dd",
+    "scripts/terms.mjs": "0b66d02f3fed185b97ebf23b504a0be9376a767744895865bef8fc28787d1799",
+    "scripts/workbenches.py": "a4ec54d029311d946d6357971f64b3f404d140d6cf49343dddd3955d11ec9747",
+    "assets/poster-link.mjs": "41b308dde5a7cb39561efc63bf0ac38a4571b02beee054018de7f7bf316f84e9",
+    "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
+    "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
+    "assets/report-data.mjs": "ea0ae7e27bf7a0d56c836a2986d5276fc5e4d6aeff562b2d925059db49ce21b3",
+    "assets/report.template.html": "493f7defd48545f44d9c7dcd62c390b21b0b005c32a9496ea4829760cd82f6d6",
+    "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",
+    "security/network_policy.json": "c5ff8cfe5929bda2c7544a6ac8e29b5c3f7f6cc2a96c39d51a6b8d4a7a32e465",
+    "security/permission_policy.json": "460a00c2a02cc8344fa8e1a9c677499b232318fe1e855ebceb26810fd54a9b8b"
+  }
+}

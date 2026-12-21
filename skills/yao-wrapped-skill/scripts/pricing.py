@@ -4,6 +4,9 @@ from contextlib import closing
 from decimal import Decimal, InvalidOperation
 import sqlite3
 
+SCRIPT_INTERFACE = "internal-module"
+SCRIPT_INTERFACE_REASON = "Imported by workbenches.py to aggregate local cost records."
+
 ZERO=Decimal(0)
 def amount(v):
     try:

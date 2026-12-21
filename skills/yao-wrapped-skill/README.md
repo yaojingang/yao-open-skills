@@ -1,4 +1,4 @@
-# AI 年度报告 · AI Wrapped 0.11.0
+# AI 年度报告 · AI Wrapped 0.11.1
 
 把本机工作台的年度用量、日期、模型和项目数整理成一份可离线查看的 HTML。右上角可切换工作台，月度表逐列对照来源。保留原版节奏、作息、Token、模型、项目、任务、工具、关键词和画像九章。手机和电脑海报随筛选更新，默认隐藏关键词。
 
@@ -32,7 +32,11 @@ node scripts/build.mjs --data ai-wrapped-data.json --out "AI 年度报告-2026.h
 
 ## 自测
 
-在技能目录执行 python3 evals/test_sources.py、python3 evals/test_accounting.py、node evals/test_privacy.mjs、node evals/test_poster.mjs、node evals/test_share.mjs 和 node evals/test_public.mjs。测试在临时目录构造独立样本，不依赖真实日志。
+在技能目录执行 python3 evals/test_install.py、python3 evals/test_sources.py、python3 evals/test_accounting.py、node evals/test_privacy.mjs、node evals/test_poster.mjs、node evals/test_share.mjs 和 node evals/test_public.mjs。测试在临时目录构造独立样本，不依赖真实日志。
+
+## 0.11.1
+
+安装前可离线查看[技能概览](reports/skill-overview.html)和[安装审查报告](reports/review-studio.html)。[权限声明](security/permission_policy.json)列出写入、子进程和可选联网的使用范围。客户端仍按本机设置控制实际授权。仅需本地报告时，构建命令加 `--no-share`。
 
 ## 0.11.0
 
