@@ -14,12 +14,13 @@ from urllib.parse import unquote
 
 # -I removes the script directory from sys.path.
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from pricing import account, amount
+from pricing import account, amount, by_model, add_parts
 sys.path.pop(0)
 
 parser = argparse.ArgumentParser(description='AI 年度报告 · 本地工作台统计')
 parser.add_argument('--home', type=Path, default=Path.home())
 parser.add_argument('--source', default='all', help='工作台 ID，多个用逗号分隔')
+parser.add_argument('--offline-prices',action='store_true',help='仅使用随包价目表和本机价格')
 parser.add_argument('--year', type=int)
 parser.add_argument('--out', type=Path, default=Path('ai-wrapped-data.json'))
 args = parser.parse_args()
@@ -135,6 +136,7 @@ class Detail:
         self.events=defaultdict(list)
         self.files=set()
         self.costs=defaultdict(Counter)
+        self.billing=defaultdict(by_model)
         self.terms={}
 
     def prompt(self,ts,sid,text,first=False):
@@ -263,7 +265,16 @@ class Detail:
                 self.metrics['pairedTurns']+=s['turns']
                 self.metrics['pairedPrompts']+=s['prompts']
                 self.metrics['pairedTokens']+=s['tokens']
-        return dict(terms=self.terms,metrics=self.metrics,hist=self.hist,hourWeek=self.hours,hourTurns=self.turns,
+        billing={}
+        if source.key in ('claude','zcode','opencode'):
+            pending=by_model()
+            for owner,items in self.billing.items():
+                if owner in self.session and self.costs.get(owner,{}).get('costUSD'):
+                    continue
+                for model,parts in items.items():
+                    add_parts(pending,model,parts)
+            billing['_unpriced']=pending
+        return dict(**billing,terms=self.terms,metrics=self.metrics,hist=self.hist,hourWeek=self.hours,hourTurns=self.turns,
                     modelUsage=self.usage,projectDays={p:sorted(ds) for p,ds in self.project_days.items()},
                     projectSessions={p:len(s) for p,s in self.projects.items()},
                     sessionList=[s for s in sessions if s['prompts'] and s['turns']],
@@ -557,6 +568,8 @@ def claude():
             delta=[v-w for v,w in zip(best[mid],old)]
             n=sum(delta[:4])
             if n:
+                owner=f.parent.parent.name if sub else sid
+                add_parts(source.detail.billing[owner],label(m.get('model')) or '模型未标明',delta[:4])
                 source.add(ts,sid,n,m.get('model'),o.get('cwd'),sub,parts=delta,turn=not sum(old[:4]))
     rollup('claude')
 
@@ -610,6 +623,11 @@ def open_message(m, sid, when, cwd, sub, zcode=False):
     cost=amount(m.get('cost'))
     if n and cost and sum(source.quality.values())>before:
         source.detail.metrics['costUSD']+=float(cost)
+    elif n and sum(source.quality.values())>before:
+        model=label(m.get('modelID') or m.get('modelId')) or '模型未标明'
+        if not parts or min(parts)<0 or sum(parts[:4])!=n:
+            parts=[n-n//5,n//5,0,0]
+        add_parts(source.detail.billing[None],model,parts[:4])
 
 def record_tool(tool,inp,status):
     source.detail.tool(tool,inp)
@@ -807,7 +825,9 @@ if 'all' in selected:
     for name,p in DETECT.items():
         if (support/p).exists():
             skipped.append(dict(name=name,reason='检测到本地目录，当前没有独立用量适配器'))
-account(sources,home)
+account(sources,home,online=not (custom or args.offline_prices))
+for item in sources:
+    item['detail'].pop('_unpriced',None)
 sources.sort(key=lambda s:-s['tokens'])
 measured = [s for s in sources if s['tokens']]
 if not sources:

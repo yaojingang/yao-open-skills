@@ -26,12 +26,16 @@ CC Switch 本机 usage_daily_rollups 只补 Claude Code 和 Gemini CLI 缺失用
 
 ## 多工作台成本
 
-按工作台分别统计，再合计可核算的美元金额。成本与 Token 使用两套独立汇总，代理记录只提供金额。没有价格依据的来源显示为缺失。计价结果无法替代订阅、实付或完整年度账单。
+按工作台分别统计，再合计可核算的美元金额。代理记录用于核对金额和分项比例，工作台 Token 总量保持原值。没有价格依据的来源显示为缺失。计价结果无法替代订阅、实付或完整年度账单。
 
 - nativeUSD 来自 Claude Code 主会话的累计 cost-state 最大值，或 OpenCode、ZCode 有用量且已去重的消息金额。
 - historyUSD 来自 Claude Code 和 Gemini CLI 已纳入的 CC Switch 历史日汇总。日期、模型和 Token 分布必须吻合。工具原生日志优先。
 - proxyUSD 来自 Codex 用量起止日内本机 CC Switch 的代理金额。同日优先归档汇总，原始成功请求只补缺失日期。两边的归档日期可能不同，不将代理用量作为新增 Token 或逐条匹配的覆盖率。
-- estimateUSD 使用本机 CC Switch 的 model_pricing，模型标识、输入、输出和缓存分项可核对时，按每百万 Token 的分项单价计算。已有正金额优先，不按相近模型套价。缺少单价或分项时跳过。思考量已计入输出，不重复累加。
+- estimateUSD 单独汇总补算金额。保留正金额，按消息、会话树或历史记录确定缺价范围。Claude 主会话有正金额时跳过对应子代理。跨设备旧快照无法拆分已付会话时保留原生金额。明确标为 free 的免费路由跳过。
+- 提取器对需要计价的厂商各请求一次公开美元价格表。按标准文本、短上下文、每百万 Token 计算，缓存写取最短档，DeepSeek 采用非高峰档。思考量已含在输出。按直接输入、输出、缓存读、缓存写分别乘单价。缺少写价按输入价。提取时加 `--offline-prices` 或指定 `--home` 可禁用联网。
+- 优先精确匹配，去除渠道、日期及推理档位后匹配正式名称。精确价依次取官网、随包快照和本机 CC Switch。再找官网同系列同档位相近版本，官网不可用时回退随包价或本机价。GLM X 预览版取最新标准 GLM，Codex 自动审查取 GPT-5.3 Codex，未标明模型时参考同工作台主要模型，Cursor 默认参考 Composer 标准版。无可靠同系价格时保留缺失。
+- Codex 代理行中金额为空或为零的部分按代理分项补算。工作台模型总量减去同名代理量后仅计正差，全部差额受工作台总量减全部代理量的正差限制。先计有分项明细，再按比例分配剩余汇总量。对仅有总量的记录依次借用同模型代理、同模型明细、同工作台整体分项比例。均缺失时暂按输入 80%、输出 20% 估算，缓存为零。比例只用于估值。
+- 官方来源：[gpt](https://developers.openai.com/api/docs/pricing.md)、[claude](https://platform.claude.com/docs/en/about-claude/pricing.md)、[gemini](https://aistudio.google.com/docs/pricing.md)、[glm](https://docs.z.ai/guides/overview/pricing.md)、[deepseek](https://api-docs.deepseek.com/quick_start/pricing/)、[composer](https://docs.grok.com/build/agents-window/models-and-pricing)。
 - 旧版跨设备数据若仅能提供指令长度分组，将基于分组和已有分位点估算合并分位数。跨设备缺少项目标识时只合并分组计数并标识限制。
 
 ## 导出隐私

@@ -1,4 +1,4 @@
-# AI 年度报告 · AI Wrapped 0.11.2
+# AI 年度报告 · AI Wrapped 0.12.0
 
 把本机工作台的年度用量、日期、模型和项目数整理成一份可离线查看的 HTML。右上角可切换工作台，月度表逐列对照来源。保留原版节奏、作息、Token、模型、项目、任务、工具、关键词和画像九章。手机和电脑海报随筛选更新，默认隐藏关键词。
 
@@ -17,7 +17,7 @@ node scripts/build.mjs --data ai-wrapped-data.json --out "AI 年度报告-2026.h
 
 打开 HTML，选择全部或某个工作台，进入末尾「海报」。两张预览图下方均可下载 PNG，手机为 1080 × 1920，电脑为 1920 × 1080。「海报显示关键词」只影响图片，最多显示五个通用词。
 
-单年报告默认连接 [AI 年度报告排行榜](https://2026.laoyao.cn)。生成和打开报告、切换工作台、下载海报均不联网。点击「加载实时榜单」可查看排名，无需提交个人数据。
+单年报告默认连接 [AI 年度报告排行榜](https://2026.laoyao.cn)。构建和打开 HTML、切换工作台、下载海报均不联网。点击「加载实时榜单」可查看排名，无需提交个人数据。
 
 在「排行榜」或「海报」点击「一键提交到排行榜」，核对昵称、工作台和汇总指标，点击「确认提交」后生成公开分享页。仅发送预览中的字段，项目仅公开数量分布。多工作台报告的汇总数据含可核算的 API 成本。首次提交默认公开活跃日历、作息和最多 300 个白名单通用词及各工作台词频。点击公开范围可按需取消，也可展开「预览提交数据」核对 JSON。保留原报告和浏览器数据，以便更新或删除提交。跨年和示例数据不参与正式排名。
 
@@ -32,7 +32,11 @@ node scripts/build.mjs --data ai-wrapped-data.json --out "AI 年度报告-2026.h
 
 ## 自测
 
-在技能目录执行 python3 evals/test_install.py、python3 evals/test_sources.py、python3 evals/test_accounting.py、node evals/test_privacy.mjs、node evals/test_poster.mjs、node evals/test_share.mjs 和 node evals/test_public.mjs。测试在临时目录构造独立样本，不依赖真实日志。
+在技能目录执行 python3 evals/test_install.py、python3 evals/test_sources.py、python3 evals/test_accounting.py、python3 evals/test_prices.py、node evals/test_privacy.mjs、node evals/test_poster.mjs、node evals/test_share.mjs 和 node evals/test_public.mjs。测试在临时目录构造独立样本，不依赖真实日志。
+
+## 0.12.0
+
+多工作台提取时，保留已有金额，缺价时自动查询官方价目表，按同款或相近模型估算。仅请求固定的公开价格页，所有用量计算都在本机完成。提取时使用 `--offline-prices` 可跳过查询。`--home` 自动离线。详见[计价规则](references/data-schema.md)。
 
 ## 0.11.2
 
@@ -40,7 +44,7 @@ node scripts/build.mjs --data ai-wrapped-data.json --out "AI 年度报告-2026.h
 
 ## 0.11.1
 
-安装前可离线查看[技能概览](reports/skill-overview.html)和[安装审查报告](reports/review-studio.html)。[权限声明](security/permission_policy.json)列出写入、子进程和可选联网的使用范围。客户端仍按本机设置控制实际授权。仅需本地报告时，构建命令加 `--no-share`。
+安装前可离线查看[技能概览](reports/skill-overview.html)和[安装审查报告](reports/review-studio.html)。[权限声明](security/permission_policy.json)列出写入、子进程和可选联网的使用范围。客户端仍按本机设置控制实际授权。全程离线时，提取加 `--offline-prices`，构建命令加 `--no-share`。
 
 ## 0.11.0
 

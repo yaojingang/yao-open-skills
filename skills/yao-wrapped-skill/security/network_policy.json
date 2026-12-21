@@ -8,13 +8,49 @@
   "scripts": {
     "assets/report.template.html": {
       "purpose": "浏览器内的可选排行榜和本人记录管理",
-      "allowed_hosts": ["2026.laoyao.cn"],
-      "allowed_path_prefixes": ["/api/v1/leaderboard", "/api/v1/submissions"],
-      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "allowed_hosts": [
+        "2026.laoyao.cn"
+      ],
+      "allowed_path_prefixes": [
+        "/api/v1/leaderboard",
+        "/api/v1/submissions"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
       "requires_https": true,
       "custom_url_policy": "仅按显式配置 --share-url 或 AI_WRAPPED_SHARE_URL 覆盖。自建地址支持 HTTP 和 HTTPS，公网使用 HTTPS。",
       "timeout": "浏览器默认，页面未另设超时",
       "auth_mode": "读取与首次提交使用公开接口。更新和删除携带本人浏览器保存的修改凭证。"
+    },
+    "scripts/official_prices.py": {
+      "purpose": "缺价时读取公开单价，--offline-prices 或 --home 可关闭",
+      "allowed_hosts": [
+        "developers.openai.com",
+        "platform.claude.com",
+        "aistudio.google.com",
+        "docs.z.ai",
+        "api-docs.deepseek.com",
+        "docs.grok.com"
+      ],
+      "allowed_path_prefixes": [
+        "/api/docs/pricing.md",
+        "/docs/en/about-claude/pricing.md",
+        "/docs/pricing.md",
+        "/guides/overview/pricing.md",
+        "/quick_start/pricing/",
+        "/build/agents-window/models-and-pricing"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "requires_https": true,
+      "custom_url_policy": "仅内置地址，拒绝重定向",
+      "timeout": "6s per socket operation",
+      "auth_mode": "无凭据，无请求体"
     }
   },
   "local_preview": {

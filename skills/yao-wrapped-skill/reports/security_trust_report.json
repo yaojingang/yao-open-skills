@@ -2,13 +2,13 @@
   "ok": true,
   "skill_dir": ".",
   "summary": {
-    "scanned_files": 18,
-    "script_count": 7,
-    "internal_module_count": 1,
+    "scanned_files": 21,
+    "script_count": 8,
+    "internal_module_count": 2,
     "secret_findings": 0,
     "dependency_files": [],
-    "network_script_count": 1,
-    "network_policy_covered_count": 1,
+    "network_script_count": 2,
+    "network_policy_covered_count": 2,
     "network_policy_missing_count": 0,
     "file_write_script_count": 5,
     "permission_required_count": 3,
@@ -20,8 +20,8 @@
     "help_smoke_failed_count": 0,
     "interactive_script_count": 0,
     "package_hash_scope": "source-contract-without-generated-reports",
-    "package_hash_file_count": 18,
-    "package_sha256": "a4414f8cddc2341074cf98f885f5507f05387912e88c205080b7d47a0df7a91a"
+    "package_hash_file_count": 21,
+    "package_sha256": "fb696ee558879fa236203177f0c0c09d4d758cc414a2ba509db228e23651aa70"
   },
   "failures": [],
   "warnings": [
@@ -29,6 +29,34 @@
   ],
   "secrets": [],
   "scripts": [
+    {
+      "path": "scripts/official_prices.py",
+      "interface": "internal-module",
+      "interface_declared": true,
+      "interface_reason": "Imported by pricing.py to read public token rate tables.",
+      "has_argparse": false,
+      "has_main_guard": false,
+      "uses_input": false,
+      "uses_network": true,
+      "uses_file_write": false,
+      "uses_subprocess": false,
+      "network_urls": [
+        "https://developers.openai.com/api/docs/pricing.md",
+        "https://platform.claude.com/docs/en/about-claude/pricing.md",
+        "https://aistudio.google.com/docs/pricing.md",
+        "https://docs.z.ai/guides/overview/pricing.md",
+        "https://api-docs.deepseek.com/quick_start/pricing/",
+        "https://docs.grok.com/build/agents-window/models-and-pricing"
+      ],
+      "network_hosts": [
+        "aistudio.google.com",
+        "api-docs.deepseek.com",
+        "developers.openai.com",
+        "docs.grok.com",
+        "docs.z.ai",
+        "platform.claude.com"
+      ]
+    },
     {
       "path": "scripts/pricing.py",
       "interface": "internal-module",
@@ -146,8 +174,9 @@
     "present": true,
     "path": "security/network_policy.json",
     "schema_version": "1.0",
-    "network_script_count": 1,
+    "network_script_count": 2,
     "covered_scripts": [
+      "scripts/official_prices.py",
       "assets/report.template.html"
     ],
     "missing_scripts": [],
@@ -165,7 +194,7 @@
     "checked_count": 1,
     "passed_count": 1,
     "failed_count": 0,
-    "skipped_count": 1,
+    "skipped_count": 2,
     "failed_scripts": [],
     "results": [
       {
@@ -178,6 +207,10 @@
       }
     ],
     "skipped": [
+      {
+        "path": "scripts/official_prices.py",
+        "reason": "internal module"
+      },
       {
         "path": "scripts/pricing.py",
         "reason": "internal module"
@@ -212,14 +245,17 @@
         "capability": "network",
         "status": "approved",
         "scripts": [
+          "scripts/official_prices.py",
           "assets/report.template.html"
         ],
         "reviewer": "Codex（自动化源码审查）",
-        "scope": "可选功能。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
-        "reason": "支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
+        "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+        "reason": "补充模型价格，支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
         "expires_at": "2027-03-21",
         "evidence": [
           "security/network_policy.json",
+          "scripts/official_prices.py",
+          "evals/test_prices.py",
           "assets/report.template.html",
           "scripts/build.mjs",
           "scripts/serve.mjs",
@@ -302,22 +338,24 @@
     "scripts/build.mjs": "20d5b2d46de4e26b9b23d6e52a8262ebb9e1f85ade6ad9b2e2b049284ef73630",
     "scripts/claude.mjs": "8e882662af56b35951d14e572845dfc8f7469be446c19069c0c679f1f9dc8931",
     "scripts/extract.mjs": "76dad844180b66de69be22e1309d0fc6c66c730cbdd83ade277575b7b8c6c2bf",
-    "scripts/pricing.py": "b45e10e06ff666258138dc3f6e9dec4855757f0e93557c593173c7b099f15acb",
+    "scripts/official_prices.py": "2f0c945e098f6bb984dbb5541bf1b5b92f0bfd9f3deef1ae5d4a26907d816909",
+    "scripts/prices.json": "51102ed1b5a8440d63ee90ab35b76d1ae6bf75a140c7da30b1d66d2ce5ce40dc",
+    "scripts/pricing.py": "3552497f97869861acbf0baf4b10cb71164158d088e0116f783fe07cdbc87c39",
     "scripts/privacy.mjs": "ef2bbb026c1aca83a26d476534506d1fbc082b269dba4be5d2f666b0895c95a5",
     "scripts/prompt.mjs": "5e0ca40dc03fa7b0e9df36d085982dada3e60e5da1bfb123d972abaee383afa3",
     "scripts/sample.mjs": "1e7c234e4d220254d831cfdbee913958003ccd528fcacb37850f5668837add97",
     "scripts/serve.mjs": "267113e0c1024cf809b885f3919c9c957902a2c7b37514c46d3c870facbab0dd",
     "scripts/terms.mjs": "0b66d02f3fed185b97ebf23b504a0be9376a767744895865bef8fc28787d1799",
-    "scripts/workbenches.py": "a4ec54d029311d946d6357971f64b3f404d140d6cf49343dddd3955d11ec9747",
+    "scripts/workbenches.py": "3a900d3fbf8fb047a3d3994e578245a14329bf2ad34dd089e48d0ca9563c47a7",
     "assets/poster-link.mjs": "41b308dde5a7cb39561efc63bf0ac38a4571b02beee054018de7f7bf316f84e9",
     "assets/poster.mjs": "04df8d81a15d04cad681dceca6097fbeebb93e88f6f680ea6aa7b21421be1d8b",
     "assets/qrcode.mjs": "fa38d190542e1c6b03aa58e6f742befd7fe38685a8fffc5fa2db82fb34add236",
     "assets/report-data.mjs": "ea0ae7e27bf7a0d56c836a2986d5276fc5e4d6aeff562b2d925059db49ce21b3",
-    "assets/report.template.html": "4d0ff3d0f052f860381c2b8e6d29adbe84ed1bbefc810b6d03f6fb97b1236dde",
+    "assets/report.template.html": "a1d0e5312833438f53568150885d093a151cfd457f86aae0f34df60ba8db416b",
     "assets/topbar.css": "06e8e50627b7ef437ad10726cb8794c71b9eb3855dfb32fe42d83b558520f112",
     "assets/topbar.mjs": "3137ec499db2f1a2de13625af5cacc3677423246376c5ce56274dcec9b3f7a73",
     "assets/vocabulary.mjs": "8f732e7e4fccfbe1048b777541a1e8f60c720cc9ebf7b6ec9cb3b7943774c8e3",
-    "security/network_policy.json": "c5ff8cfe5929bda2c7544a6ac8e29b5c3f7f6cc2a96c39d51a6b8d4a7a32e465",
-    "security/permission_policy.json": "460a00c2a02cc8344fa8e1a9c677499b232318fe1e855ebceb26810fd54a9b8b"
+    "security/network_policy.json": "482bd6ca24a74df1b7abee0c63ab6ea131cfcff946851c5dc79a4704df5a7197",
+    "security/permission_policy.json": "683cc1ace22a9072fe5926f56b92673538948e3277478d6e05978ca9da7c3c37"
   }
 }

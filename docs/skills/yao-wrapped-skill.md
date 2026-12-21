@@ -27,12 +27,12 @@
 
 ## 安装前检查
 
-解压后可直接打开[技能概览](../../skills/yao-wrapped-skill/reports/skill-overview.html)和[安装审查报告](../../skills/yao-wrapped-skill/reports/review-studio.html)。[权限声明](../../skills/yao-wrapped-skill/security/permission_policy.json)列出本机文件写入、子进程和可选联网的范围。确认分享前可预览公开字段。需要全程离线时，在构建命令中加 `--no-share`。
+解压后可直接打开[技能概览](../../skills/yao-wrapped-skill/reports/skill-overview.html)和[安装审查报告](../../skills/yao-wrapped-skill/reports/review-studio.html)。[权限声明](../../skills/yao-wrapped-skill/security/permission_policy.json)列出本机文件写入、子进程和可选联网的范围。确认分享前可预览公开字段。需要全程离线时，提取命令 `extract.mjs` 加 `--offline-prices`，构建命令 `build.mjs` 加 `--no-share`。
 
 ## 查看报告
 
 - 在报告顶部切换工作台，对照每月用量、活跃时段和主力模型。工作台覆盖说明会列出可用记录与统计限制。
-- 在「工作台」查看可核算的 API 成本。记录金额和按本机模型单价估算的金额分列展示，缺少计价依据时显示「—」。实际支出以账单为准。
+- 在「工作台」查看可核算的 API 成本。v0.12.0 保留已有金额，缺价时自动查询厂商公开价目表，按同款或相近模型估算。查询只访问固定价格页，用量数据留在本机。离线时使用随包价格表和本机单价。记录金额与估算金额分列展示，缺少计价依据时显示「—」。实际支出以账单为准。
 - 在「关键词」查看词云或切换到数据表。切换工作台后，词频和排版会随所选范围更新。
 - 在「海报」下载手机竖版（1080 × 1920）或电脑横版（1920 × 1080）。海报跟随当前筛选，关键词默认隐藏。
 - 统计范围取决于本机保留的日志。只有活动记录的来源单列，缺失用量不作估算。Token 合计可能包含缓存和子线程。详见[统计口径](../../skills/yao-wrapped-skill/references/data-schema.md)。

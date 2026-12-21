@@ -660,7 +660,6 @@ function accounting(R){
   table.push(['合计',...totals.map(v=>dollars(v))]);
   const notes=[];
   if(totals[2]!=null)notes.push('Codex 采用 CC Switch 代理记录，代理用量不重复计入 Tokens');
-  if(totals[3]!=null)notes.push('缺价时仅用本机同名模型的分项单价估算');
   notes.push('未计价项显示为横线，合计不代表实付');
   return card({title:'API 成本明细 · USD',sub:notes.join('。'),body:matrix(['工作台','会话记录','历史日汇总','代理记录','按单价估算','小计'],table)});
 }

@@ -36,10 +36,10 @@
     "network": {
       "decision": "approved",
       "reviewer": "Codex（自动化源码审查）",
-      "scope": "可选功能。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
-      "reason": "支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
+      "scope": "多工作台提取时按需 GET 六个固定官网的价格表，无日志、用量或凭据，--offline-prices 可关闭。浏览器按用户操作读取排行榜和本人记录，确认后提交或更新预览的汇总字段，二次确认后删除。默认服务为 https://2026.laoyao.cn，支持用户明确配置的自建服务。可选预览工具仅监听本机回环地址。",
+      "reason": "补充模型价格，支持主动查看排行榜、分享年度汇总和管理本人公开记录。生成离线报告无需访问服务，可用 --no-share 关闭榜单。",
       "expires_at": "2027-03-21",
-      "evidence": ["security/network_policy.json", "assets/report.template.html", "scripts/build.mjs", "scripts/serve.mjs", "evals/test_share.mjs", "evals/test_public.mjs"],
+      "evidence": ["security/network_policy.json", "scripts/official_prices.py", "evals/test_prices.py", "assets/report.template.html", "scripts/build.mjs", "scripts/serve.mjs", "evals/test_share.mjs", "evals/test_public.mjs"],
       "target_enforcement": {
         "generic": "核对服务地址，浏览器内预览并确认提交，预览服务器使用独立报告目录。",
         "openai": "遵循网络策略，提交、更新和删除由用户在浏览器确认。",
